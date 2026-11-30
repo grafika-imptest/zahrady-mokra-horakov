@@ -151,6 +151,10 @@ Vše v `project/data.mjs`:
 
 ---
 
+- Partner K-Keramika: logo (`project/img/brand/k-keramika.svg`) a ilustrační foto koupelny (`project/brand/k-keramika/`) z k-keramika.cz; loga značek Villeroy & Boch a Hörmann z Wikimedia Commons, Alca z alcadrain.cz (vše 30. 11. 2026). Před spuštěním potvrdit s K-Keramikou souhlas s použitím.
+
+---
+
 ## 8. Otevřené body (K DOPLNĚNÍ)
 
 1. Ceny, stav prodeje a výměry zahrad/pozemků všech domů; PDF karty domů.
@@ -160,7 +164,7 @@ Vše v `project/data.mjs`:
 5. Prováděcí dokumentace: výkresy uvádějí DCH engineering (D. Chocholatý), ze schůzky p. Prokůra nebo p. Štourač – ověřit.
 6. Etapy projektu v patičce; termín dokončení; platební kalendář, rezervační poplatek.
 7. Rozsah přípravy na fotovoltaiku a klimatizaci; typ tepelného čerpadla; energetický štítek.
-8. Konečný standard (nabídka K-Keramiky je pro SO 01) a klientské změny; logo, adresa a odkaz K-Keramiky.
+8. Konečný standard (nabídka K-Keramiky je pro SO 01) a klientské změny. Logo a showroomy K-Keramiky převzaty z k-keramika.cz (30. 11. 2026).
 9. Dojezdové časy do Brna, výhledy (na webu jen vzdušné vzdálenosti z OSM).
 10. Zobrazení SO.07–SO.08 v situaci (rozhodnutí klienta), parkování (19 stání v ulici – přidělení k domům?).
 11. Texty aktualit.

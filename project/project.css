@@ -390,3 +390,21 @@ section.zmhIntro { padding: clamp(56px, 7vw, 112px) 0; background: linear-gradie
 /* --- Výhody: liniové ikony bez podkladu ------------------------------------------ */
 html.rf-on section.benefits .benefitsBox picture { background: none !important; box-shadow: none !important; border-radius: 0 !important; }
 html.rf-on section.benefits .benefitsBox picture img { width: 64px !important; height: 64px !important; }
+
+/* Partner K-Keramika: logo (k-keramika.cz) a showroomy */
+.zmhPartner__logo { display: inline-flex; margin: 0 0 22px; padding: 12px 18px; border-radius: 14px; background: #fff; box-shadow: 0 6px 20px -12px rgb(16 40 38 / .35); }
+.zmhPartner__logo img { display: block; width: 220px; height: auto; }
+.zmhPartner__shops { display: grid; gap: 10px; margin: 0 0 26px; padding: 0; list-style: none; }
+.zmhPartner__shops li { display: flex; gap: 10px; align-items: flex-start; font-size: 1.45rem; line-height: 1.45; color: #33413f; }
+.zmhPartner__shops .mdi { color: var(--rf-green-ink); font-size: 2rem; line-height: 1; }
+.zmhPartner__shops span { display: grid; }
+.zmhPartner__shops b { font-weight: 600; color: var(--zmh-ink); }
+@media (max-width: 479px) { .zmhPartner__logo img { width: 180px; } }
+.zmhPartner__brands { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 24px; padding: 0; list-style: none; }
+.zmhPartner__brands li { display: grid; place-items: center; height: 56px; padding: 0 16px; border-radius: 14px; background: #fff; }
+.zmhPartner__brands img { display: block; height: 30px; width: auto; max-width: 140px; }
+.zmhPartner__img { position: relative; margin: 0; min-height: 100%; }
+.zmhPartner__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.zmhPartner__img figcaption { position: absolute; left: 16px; bottom: 16px; padding: 6px 12px; border-radius: 999px; background: rgb(255 255 255 / .9); font-size: 1.2rem; color: #44514e; }
+@media (max-width: 959px) { .zmhPartner__img { min-height: 0; aspect-ratio: 4 / 3; } }
+@media (max-width: 479px) { .zmhPartner__brands { gap: 8px; } .zmhPartner__brands li { height: 46px; padding: 0 10px; } .zmhPartner__brands img { height: 22px; max-width: 96px; } }
