@@ -411,3 +411,41 @@ html.rf-on section.benefits .benefitsBox picture img { width: 64px !important; h
 .zmhSit__dim path { fill: none; stroke: #8a9894; stroke-width: 1.2; }
 .zmhSit__dim text { font-size: 14px; fill: #56635f; text-anchor: middle; }
 .zmhParams dd small.zmhSrc { display: block; font-size: 1.15rem; font-weight: 400; color: #7a8784; }
+
+/* --- Výběr domu ve vizualizaci (nahrazuje schéma situace) -------------------------- */
+.zmhViz__hint { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 1.4rem; color: #44514e; }
+.zmhViz__hint::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--zmh-teal); box-shadow: 0 0 0 4px rgb(29 122 116 / .18); }
+.zmhViz__hint .t-touch { display: none; }
+@media (hover: none) { .zmhViz__hint .t-touch { display: inline; } .zmhViz__hint .t-mouse { display: none; } }
+.zmhViz__scroll { border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px -34px rgb(16 40 38 / .5); }
+.zmhViz__stage { position: relative; }
+.zmhViz__svg { display: block; width: 100%; height: auto; }
+.zmhViz__house { cursor: pointer; outline: none; }
+.zmhViz__house polygon { fill: rgb(29 122 116 / 0); stroke: rgb(255 255 255 / .0); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill .25s, stroke .25s; }
+.zmhViz:not(.is-touched) .zmhViz__house polygon { animation: zmhOutline 2.6s ease-in-out infinite; }
+@keyframes zmhOutline { 0%, 100% { stroke: rgb(255 255 255 / .15); fill: rgb(29 122 116 / 0); } 50% { stroke: rgb(255 255 255 / .95); fill: rgb(29 122 116 / .18); } }
+.zmhViz__house:is(.is-hover, :focus-visible) polygon { fill: rgb(29 122 116 / .55); stroke: #fff; animation: none; }
+.zmhViz__house.is-current polygon { fill: rgb(197 138 0 / .55); stroke: #fff; animation: none; }
+@media (prefers-reduced-motion: reduce) { .zmhViz .zmhViz__house polygon { animation: none !important; stroke: rgb(255 255 255 / .8); } }
+.zmhViz__off rect { fill: rgb(255 255 255 / .82); }
+.zmhViz__off text { font: 500 13px 'Jost', sans-serif; fill: #56635f; text-anchor: middle; }
+.zmhViz__card { position: absolute; z-index: 6; width: 260px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 24px 50px -18px rgb(10 30 28 / .55); opacity: 0; transform: translateY(8px); transition: opacity .22s ease, transform .22s ease; }
+.zmhViz__card.is-in { opacity: 1; transform: none; }
+.zmhViz__cardHead { display: grid; gap: 4px; padding: 18px 20px 16px; background: var(--zmh-teal-dark); color: #fff; }
+.zmhViz__cardHead strong { font: 400 3rem/1 'Jost', sans-serif; padding-bottom: 10px; border-bottom: 1px solid rgb(255 255 255 / .45); }
+.zmhViz__cardHead span { padding-top: 4px; font-size: 1.2rem; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.zmhViz__rows { margin: 0; padding: 8px 20px 4px; list-style: none; }
+.zmhViz__rows li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e3ecea; font-size: 1.4rem; }
+.zmhViz__rows li:last-child { border-bottom: 0; }
+.zmhViz__rows span { color: #56635f; }
+.zmhViz__rows b { font-weight: 500; text-align: right; }
+.zmhViz__rows mark.zmhKd { font-size: 1.05rem; }
+.zmhViz__go { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 6px 14px 14px; padding: 12px; border-radius: 999px; background: var(--zmh-teal); color: #fff !important; font-weight: 600; font-size: 1.35rem; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.zmhViz__go:hover { background: var(--zmh-teal-dark); }
+.zmhViz__note { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 14px 0 0; font-size: 1.35rem; line-height: 1.55; color: #56635f; }
+@media (hover: hover) { .zmhViz__card { pointer-events: none; } .zmhViz__card .zmhViz__go { pointer-events: auto; } }
+@media (max-width: 767px) {
+	.zmhViz__scroll { overflow-x: auto; border-radius: 18px; }
+	.zmhViz__stage { width: 820px; }
+	.zmhViz__card { width: 230px; }
+}

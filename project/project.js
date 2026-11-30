@@ -1,37 +1,60 @@
-/* Zahrady Mokrá–Horákov — chování projektu: tooltip domů v interaktivní situaci. */
+/* Zahrady Mokrá–Horákov — chování projektu: výběr domu ve vizualizaci (obrysy + karta domu). */
 (function () {
 	'use strict';
 	var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+	var touch = window.matchMedia('(hover: none)').matches;
 
-	/* Situace: najetí / fokus na dům → karta s parametry; klik → detail domu */
-	$$('.zmhSit').forEach(function (sit) {
-		var frame = sit.querySelector('.zmhSit__frame');
-		var tips = $$('.zmhSit__tip', sit);
-		// mobil: situace se posouvá vodorovně — začít u domů SO.01–SO.04 (vpravo), SO.07/08 jsou mimo nabídku
-		function toHouses() { if (frame.scrollWidth > frame.clientWidth + 4) frame.scrollLeft = frame.scrollWidth - frame.clientWidth; }
-		toHouses(); window.addEventListener('load', toHouses);
-		frame.addEventListener('pointerdown', function () { sit.classList.add('is-touched'); }, { once: true });
-		function hide() { tips.forEach(function (t) { t.hidden = true; }); $$('.zmhSit__house', sit).forEach(function (a) { a.classList.remove('is-hover'); }); }
-		function show(a, x, y) {
-			hide();
-			var t = sit.querySelector('[data-tip="' + a.getAttribute('data-house') + '"]');
-			if (!t) return;
-			a.classList.add('is-hover');
-			t.hidden = false;
-			var fr = frame.getBoundingClientRect();
-			if (x == null) { var r = a.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
-			var left = Math.min(Math.max(x - fr.left + 14, 8), fr.width - t.offsetWidth - 8);
-			var top = y - fr.top - t.offsetHeight - 12;
-			if (top < 8) top = y - fr.top + 24;
-			t.style.left = left + 'px';
-			t.style.top = top + 'px';
+	/* Vizualizace: najetí / fokus na dům → zvýraznění obrysu a karta domu vedle něj; klik → detail.
+	   Dotyk: první klepnutí ukáže kartu (s tlačítkem Detail domu), druhé na stejný dům otevře detail. */
+	$$('.zmhViz').forEach(function (viz) {
+		var stage = viz.querySelector('.zmhViz__stage');
+		var scroll = viz.querySelector('.zmhViz__scroll');
+		var houses = $$('.zmhViz__house', viz);
+		var active = null;
+
+		function hide() {
+			$$('.zmhViz__card', viz).forEach(function (c) { c.hidden = true; c.classList.remove('is-in'); });
+			houses.forEach(function (a) { a.classList.remove('is-hover'); });
+			active = null;
 		}
-		$$('.zmhSit__house', sit).forEach(function (a) {
-			a.addEventListener('mousemove', function (e) { show(a, e.clientX, e.clientY); });
-			a.addEventListener('mouseleave', hide);
-			a.addEventListener('focus', function () { show(a); });
-			a.addEventListener('blur', hide);
+		function show(a) {
+			var n = a.getAttribute('data-house');
+			if (active === n) return;
+			hide();
+			active = n;
+			viz.classList.add('is-touched');
+			a.classList.add('is-hover');
+			var card = viz.querySelector('[data-card="' + n + '"]');
+			if (!card) return;
+			card.hidden = false;
+			// karta do horního rohu viditelné části na opačné straně než dům — nezakrývá vybraný ani sousední dům
+			var st = stage.getBoundingClientRect(), r = a.getBoundingClientRect(), sc = scroll.getBoundingClientRect();
+			var cw = card.offsetWidth, ch = card.offsetHeight, pad = 16;
+			var visL = sc.left - st.left, visR = visL + sc.width;
+			var houseX = r.left - st.left + r.width / 2;
+			var left = houseX < (visL + visR) / 2 ? visR - cw - pad : visL + pad;
+			var top = Math.min(pad, Math.max(st.height - ch - pad, 0));
+			card.style.left = left + 'px';
+			card.style.top = top + 'px';
+			requestAnimationFrame(function () { card.classList.add('is-in'); });
+		}
+
+		houses.forEach(function (a) {
+			if (!touch) {
+				a.addEventListener('mouseenter', function () { show(a); });
+				a.addEventListener('focus', function () { show(a); });
+			}
+			a.addEventListener('click', function (e) {
+				if (touch && active !== a.getAttribute('data-house')) { e.preventDefault(); show(a); }
+			});
 		});
+		stage.addEventListener('mouseleave', function () { if (!touch) hide(); });
+		document.addEventListener('click', function (e) { if (touch && !e.target.closest('.zmhViz__house, .zmhViz__card')) hide(); });
+		viz.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+
+		// mobil: vizualizace je širší než displej → začít na domech SO.01–SO.04 (vpravo od středu)
+		function center() { if (scroll.scrollWidth > scroll.clientWidth + 4) scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) * 0.6; }
+		center(); window.addEventListener('load', center);
 	});
 
 	/* Poptávka z detailu domu: tlačítko „Mám zájem“ posune k formuláři a zaměří první pole */
