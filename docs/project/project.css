@@ -449,3 +449,6 @@ html.rf-on section.benefits .benefitsBox picture img { width: 64px !important; h
 	.zmhViz__stage { width: 820px; }
 	.zmhViz__card { width: 230px; }
 }
+.zmhIntro__illu { position: absolute; right: 16px; bottom: 14px; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / .8); font-size: 1.1rem; color: #56635f; }
+.zmhIntro__badge { right: auto; left: 24px; }
+@media (max-width: 959px) { .zmhIntro__badge { left: 14px; } .zmhIntro__illu { right: auto; left: 14px; } }
