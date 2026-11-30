@@ -1,0 +1,128 @@
+// Zahrady Mokrá–Horákov — data projektu pro návrh prodejního webu (6 rodinných domů SO.01–SO.06).
+// Zdroje: ../podklady/Podklady-klient/Podklady (aktuální), poznámky ze schůzky 19. 11. 2026, zadání projektanta.
+//   - REV03 1.NP / 2.NP / krov / řezy / pohledy (DCH engineering, 11. 11. 2026) — výkresy PRVNÍHO PÁRU SO01 + SO02
+//   - D09.01 technická zpráva + D09.02 situace (PRINKOM, SO 09 Dopravní řešení, 02/2026)
+//   - exteriéry 01/02_resize_sml.jpeg (Filip, 18. 11. 2026), interiér kuchyně 1-1…1-13 (ilustrativní)
+//   - K-Keramika nabídka (zařizovací předměty, obklady, dlažby, podlahy, dveře) — NÁKUPNÍ CENY SE NEZVEŘEJŇUJÍ
+//   - CN kuchyně 4. 9. 2026 — kuchyně NENÍ v ceně domu (ceny se nezveřejňují)
+// NEPOUŽITO jako aktuální data: Archiv (REV01/2023, DUR), POPIS ZÁMĚRU 4X2RD (.docx), IMG_1044.HEIC (nečitelné).
+// Hodnota KD = „K DOPLNĚNÍ“ → na webu viditelně označeno; seznam v README a docs/PRO-KODERA.md.
+
+export const KD = 'K DOPLNĚNÍ';
+
+export const project = {
+	name: 'Zahrady Mokrá–Horákov',
+	short: 'Zahrady',
+	place: 'Mokrá-Horákov',
+	region: 'okres Brno-venkov',
+	zip: '664 04',
+	cadastre: 'k. ú. Mokrá u Brna',
+	parcel: '664/112',
+	houses: 6,
+	// stavebník dle výkresů REV03 a D09.01
+	developer: { name: 'Zahrady Mokrá – Horákov, spol. s r.o.', address: 'Papírenská 411/2, 160 00 Praha 6 – Bubeneč', ico: null },
+	brand: { name: 'CROWS REAL ESTATE', claim: 'The new generation development' },
+	// prodej zastoupí realitní kancelář — zatím neznámá (schůzka 19. 11. 2026)
+	contact: { name: 'Prodejce', role: 'Realitní kancelář — K DOPLNĚNÍ', phone: '+420 000 000 000', phoneHref: 'tel:+420000000000', email: 'prodej@k-doplneni.cz', missing: true },
+	// parcela 664/112 k. ú. Mokrá u Brna — střed podle RÚIAN (ČÚZK), 30. 11. 2026
+	geo: { lat: 49.21572, lng: 16.75222 },
+	completion: null, // termín dokončení K DOPLNĚNÍ
+};
+
+// Historie projektu (schůzka 19. 11. 2026 + rohová razítka výkresů) — co je ověřené z výkresů, je tak označeno
+export const story = [
+	{ year: '2017', title: 'Myšlenka', text: 'Vznikla myšlenka postavit u lesa v Mokré malou skupinu rodinných domů se zahradami.' },
+	{ year: 'Architektura', title: 'MgA. Jan Říčný', text: 'Architektonický návrh domů připravil MgA. Jan Říčný (RCNKSK s.r.o., Praha), uvedený jako architekt i ve výkresech REV03.' },
+	{ year: 'Povolení', title: 'Pražský projekční tým', text: 'Dokumentaci pro povolení připravili projektanti z Prahy. Na návrhu se podílelo více architektů.', kd: 'Upřesnit názvy a role.' },
+	{ year: 'Prováděcí dokumentace', title: 'DCH engineering', text: 'Dokumentace pro provedení stavby (REV03, 11/2026): Daniel Chocholatý, DCH engineering. Dopravní řešení: PRINKOM spol. s r.o.', kd: 'Ze schůzky: p. Prokůra nebo p. Štourač — ověřit.' },
+];
+
+// Domy: první pár SO.01 + SO.02 je ověřený výkresy REV03. Ostatní páry jsou podle typového výkresu (K OVĚŘENÍ).
+// Typ A = levá polovina výkresu „SO01“ (místnosti A1.xx), typ B = „SO02“ (zrcadlově, B1.xx).
+const ROOMS_1NP = [['Zádveří', 5.6], ['Pracovna', 16.3], ['Šatna', 6.1], ['WC', 1.7], ['Obytná kuchyně', 45.9]];
+const ROOMS_2NP = [['Schodiště a chodba', 17.2], ['Koupelna', 8.7], ['Ložnice', 17.2], ['Pokoj', 14.0], ['Pokoj', 17.4]];
+const sum = a => Math.round(a.reduce((s, [, v]) => s + v, 0) * 10) / 10;
+export const houses = [1, 2, 3, 4, 5, 6].map(n => {
+	const code = `SO.0${n}`;
+	const pair = Math.ceil(n / 2);
+	const type = n % 2 ? 'A' : 'B';
+	return {
+		n, code, slug: `dum-so-0${n}`, pair, type,
+		verified: pair === 1, // REV03 je výkres prvního páru
+		dispo: '5+kk',
+		floor1: sum(ROOMS_1NP), floor2: sum(ROOMS_2NP), area: Math.round((sum(ROOMS_1NP) + sum(ROOMS_2NP)) * 10) / 10,
+		rooms1: ROOMS_1NP, rooms2: ROOMS_2NP,
+		plot: null, // výměra zahrady/pozemku K DOPLNĚNÍ
+		price: null, // cena po dodání K DOPLNĚNÍ
+		state: null, // stav prodeje K DOPLNĚNÍ (volný / rezervace / prodáno)
+		pdf: null, // PDF karta domu od Filipa K DOPLNĚNÍ
+	};
+});
+export const pairs = [1, 2, 3].map(p => ({ p, houses: houses.filter(h => h.pair === p) }));
+
+// Standard (oddělený od ilustrativního vybavení a doplňků) — z výkresů REV03 a nabídky K-Keramiky (bez cen)
+export const standards = {
+	house: [
+		{ icon: 'mdi-wall', title: 'Konstrukce', text: 'Dvoupodlažní nepodsklepený dům. Nosné keramické zdivo Porotherm 30 Profi, kontaktní zateplovací systém (ETICS).', src: 'REV03 řezy, pohledy' },
+		{ icon: 'mdi-home-roof', title: 'Střecha', text: 'Sedlová střecha s dřevěným krovem, prosklený otevíravý střešní výlez.', src: 'REV03 krov, 2.NP' },
+		{ icon: 'mdi-window-closed-variant', title: 'Okna', text: 'Dřevěné výplně fasádních otvorů, okenní zábradlí u francouzských oken.', src: 'REV03 pohledy' },
+		{ icon: 'mdi-heat-pump-outline', title: 'Vytápění', text: 'Podlahové vytápění, tepelné čerpadlo (vnitřní jednotka v technickém zázemí koupelny ve 2. NP).', src: 'REV03 1.NP / 2.NP', kd: 'Typ a výrobce tepelného čerpadla.' },
+		{ icon: 'mdi-solar-power-variant', title: 'Příprava na fotovoltaiku', text: 'Dům je připravený na pozdější instalaci fotovoltaiky. Panely nejsou součástí standardu.', src: 'schůzka 19. 11. 2026', kd: 'Rozsah přípravy (trasy, rozvaděč).' },
+		{ icon: 'mdi-snowflake', title: 'Příprava na klimatizaci', text: 'Připravené trasy pro pozdější instalaci klimatizace. Jednotky nejsou součástí standardu.', src: 'schůzka 19. 11. 2026', kd: 'Rozsah přípravy (místnosti).' },
+		{ icon: 'mdi-stairs', title: 'Schodiště', text: 'Vnitřní schodiště do 2. NP s keramickým obkladem stupňů 30 × 120 cm.', src: 'K-Keramika' },
+		{ icon: 'mdi-pot-steam-outline', title: 'Kuchyně', text: 'Příprava pro kuchyňskou linku (voda, odpad, elektro, obklad nad pracovní deskou). Linka ani spotřebiče nejsou v ceně domu.', src: 'REV03 1.NP, schůzka' },
+	],
+	// interiér — partner K-Keramika (položky z nabídky, bez cen)
+	interior: [
+		{ icon: 'mdi-floor-plan', title: 'Podlahy', text: 'Vinylové podlahy v obytných místnostech, keramická dlažba 60 × 60 cm v zádveří, WC a koupelně.' },
+		{ icon: 'mdi-shower-head', title: 'Koupelna', text: 'Vana 170 × 75 cm, sprcha s nerezovým žlabem a zástěnou, umyvadlo 60 cm, zrcadlo s osvětlením, keramický obklad 33 × 90 cm do výšky 2,1 m.' },
+		{ icon: 'mdi-toilet', title: 'WC', text: 'Závěsná WC Villeroy & Boch Architectura v předstěnovém systému Alca, umývátko v toaletě v 1. NP.' },
+		{ icon: 'mdi-water-pump', title: 'Baterie', text: 'Umyvadlové, vanové a sprchové baterie Villeroy & Boch O.novo.' },
+		{ icon: 'mdi-door', title: 'Vnitřní dveře', text: 'Otočné dveře Hörmann BaseLine v bílé barvě, výška 2 097 mm, hranatá klika.' },
+		{ icon: 'mdi-washing-machine', title: 'Praní', text: 'Podomítkový sifon pro pračku a sušičku.' },
+	],
+	// ilustrativní vybavení (vizualizace) a volitelné doplňky — NEJSOU v ceně
+	extras: [
+		{ title: 'Kuchyňská linka a spotřebiče', text: 'Kuchyně na vizualizacích je ilustrativní. Linku na míru včetně spotřebičů lze objednat jako volitelný doplněk.' },
+		{ title: 'Nábytek a dekorace', text: 'Nábytek, svítidla a dekorace ve vizualizacích a půdorysech slouží jen pro představu.' },
+		{ title: 'Fotovoltaické panely a klimatizační jednotky', text: 'Dům je na ně připravený, samotné zařízení lze doobjednat.' },
+		{ title: 'Klientské změny', text: 'Výběr jiných obkladů, dlažeb a zařizovacích předmětů z nabídky K-Keramiky.', kd: 'Rozsah a termíny klientských změn.' },
+	],
+};
+
+// Okolí — OpenStreetMap (Overpass, 30. 11. 2026), vzdálenost vzdušnou čarou od parcely 664/112
+export const pois = [
+	{ cat: 'Doprava', icon: 'mdi-bus', name: 'Autobusová zastávka Horákov', lat: 49.21559, lng: 16.74981 },
+	{ cat: 'Doprava', icon: 'mdi-bus', name: 'Autobusová zastávka Mokrá-Horákov, sídliště', lat: 49.22113, lng: 16.75198 },
+	{ cat: 'Doprava', icon: 'mdi-bus', name: 'Autobusová zastávka Rozcestí cementárny', lat: 49.21006, lng: 16.75253 },
+	{ cat: 'Školy', icon: 'mdi-school-outline', name: 'Základní škola Mokrá', lat: 49.21845, lng: 16.75219 },
+	{ cat: 'Školy', icon: 'mdi-teddy-bear', name: 'Mateřská škola Horákov', lat: 49.21329, lng: 16.74443 },
+	{ cat: 'Obchody', icon: 'mdi-cart-outline', name: 'Supermarket CBA', lat: 49.21975, lng: 16.75247 },
+	{ cat: 'Obchody', icon: 'mdi-email-outline', name: 'Pošta Mokrá', lat: 49.21865, lng: 16.75498 },
+	{ cat: 'Zdraví', icon: 'mdi-stethoscope', name: 'Praktický lékař', lat: 49.21997, lng: 16.75189 },
+	{ cat: 'Zdraví', icon: 'mdi-pill', name: 'Lékárna Dr.Max', lat: 49.22002, lng: 16.75193 },
+	{ cat: 'Volný čas', icon: 'mdi-soccer-field', name: 'Hřiště Horákov', lat: 49.21448, lng: 16.7505 },
+	{ cat: 'Volný čas', icon: 'mdi-seesaw', name: 'Dětský koutek', lat: 49.21534, lng: 16.74903 },
+	{ cat: 'Volný čas', icon: 'mdi-book-open-variant', name: 'Obecní knihovna', lat: 49.21801, lng: 16.75528 },
+	{ cat: 'Volný čas', icon: 'mdi-silverware-fork-knife', name: 'Restaurace U Zbojníka', lat: 49.21953, lng: 16.75285 },
+	{ cat: 'Úřady', icon: 'mdi-town-hall', name: 'Obecní úřad Mokrá-Horákov', lat: 49.22282, lng: 16.7522 },
+];
+// Brno — střed (náměstí Svobody); jen vzdušná vzdálenost, dojezdové časy K DOPLNĚNÍ (neověřené)
+export const brno = { name: 'Brno, náměstí Svobody', lat: 49.19516, lng: 16.60790 };
+
+export const news = [
+	{ slug: 'pripravujeme-prodej', date: '2026-11-30', title: 'Připravujeme prodej šesti rodinných domů', perex: 'Projekt Zahrady Mokrá–Horákov vstupuje do přípravy prodeje. Brzy zveřejníme ceny, stav domů a termín dne otevřených dveří.', img: 'ext1', kd: true },
+	{ slug: 'provadeci-dokumentace', date: '2026-11-11', title: 'Hotová prováděcí dokumentace', perex: 'Revize 03 dokumentace pro provedení stavby upřesnila dispozice obou podlaží, materiály a technické zázemí domů.', img: 'ext2', kd: true },
+	{ slug: 'partner-k-keramika', date: '2026-11-19', title: 'Interiéry s partnerem K-Keramika', perex: 'Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří připravuje K-Keramika.', img: 'int2', kd: true },
+];
+
+export const palette = {
+	teal: '#1d7a74',      // smaragdově zelenomodrá (odvozená z loga CROWS), bílý text 5,1:1
+	tealDark: '#135a55',
+	tealSoft: '#e7f2ef',
+	tealInk: '#176a63',   // text na světlém pozadí (6,0:1)
+	crows: '#138f8f',     // tyrkys loga CROWS REAL ESTATE — jen drobné akcenty
+	ink: '#1f2d2c',       // tmavý text (antracit loga CROWS)
+	mist: '#f4f8f7',      // vzdušné světlé pozadí
+	sand: '#c8b693',      // teplý akcent (dřevo, tašky)
+};

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<!DOCTYPE html> <html lang="cs"> <head> <meta name="robots" content="noindex, nofollow"><script>/* Statický shim pro náhled na GitHub Pages — NENÍ součástí UI úprav.
+   Živý web běží na PHP/Nette; tady jen zařizuje, aby kopie fungovala bez serveru:
+   - AJAX na kořenové cesty míří pod BASE, data map z uložených JSON, signály (?do=…) na prázdnou odpověď,
+   - cookie lišta se dá zavřít (pamatuje si to localStorage),
+   - klasické POST formuláře se neodešlou (server tu není) — ukáže se krátké upozornění,
+   - přepínač Původní / Upravená / Upravená V2 (localStorage + ?puvodni / ?upravene / ?v2). */
+(function () {
+	var B = '/zahrady-mokra-horakov';
+	window.__BRAVE_BASE = B;
+
+	var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+		set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+	var qs = location.search;
+	// Klientský web: vždy upravená verze (přepínač šablony se nezobrazuje, ?puvodni nic nedělá)
+	store.set('brave-refine', 'on');
+	// „Upravená V2“ (/v3/) je v přepínači skrytá — stránka zůstává jen na přímé adrese.
+	// Zpět ji zapne SHOW_V3 = true (přesměrování homepage + tlačítko).
+	var SHOW_V3 = false;
+	var path = location.pathname, onV3 = path.indexOf(B + '/v3/') === 0;
+	if (SHOW_V3 && /[?&]v2\b/.test(qs)) store.set('brave-refine', 'v3');
+	if (SHOW_V3 && onV3) store.set('brave-refine', 'v3');
+	var mode = onV3 ? 'v3' : store.get('brave-refine') || 'on';
+	if (mode === 'v3' && !SHOW_V3 && !onV3) mode = 'on';
+	// homepage v režimu „Upravená V2“ → nový návrh pod /v3/ (podstránky zůstávají upravené)
+	if (SHOW_V3 && mode === 'v3' && (path === B + '/' || path === B + '/index.html')) { location.replace(B + '/v3/'); return; }
+	var off = mode === 'off';
+	window.__BRAVE_REFINE_OFF = off;
+	var html = document.documentElement;
+	html.classList.add('is-static-preview');
+	if (off) html.classList.add('refine-off');
+	if (store.get('brave-static-cookie')) html.classList.add('static-cookie-ok');
+
+	function slug(s) {
+		return s.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'root';
+	}
+	function map(u) {
+		if (typeof u !== 'string') return u;
+		var v = u;
+		if (v.indexOf(location.origin) === 0) v = v.slice(location.origin.length);
+		if (v.indexOf('https://demo.bravedevelopment.cz') === 0) v = v.slice(33) || '/';
+		if (v.charAt(0) === '?') v = location.pathname + v;
+		if (v.charAt(0) !== '/' || v.charAt(1) === '/') return u;
+		if (/[?&]do=map-[a-z0-9]+-(options|markers|lines)/i.test(v)) {
+			if (v.indexOf(B + '/') === 0) v = v.slice(B.length) || '/';
+			return B + '/_data/' + slug(v) + '.json';
+		}
+		if (/[?&]_?do=/.test(v)) return B + '/_data/noop.json';
+		if (v.indexOf(B + '/') === 0 || v === B) return u;
+		return B + v;
+	}
+
+	var open = XMLHttpRequest.prototype.open;
+	XMLHttpRequest.prototype.open = function (method, url) {
+		var mapped = map(url);
+		var args = Array.prototype.slice.call(arguments);
+		if (mapped !== url) {
+			args[1] = mapped;
+			// GitHub Pages na POST odpoví 405 — u statických odpovědí stačí GET
+			if (/\/_data\//.test(mapped)) args[0] = 'GET';
+		}
+		return open.apply(this, args);
+	};
+	if (window.fetch) {
+		var f = window.fetch;
+		window.fetch = function (input, init) {
+			if (typeof input === 'string') {
+				var m = map(input);
+				if (m !== input && /\/_data\//.test(m) && init) init = Object.assign({}, init, { method: 'GET', body: undefined });
+				input = m;
+			}
+			return f.call(this, input, init);
+		};
+	}
+
+	function toast(text) {
+		var t = document.createElement('div');
+		t.className = 'staticToast';
+		t.setAttribute('role', 'status');
+		t.textContent = text;
+		document.body.appendChild(t);
+		setTimeout(function () { t.classList.add('is-in'); }, 10);
+		setTimeout(function () { t.classList.remove('is-in'); setTimeout(function () { t.remove(); }, 400); }, 3600);
+	}
+
+	document.addEventListener('submit', function (e) {
+		var form = e.target;
+		if (!form || form.tagName !== 'FORM') return;
+		if (form.id === 'frm-cookieBar-settingsForm') {
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			store.set('brave-static-cookie', '1');
+			html.classList.add('static-cookie-ok');
+			return;
+		}
+		// Bublá až sem, takže validace Nette (na formuláři) už proběhla a případně
+		// odeslání zastavila — upozornění jen u platně vyplněného formuláře.
+		if ((form.method || '').toLowerCase() === 'post' && !form.classList.contains('ajax')) {
+			if (!e.defaultPrevented) {
+				e.preventDefault();
+				toast('Statický náhled: formulář se neodesílá, na živém webu proběhne odeslání.');
+			}
+		}
+	});
+	document.addEventListener('submit', function (e) {
+		var form = e.target;
+		if (form && form.classList && form.classList.contains('ajax') && /reoUnit(Favorite|Comparison)/.test(form.id || '')) {
+			toast('Statický náhled: oblíbené a porovnání ukládá server, zde se neukládají.');
+		}
+	}, true);
+	// Cookie lišta: tlačítka jsou submit inputy uvnitř ajax formuláře
+	document.addEventListener('click', function (e) {
+		var b = e.target && e.target.closest && e.target.closest('#frm-cookieBar-settingsForm [type=submit]');
+		if (!b) return;
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		store.set('brave-static-cookie', '1');
+		html.classList.add('static-cookie-ok');
+	}, true);
+
+	var css = document.createElement('style');
+	css.textContent =
+		'html.static-cookie-ok .cookie-bar-modal{display:none!important}' +
+		'.staticToast{position:fixed;left:50%;bottom:24px;z-index:100000;transform:translate(-50%,12px);opacity:0;max-width:calc(100% - 32px);' +
+		'background:#111;color:#fff;font:500 13px/1.45 Poppins,system-ui,sans-serif;padding:12px 18px;border-radius:8px;box-shadow:0 10px 30px rgb(0 0 0/.25);transition:.3s}' +
+		'.staticToast.is-in{opacity:1;transform:translate(-50%,0)}' +
+		'.refineSwitch{position:fixed;left:16px;bottom:16px;z-index:9990;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgb(17 17 17/.82);' +
+		'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 11px/1 Poppins,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 20px rgb(0 0 0/.18)}' +
+		'.refineSwitch button{all:unset;cursor:pointer;color:rgb(255 255 255/.7);padding:7px 11px;border-radius:999px;transition:.2s}' +
+		'.refineSwitch button[aria-pressed=true]{background:#fff;color:#111}' +
+		'.refineSwitch button:focus-visible{outline:2px solid #3cd070;outline-offset:2px}' +
+		'.refineSwitch button{position:relative}' +
+		'.refineSwitch__tip{position:absolute;left:0;bottom:calc(100% + 12px);width:260px;padding:12px 14px;background:#111;color:rgb(255 255 255/.78);' +
+		'font:400 12px/1.5 system-ui,sans-serif;letter-spacing:0;white-space:normal;text-align:left;border-radius:8px;box-shadow:0 10px 30px rgb(0 0 0/.25);' +
+		'opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .18s,transform .18s,visibility 0s .18s;pointer-events:none}' +
+		'.refineSwitch__tip b{display:block;margin-bottom:4px;color:#fff;font-weight:600;font-size:12.5px}' +
+		'.refineSwitch button:hover .refineSwitch__tip,.refineSwitch button:focus-visible .refineSwitch__tip{opacity:1;visibility:visible;transform:none;transition-delay:.25s,.25s,0s}' +
+		'@media (hover:none){.refineSwitch__tip{display:none}}' +
+		'@media print{.refineSwitch{display:none}}';
+	document.head.appendChild(css);
+
+	document.addEventListener('DOMContentLoaded', function () {
+		var s = document.createElement('div');
+		s.className = 'refineSwitch';
+		s.setAttribute('role', 'group');
+		s.setAttribute('aria-label', 'Verze náhledu');
+		// Krátký popis každé verze v tooltipu (hover i fokus klávesnicí)
+		var tips = {
+			off: ['Původní šablona', 'Web přesně tak, jak běží na demo.bravedevelopment.cz. Beze změn — slouží ke srovnání.'],
+			on: ['Upravená', 'Stejný obsah i funkce jako původní, jen doladěný vzhled: kompaktní hlavička, která se při scrollu schová, širší rozvržení, čistší písmo a mezery. Platí pro celý web.'],
+			v3: ['Upravená V2', 'Nový návrh úvodní stránky: panoráma přes celou obrazovku s vyhledávačem, ostré rohy, nové písmo a texty. Zatím jen homepage — podstránky se zobrazí v Upravené verzi.']
+		};
+		function btn(v, label, on) {
+			return '<button type="button" data-v="' + v + '" aria-pressed="' + on + '" aria-describedby="rs-tip-' + v + '">' + label +
+				'<span class="refineSwitch__tip" role="tooltip" id="rs-tip-' + v + '"><b>' + tips[v][0] + '</b>' + tips[v][1] + '</span></button>';
+		}
+		s.innerHTML = btn('off', 'Původní', off) + btn('on', 'Upravená', mode === 'on') + (SHOW_V3 || onV3 ? btn('v3', 'Upravená V2', mode === 'v3') : '');
+		s.addEventListener('click', function (e) {
+			var b = e.target.closest('button');
+			if (!b || b.getAttribute('aria-pressed') === 'true') return;
+			var v = b.getAttribute('data-v');
+			store.set('brave-refine', v);
+			if (v === 'v3') location.href = B + '/v3/';
+			else if (onV3) location.href = B + '/';
+			else location.reload();
+		});
+		// klientský web: přepínač verzí šablony se nevkládá
+	});
+})();
+</script> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="author" content="Zahrady Mokrá–Horákov & IMPnet"> <meta name="copyright" content="Zahrady Mokrá – Horákov, spol. s r.o."> <meta name="application-name" content="Zahrady Mokrá–Horákov">   <meta name="theme-color" content="#1d7a74"> <meta name="msapplication-TileColor" content="#1d7a74"> <link rel="shortcut icon" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.32x32.exact.ico" > <link rel="apple-touch-icon-precomposed" sizes="57x57" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.57x57.exact.png" > <link rel="apple-touch-icon-precomposed" sizes="60x60" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.60x60.exact.png" > <link rel="apple-touch-icon-precomposed" sizes="72x72" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.72x72.exact.png" > <link rel="apple-touch-icon-precomposed" sizes="76x76" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.76x76.exact.png" > <link rel="apple-touch-icon-precomposed" sizes="114x114" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.114x114.exact.png" > <link rel="apple-touch-icon-precomposed" sizes="120x120" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.120x120.exact.png" > <link rel="apple-touch-icon-precomposed" sizes="144x144" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.144x144.exact.png" > <link rel="apple-touch-icon-precomposed" sizes="152x152" href="/zahrady-mokra-horakov/www/upload/f0dec1d8/favicon-brave/favicon-brave.152x152.exact.png" >          <link rel="preload" href="/zahrady-mokra-horakov/www/Development/cache/e310bc7c7c3b626240875905e13200a4.css?modified=1790938914" as="style"> <link rel="stylesheet" href="/zahrady-mokra-horakov/www/Development/cache/e310bc7c7c3b626240875905e13200a4.css?modified=1790938914" type="text/css" media="screen"><link rel="preload" href="/zahrady-mokra-horakov/www/Development/cache/9710ee2e4fc1b09cbf7a1a22a72e21d1.js?modified=1791282034" as="script"> <script type="text/javascript" src="/zahrady-mokra-horakov/www/Development/cache/9710ee2e4fc1b09cbf7a1a22a72e21d1.js?modified=1791282034"></script> <script id="snippet-gtm-">
+	window.dataLayer = window.dataLayer || [];
+		dataLayer.push({"cart":[],"visitorType":"low-value"});
+</script><script>
+	window.dataLayer = window.dataLayer || [];
+	(function(){
+		window.dataLayer.push(arguments);
+	})(
+		'consent',
+		'default',
+		{
+			'functionality_storage': 'granted',
+			'security_storage': 'granted',
+			'personalization_storage': 'denied',
+			'ad_storage': 'denied',
+			'analytics_storage': 'denied',
+			'ad_user_data': 'denied',
+			'ad_personalization': 'denied',
+			'wait_for_update': 2000
+		}
+	);
+</script>       <script>
+		(window.dataLayer = window.dataLayer ?? []).push({
+			'event': 'property',
+			'location': "Byt A.01.01"
+		});
+	</script>  <title id="snippet--metaSnippet">Dům SO.05 · 5+kk · 150,1 m² | Zahrady Mokrá–Horákov</title> <link rel="canonical" href="https://demo.bravedevelopment.cz/byt-a-01-01" > <link rel="stylesheet" href="/zahrady-mokra-horakov/refine/brave-refine.css" id="brave-refine-css"><script>window.__BRAVE_REFINE_OFF&&(document.getElementById('brave-refine-css').disabled=true)</script><script src="/zahrady-mokra-horakov/refine/brave-refine.js" defer></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap"><link rel="icon" href="/zahrady-mokra-horakov/project/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/zahrady-mokra-horakov/project/project.css"><meta property="og:title" content="Dům SO.05 · 5+kk · 150,1 m² | Zahrady Mokrá–Horákov"><meta property="og:description" content="Rodinný dům SO.05 5+kk o ploše 150,1 m² se zahradou, Zahrady Mokrá–Horákov."><meta property="og:image" content="/zahrady-mokra-horakov/project/img/viz-ext1-1440.webp"><meta property="og:type" content="website"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Residence","name":"Zahrady Mokrá–Horákov","description":"Zahrady Mokrá–Horákov – šest nových rodinných domů 5+kk se zahradou na okraji Mokré u lesa, okres Brno-venkov. Dvě podlaží, 150,1 m², Brno nadosah.","address":{"@type":"PostalAddress","postalCode":"664 04","addressLocality":"Mokrá-Horákov","addressCountry":"CZ"},"geo":{"@type":"GeoCoordinates","latitude":49.21572,"longitude":16.75222}}</script></head> <body class="frontend-reounit"> <header> <section class="topBar" data-uk-sticky="show-on-up: true"> <div class="container"> <div class="uk-grid-small" data-uk-grid> <div class="uk-width-auto fx fxa"> <a href="/zahrady-mokra-horakov/" class="logo" title="Zahrady Mokrá–Horákov" aria-label="Zahrady Mokrá–Horákov"><span class="zmhLogo" aria-label="Zahrady Mokrá–Horákov"><span class="zmhLogo__main">Zahrady</span><span class="zmhLogo__sub"><i></i>Mokrá – Horákov<i></i></span></span></a> </div> <div class="uk-width-expand"> <div class="menuPack"> <div class="menuTop uk-visible@l">    </div> <div class="menuBar"> <nav class="uk-navbar-container uk-navbar-transparent menu-text uk-visible@l" data-uk-navbar> <div class="uk-navbar-right"> <ul class="uk-navbar-nav"><li><a href="/zahrady-mokra-horakov/o-projektu/"><span>O projektu</span></a></li><li><a href="/zahrady-mokra-horakov/standardy/"><span>Standardy</span></a></li><li><a href="/zahrady-mokra-horakov/lokalita/"><span>Lokalita</span></a></li><li><a href="/zahrady-mokra-horakov/financovani/"><span>Financování</span></a></li><li><a href="/zahrady-mokra-horakov/aktuality/"><span>Aktuality</span></a></li><li><a href="/zahrady-mokra-horakov/developer/"><span>Developer</span></a></li><li><a href="/zahrady-mokra-horakov/kontakty/"><span>Kontakty</span></a></li></ul> </div> </nav> <nav class="uk-navbar-container uk-navbar-transparent" data-uk-navbar> <div class="uk-navbar-right"> <ul class="uk-navbar-nav"> <li> <a href="/zahrady-mokra-horakov/nabidka-nemovitosti/" class="button button-main">Nabídka domů<i class="mdi mdi-chevron-right"></i></a> </li> </ul> </div> </nav> <a class="uk-navbar-toggle uk-hidden@l" data-uk-toggle="target: #offcanvas-nav" href="#" aria-label="Menu"> <img src="/zahrady-mokra-horakov/www/Development/images/svg/menu_toggle.svg" class="hamburger" width="36" height="36" alt="menu toggle" data-uk-svg> </a> </div> </div> </div> </div> </div> </section> <div class="widget"><a href="/zahrady-mokra-horakov/kontakty/"><span><i class="mdi mdi-email"></i><span>Napište prodejci</span></span></a></div> </header> <div id="offcanvas-nav" data-uk-offcanvas="mode: slide; overlay: true; flip: true"> <div class="uk-offcanvas-bar"> <button class="uk-offcanvas-close" type="button" data-uk-close aria-label="Zavřít"></button> <a href="/zahrady-mokra-horakov/" class="logo" title="Zahrady Mokrá–Horákov" aria-label="Zahrady Mokrá–Horákov"><span class="zmhLogo" aria-label="Zahrady Mokrá–Horákov"><span class="zmhLogo__main">Zahrady</span><span class="zmhLogo__sub"><i></i>Mokrá – Horákov<i></i></span></span></a> <div class="top">    </div> <ul class="uk-nav uk-nav-default uk-nav-parent-icon offcanvasMainNav" data-uk-nav><li class="uk-active"><a href="/zahrady-mokra-horakov/nabidka-nemovitosti/"><span>Nabídka domů</span></a></li><li><a href="/zahrady-mokra-horakov/o-projektu/"><span>O projektu</span></a></li><li><a href="/zahrady-mokra-horakov/standardy/"><span>Standardy</span></a></li><li><a href="/zahrady-mokra-horakov/lokalita/"><span>Lokalita</span></a></li><li><a href="/zahrady-mokra-horakov/financovani/"><span>Financování</span></a></li><li><a href="/zahrady-mokra-horakov/aktuality/"><span>Aktuality</span></a></li><li><a href="/zahrady-mokra-horakov/developer/"><span>Developer</span></a></li><li><a href="/zahrady-mokra-horakov/kontakty/"><span>Kontakty</span></a></li></ul> </div> </div> <main> <section class="pageTopPanel"> <div class="container"> <div class="uk-grid-small" data-uk-grid> <div class="uk-width-2-5@m"> <p class="backLink"> <a href="/zahrady-mokra-horakov/nabidka-nemovitosti/"> <img src="/zahrady-mokra-horakov/www/Development/images/svg/chevron-down.svg" alt="" class="chevronBack" data-uk-svg> <span>Nabídka domů</span> </a> </p> <div class="text"> <p class="subtitle"></p> <h1>Dům SO.05</h1> <p class="atr"><span><span>Rodinný dům</span></span><span><span>5+kk</span></span><span><span>150,1&nbsp;m<sup>2</sup></span></span></p> <p class="atr atr--features"><span><span>Vlastní zahrada</span></span><span><span>2 podlaží</span></span><span><span>Tepelné čerpadlo</span></span><span><span>Příprava FVE</span></span><span><span>Příprava klimatizace</span></span></p>  <div class="buyPanel"> <div class="buyPanel__watch"> <div id="snippet-reoWatchdog-548-"> <a href="#" data-uk-toggle="target: #reo-watchdog-modal-id-548" class="watch" title="Pohlídejte si cenu této nemovitosti"> <span class="ico2"> <img loading="lazy" src="/zahrady-mokra-horakov/www/Development/images/svg/bell.svg" alt="Pohlídejte si cenu této nemovitosti" data-uk-svg> </span> <span>Pohlídejte si cenu této nemovitosti</span> </a> <div id="reo-watchdog-modal-id-548" class="uk-modal-container modalWatchdog" data-uk-modal> <div class="uk-modal-dialog uk-modal-body uk-padding-large"> <button class="uk-modal-close-default" type="button" uk-close></button> <div class="top"> <div class="uk-grid-small" data-uk-grid> <div class="uk-width-2-3@m"> <div class="watchBox"> <div class="text"> <h2>Pohlídejte si změny u této nemovitosti</h2> <p class="subtitle ">Dáme vám vědět, ať už se změní cena nebo stav nemovitosti.</p> <form action="/zahrady-mokra-horakov/dum-so-05/" method="post" data-antispam id="frm-reoWatchdog-548-form" class="form-label form-js-label"> <div class="uk-grid-collapse uk-grid-match" data-uk-grid> <div class="uk-width-auto"> <fieldset> <input type="email" name="email" maxlength="255" id="frm-reoWatchdog-548-form-email" required data-nette-rules='[{"op":":filled","msg":"Toto pole je povinné."},{"op":":email","msg":"Please enter a valid email address."},{"op":":email","msg":"Prosím, zadejte e-mail ve správném formátu."}]' class="uk-input"> <label for="frm-reoWatchdog-548-form-email">Váš e-mail</label> </fieldset> </div> <div class="uk-width-auto"> <div class="submitPack button button-main" title=""> <input type="submit" name="_submit" value="Nastavit upozornění"> </div> </div> <div class="uk-width-1-1"> <p>O vaše data je u nás postaráno. Přečtěte si naše <a href="/zahrady-mokra-horakov/zpracovani-osobnich-udaju/" title="podmínky pro ochranu os. údajů.">podmínky pro ochranu os. údajů.</a></p> </div> </div> <input type="hidden" name="_token_" value="5zizccsbgjIRpGzGygtZil9NBAFvbqFUOgnAo="><input type="text" name="mail" style="display:none !important" id="frm-reoWatchdog-548-form-mail"><input type="text" name="website" style="display:none !important" id="frm-reoWatchdog-548-form-website"><input type="text" name="antispam_hash_id" style="display:none !important" data-antispam-hash-id id="frm-reoWatchdog-548-form-antispam_hash_id" value="hashName"><input type="text" name="antispam_hash_value" style="display:none !important" data-antispam-hash-value data-antispam-hash-handle="/zahrady-mokra-horakov/byt-a-01-01?do=reoWatchdog-548-form-antispam_hash-value" id="frm-reoWatchdog-548-form-antispam_hash_value"><input type="text" name="antispam_movement" style="display:none !important" data-antispam-movement id="frm-reoWatchdog-548-form-antispam_movement"><input type="text" name="antispam_time" style="display:none !important" data-antispam-time id="frm-reoWatchdog-548-form-antispam_time"><input type="text" name="antispam_keypress" style="display:none !important" data-antispam-key-press id="frm-reoWatchdog-548-form-antispam_keypress"><input type="text" name="antispam_submit" style="display:none !important" id="frm-reoWatchdog-548-form-antispam_submit"><input type="hidden" name="_do" value="reoWatchdog-548-form-submit"></form> </div> </div> </div> <div class="uk-width-1-3@m"> <div class="flatCard"> <div class="top"><label>Stav K DOPLNĚNÍ</label></div> <a href="/zahrady-mokra-horakov/dum-so-05/" class="picture"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/1np-A.webp" alt="Půdorys domu SO.05"></picture></a> <div class="title"><h3>Dům SO.05</h3><p><span>5+kk</span><span>150,1 m<sup>2</sup></span></p></div> <p class="price">Cena K DOPLNĚNÍ</p> </div> </div> </div> </div> </div> </div> </div> </div> <p class="buyPanel__state"><span class="dot"></span> Stav <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p> <p class="buyPanel__price">Cena <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p>  <ul class="buyPanel__addons"><li><span class="buyPanel__addonName">Kuchyňská linka</span><span class="buyPanel__addonPrice">není v ceně</span></li></ul>  <p class="buyPanel__addonNote"><a class="zmhPdf is-missing" href="#" aria-disabled="true" onclick="return false"><i class="mdi mdi-file-pdf-box" aria-hidden="true"></i><span>PDF karta domu SO.05</span><mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ<span>dodá architekt</span></mark></a></p>  <a href="#offer-form" uk-scroll="offset: 80" class="button buyPanel__cta">Poptat</a> <div class="buyPanel__reserve"> <div class="reoReservation uk-margin-small-top" id="snippet-reoReservation-548-reoReservation">   </div> </div> </div>  </div> </div> <div class="uk-width-3-5@m"> <div class="heroGallery" data-uk-lightbox="animation: fade"><a class="mainPhoto" href="/zahrady-mokra-horakov/project/img/viz-ext1-1440.webp" data-caption="Vizualizace rodinných domů Zahrady Mokrá–Horákov z ptačí perspektivy"><picture><img src="/zahrady-mokra-horakov/project/img/viz-ext1-1440.webp" alt="Vizualizace rodinných domů Zahrady Mokrá–Horákov z ptačí perspektivy" width="1113" height="660"></picture></a><div class="thumbs"><a href="/zahrady-mokra-horakov/project/img/plans/1np-A.png" data-caption="Půdorys 1. NP domu SO.05"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/1np-A.webp" alt="Půdorys 1. NP domu SO.05"></picture></a><a href="/zahrady-mokra-horakov/project/img/plans/2np-A.png" data-caption="Půdorys 2. NP domu SO.05"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/2np-A.webp" alt="Půdorys 2. NP domu SO.05"></picture></a><a href="/zahrady-mokra-horakov/project/img/viz-ext2-1440.webp" data-caption="Vizualizace ulice s rodinnými domy, v pozadí krajina směrem na Pálavu"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/viz-ext2-800.webp" alt="Vizualizace ulice s rodinnými domy, v pozadí krajina směrem na Pálavu"></picture></a></div></div> </div> </div> </div> </section><section class="unitDetail zmhDetail"><div class="container">
+<p class="zmhWarn"><i class="mdi mdi-alert-outline" aria-hidden="true"></i> Půdorys a plochy jsou převzaté z výkresu prvního páru domů (SO.01/SO.02). Údaje domu SO.05 <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ<span>ověřit podle jeho výkresů</span></mark></p>
+<div class="zmhDetail__grid"><div class="zmhDetail__floors"><div class="zmhFloor"><h3>1. NP <span>75,6&nbsp;m<sup>2</sup></span></h3><div class="planBox" data-uk-lightbox><a href="/zahrady-mokra-horakov/project/img/plans/1np-A.png" data-caption="Půdorys 1. NP domu SO.05 (výkres REV03, bez kót)"><span class="planBox__unitInner"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/1np-A.webp" alt="Půdorys 1. NP domu SO.05"></picture></span></a><p class="planBox__hint">Kliknutím zvětšíte půdorys</p></div>
+<table class="unitRooms__table"><thead><tr><th scope="col">Místnost</th><th scope="col">Plocha</th></tr></thead><tbody><tr><th scope="row">Zádveří</th><td>5,6&nbsp;m<sup>2</sup></td></tr><tr><th scope="row">Pracovna</th><td>16,3&nbsp;m<sup>2</sup></td></tr><tr><th scope="row">Šatna</th><td>6,1&nbsp;m<sup>2</sup></td></tr><tr><th scope="row">WC</th><td>1,7&nbsp;m<sup>2</sup></td></tr><tr><th scope="row">Obytná kuchyně</th><td>45,9&nbsp;m<sup>2</sup></td></tr></tbody><tbody class="unitRooms__sums"><tr><th scope="row">Celkem 1. NP</th><td>75,6&nbsp;m<sup>2</sup></td></tr></tbody></table></div><div class="zmhFloor"><h3>2. NP <span>74,5&nbsp;m<sup>2</sup></span></h3><div class="planBox" data-uk-lightbox><a href="/zahrady-mokra-horakov/project/img/plans/2np-A.png" data-caption="Půdorys 2. NP domu SO.05 (výkres REV03, bez kót)"><span class="planBox__unitInner"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/2np-A.webp" alt="Půdorys 2. NP domu SO.05"></picture></span></a><p class="planBox__hint">Kliknutím zvětšíte půdorys</p></div>
+<table class="unitRooms__table"><thead><tr><th scope="col">Místnost</th><th scope="col">Plocha</th></tr></thead><tbody><tr><th scope="row">Schodiště a chodba</th><td>17,2&nbsp;m<sup>2</sup></td></tr><tr><th scope="row">Koupelna</th><td>8,7&nbsp;m<sup>2</sup></td></tr><tr><th scope="row">Ložnice</th><td>17,2&nbsp;m<sup>2</sup></td></tr><tr><th scope="row">Pokoj</th><td>14&nbsp;m<sup>2</sup></td></tr><tr><th scope="row">Pokoj</th><td>17,4&nbsp;m<sup>2</sup></td></tr></tbody><tbody class="unitRooms__sums"><tr><th scope="row">Celkem 2. NP</th><td>74,5&nbsp;m<sup>2</sup></td></tr></tbody></table></div></div>
+<aside class="zmhParams"><h2 class="unitRooms__title">Parametry domu</h2><dl><div><dt>Dispozice</dt><dd>5+kk</dd></div><div><dt>Podlahová plocha</dt><dd>150,1&nbsp;m<sup>2</sup></dd></div><div><dt>Podlaží</dt><dd>2 nadzemní, nepodsklepený</dd></div><div><dt>Zahrada / pozemek</dt><dd><mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></dd></div><div><dt>Parkování</dt><dd>stání v ulici, přidělení <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></dd></div><div><dt>Vytápění</dt><dd>tepelné čerpadlo, podlahové</dd></div><div><dt>Energetický štítek</dt><dd><mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></dd></div><div><dt>Dokončení</dt><dd><mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></dd></div></dl>
+<p class="unitRooms__note">Plochy podle legendy místností výkresů REV03 (11. 11. 2026). Půdorysy bez kót slouží pro orientaci.</p>
+<div class="zmhParams__cta"><a class="button" href="#rf-visit-form">Mám zájem o dům SO.05<i class="mdi mdi-chevron-right"></i></a><a class="zmhPdf is-missing" href="#" aria-disabled="true" onclick="return false"><i class="mdi mdi-file-pdf-box" aria-hidden="true"></i><span>PDF karta domu</span><mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></a></div></aside></div></div></section><section class="zmhSitSection"><div class="container"><div class="top"><p class="subtitle">Poloha domu</p><h2>Dům SO.05 <span>v situaci</span></h2></div><div class="zmhSit zmhSit--compact"><div class="zmhSit__frame"><svg class="zmhSit__svg" viewBox="0 0 1200 600" role="img" aria-labelledby="zmhSitT"><title id="zmhSitT">Situace rodinných domů SO.01 až SO.06</title>
+<rect width="1200" height="600" class="zmhSit__bg"></rect>
+<g class="zmhSit__forest"><circle cx="30" cy="520" r="20"></circle><circle cx="88" cy="538" r="24"></circle><circle cx="122" cy="556" r="28"></circle><circle cx="180" cy="520" r="32"></circle><circle cx="214" cy="538" r="20"></circle><circle cx="272" cy="556" r="24"></circle><circle cx="306" cy="520" r="28"></circle><circle cx="364" cy="538" r="32"></circle><circle cx="398" cy="556" r="20"></circle><circle cx="456" cy="520" r="24"></circle><circle cx="490" cy="538" r="28"></circle><circle cx="548" cy="556" r="32"></circle><circle cx="582" cy="520" r="20"></circle><circle cx="640" cy="538" r="24"></circle><circle cx="674" cy="556" r="28"></circle><circle cx="732" cy="520" r="32"></circle><circle cx="766" cy="538" r="20"></circle><circle cx="824" cy="556" r="24"></circle><circle cx="858" cy="520" r="28"></circle><circle cx="916" cy="538" r="32"></circle><circle cx="950" cy="556" r="20"></circle><circle cx="1008" cy="520" r="24"></circle><circle cx="1042" cy="538" r="28"></circle><circle cx="1100" cy="556" r="32"></circle><circle cx="1134" cy="520" r="20"></circle><circle cx="1192" cy="538" r="24"></circle></g><text x="600" y="586" class="zmhSit__label">les</text>
+<path d="M60 150 Q 600 118 1080 150 Q 1130 156 1150 190 L 1170 600" class="zmhSit__road"></path>
+<path d="M60 150 Q 600 118 1080 150" class="zmhSit__roadLine"></path>
+<text x="560" y="112" class="zmhSit__label">nová obslužná komunikace (obytná zóna)</text>
+<text x="1135" y="420" class="zmhSit__label" transform="rotate(-84 1135 420)">stávající ulice</text>
+<rect x="586" y="160" width="48" height="44" rx="3" class="zmhSit__turn"></rect><text x="610" y="420" class="zmhSit__label s" transform="rotate(-90 610 420)">obratiště ↑</text>
+<g class="zmhSit__off" aria-hidden="true"><rect x="120" y="210" width="200" height="96.6" rx="2"></rect><rect x="120" y="306.6" width="200" height="133.39999999999998" class="g"></rect><text x="220" y="256">SO.07 · SO.08</text><text x="220" y="360" class="s">není v nabídce</text></g><a href="/zahrady-mokra-horakov/dum-so-02/" class="zmhSit__house" data-house="2" aria-label="Dům SO.02, 5+kk, 150,1 m²">
+<rect x="900" y="210" width="100" height="96.6" rx="2" class="zmhSit__roof"></rect><rect x="900" y="306.6" width="100" height="133.39999999999998" class="zmhSit__garden"></rect>
+<text x="950" y="262" class="zmhSit__code">SO.02</text><text x="950" y="360" class="zmhSit__meta">150,1 m²</text><text x="950" y="382" class="zmhSit__meta">zahrada</text></a><a href="/zahrady-mokra-horakov/dum-so-01/" class="zmhSit__house" data-house="1" aria-label="Dům SO.01, 5+kk, 150,1 m²">
+<rect x="1000" y="210" width="100" height="96.6" rx="2" class="zmhSit__roof"></rect><rect x="1000" y="306.6" width="100" height="133.39999999999998" class="zmhSit__garden"></rect>
+<text x="1050" y="262" class="zmhSit__code">SO.01</text><text x="1050" y="360" class="zmhSit__meta">150,1 m²</text><text x="1050" y="382" class="zmhSit__meta">zahrada</text></a><line x1="1000" y1="210" x2="1000" y2="440" class="zmhSit__party"></line><a href="/zahrady-mokra-horakov/dum-so-04/" class="zmhSit__house" data-house="4" aria-label="Dům SO.04, 5+kk, 150,1 m²">
+<rect x="640" y="210" width="100" height="96.6" rx="2" class="zmhSit__roof"></rect><rect x="640" y="306.6" width="100" height="133.39999999999998" class="zmhSit__garden"></rect>
+<text x="690" y="262" class="zmhSit__code">SO.04</text><text x="690" y="360" class="zmhSit__meta">150,1 m²</text><text x="690" y="382" class="zmhSit__meta">zahrada</text></a><a href="/zahrady-mokra-horakov/dum-so-03/" class="zmhSit__house" data-house="3" aria-label="Dům SO.03, 5+kk, 150,1 m²">
+<rect x="740" y="210" width="100" height="96.6" rx="2" class="zmhSit__roof"></rect><rect x="740" y="306.6" width="100" height="133.39999999999998" class="zmhSit__garden"></rect>
+<text x="790" y="262" class="zmhSit__code">SO.03</text><text x="790" y="360" class="zmhSit__meta">150,1 m²</text><text x="790" y="382" class="zmhSit__meta">zahrada</text></a><line x1="740" y1="210" x2="740" y2="440" class="zmhSit__party"></line><a href="/zahrady-mokra-horakov/dum-so-06/" class="zmhSit__house" data-house="6" aria-label="Dům SO.06, 5+kk, 150,1 m²">
+<rect x="380" y="210" width="100" height="96.6" rx="2" class="zmhSit__roof"></rect><rect x="380" y="306.6" width="100" height="133.39999999999998" class="zmhSit__garden"></rect>
+<text x="430" y="262" class="zmhSit__code">SO.06</text><text x="430" y="360" class="zmhSit__meta">150,1 m²</text><text x="430" y="382" class="zmhSit__meta">zahrada</text></a><a href="/zahrady-mokra-horakov/dum-so-05/" class="zmhSit__house is-current" data-house="5" aria-label="Dům SO.05, 5+kk, 150,1 m²">
+<rect x="480" y="210" width="100" height="96.6" rx="2" class="zmhSit__roof"></rect><rect x="480" y="306.6" width="100" height="133.39999999999998" class="zmhSit__garden"></rect>
+<text x="530" y="262" class="zmhSit__code">SO.05</text><text x="530" y="360" class="zmhSit__meta">150,1 m²</text><text x="530" y="382" class="zmhSit__meta">zahrada</text></a><line x1="480" y1="210" x2="480" y2="440" class="zmhSit__party"></line>
+<g class="zmhSit__north" transform="translate(70 60)"><circle r="22"></circle><path d="M0 -15 L7 8 L0 3 L-7 8Z"></path><text y="40">S</text></g>
+</svg><div class="zmhSit__tip" data-tip="1" hidden><strong>Dům SO.01</strong><span>5+kk · 150,1&nbsp;m<sup>2</sup></span><span>Zahrada: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Cena: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Stav: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><em>Klikněte pro detail domu</em></div><div class="zmhSit__tip" data-tip="2" hidden><strong>Dům SO.02</strong><span>5+kk · 150,1&nbsp;m<sup>2</sup></span><span>Zahrada: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Cena: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Stav: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><em>Klikněte pro detail domu</em></div><div class="zmhSit__tip" data-tip="3" hidden><strong>Dům SO.03</strong><span>5+kk · 150,1&nbsp;m<sup>2</sup></span><span>Zahrada: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Cena: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Stav: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><em>Klikněte pro detail domu</em></div><div class="zmhSit__tip" data-tip="4" hidden><strong>Dům SO.04</strong><span>5+kk · 150,1&nbsp;m<sup>2</sup></span><span>Zahrada: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Cena: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Stav: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><em>Klikněte pro detail domu</em></div><div class="zmhSit__tip" data-tip="5" hidden><strong>Dům SO.05</strong><span>5+kk · 150,1&nbsp;m<sup>2</sup></span><span>Zahrada: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Cena: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Stav: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><em>Klikněte pro detail domu</em></div><div class="zmhSit__tip" data-tip="6" hidden><strong>Dům SO.06</strong><span>5+kk · 150,1&nbsp;m<sup>2</sup></span><span>Zahrada: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Cena: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><span>Stav: <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></span><em>Klikněte pro detail domu</em></div></div>
+<p class="zmhSit__note"><i class="mdi mdi-information-outline" aria-hidden="true"></i> Orientační schéma podle výkresu D09.02 Situace (2. etapa). Rozmístění a označení domů <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ<span>sladit s podkladem architekta a kartami domů</span></mark> Domy SO.07 a SO.08 nejsou předmětem prodeje — zobrazení v situaci je otevřené rozhodnutí klienta.</p></div></div></section><section class="brokerOffer" id="offer-form"> <picture> <img loading="lazy" src="/zahrady-mokra-horakov/project/img/viz-ext1-1440.webp" alt> </picture> <div class="container"> <div class="uk-grid-small" data-uk-grid> <div class="uk-width-3-5@m formCol"> <div class="formPack"> <h2>Dejte nám vědět, s čím vám můžeme pomoct</h2> <p class="subtitle">Osobně s vámi projdeme každý detail</p> <div class="form"> <form action="/zahrady-mokra-horakov/dum-so-05/" method="post" data-antispam id="rf-visit-form" class="form-label form-js-label"> <p class="offerForm__reassurance">Vyplnění zabere méně než minutu. Odesláním formuláře nevzniká žádný závazek.</p> <div class="uk-grid-small" data-uk-grid> <div class="uk-width-1-1"> <fieldset> <input type="text" name="name" id="frm-offerForm-name" required data-nette-rules='[{"op":":filled","msg":"Prosím, vyplňte toto pole"}]'> <label for="frm-offerForm-name">Jméno a příjmení</label> </fieldset> </div> <div class="uk-width-1-2@s"> <fieldset> <input type="text" name="phone" id="frm-offerForm-phone" required data-nette-rules='[{"op":":filled","msg":"Prosím, vyplňte toto pole"}]'> <label for="frm-offerForm-phone">Telefon</label> </fieldset> </div> <div class="uk-width-1-2@s"> <fieldset> <input type="email" name="email" maxlength="255" id="frm-offerForm-email" required data-nette-rules='[{"op":":filled","msg":"Prosím, vyplňte toto pole"},{"op":":email","msg":"Please enter a valid email address."}]'> <label for="frm-offerForm-email">E-mail</label> </fieldset> </div> <div class="uk-width-expand@s dayCol"> <p>Preferovaný den prohlídky</p> <fieldset class="uk-margin-top"> <div class="fx"> <input type="radio" name="days" id="frm-offerForm-days-weekdays" value="weekdays"> <label for="frm-offerForm-days-weekdays">Všední dny</label> <input type="radio" name="days" id="frm-offerForm-days-weekend" value="weekend"> <label for="frm-offerForm-days-weekend">Víkend</label> </div> </fieldset> </div> <div class="uk-width-auto@s dayPartCol"> <p>Preferovaný čas prohlídky</p> <fieldset class="uk-margin-top"> <div class="fx"> <input type="checkbox" name="dayPart[]" id="frm-offerForm-dayPart-morning" value="morning"> <label for="frm-offerForm-dayPart-morning">DOPO</label> <input type="checkbox" name="dayPart[]" id="frm-offerForm-dayPart-afternoon" value="afternoon"> <label for="frm-offerForm-dayPart-afternoon">ODPO</label> <input type="checkbox" name="dayPart[]" id="frm-offerForm-dayPart-evening" value="evening"> <label for="frm-offerForm-dayPart-evening">VEČER</label> </div> </fieldset> </div> <div class="uk-width-1-1"> <fieldset> <textarea name="message" id="frm-offerForm-message" required data-nette-rules='[{"op":":filled","msg":"Prosím, vyplňte toto pole"}]'>Dobrý den, mám zájem o dům SO.05. Prosím o zaslání ceny a termínu prohlídky.</textarea> <label for="frm-offerForm-message">Napište nám, co vás zaujalo</label> </fieldset> </div> <div class="uk-width-auto@s"> <fieldset> <div class="submitPack"> <input type="submit" name="_submit" class="button button-main" value="Odeslat dotaz"> <picture class="icon"><img src="/zahrady-mokra-horakov/www/Development/images/svg/send.svg" alt="send ico" data-uk-svg></picture> </div> </fieldset> <p>Ozveme se vám nejpozději do 24 hodin.</p> </div> <div class="uk-width-expand@s"> <p>O vaše data je u nás postaráno. Přečtěte si naše <a href="/zahrady-mokra-horakov/zpracovani-osobnich-udaju/" title="podmínky pro ochranu os. údajů.">podmínky pro ochranu os. údajů.</a></p> </div> </div> <input type="hidden" name="_token_" value="66r0w4359cIkdlinza+/SW1n1GGFBJlJbMxig="><input type="text" name="mail" style="display:none !important" id="frm-offerForm-mail"><input type="text" name="website" style="display:none !important" id="frm-offerForm-website"><input type="text" name="antispam_hash_id" style="display:none !important" data-antispam-hash-id id="frm-offerForm-antispam_hash_id" value="hashName"><input type="text" name="antispam_hash_value" style="display:none !important" data-antispam-hash-value data-antispam-hash-handle="/zahrady-mokra-horakov/byt-a-01-01?do=offerForm-antispam_hash-value" id="frm-offerForm-antispam_hash_value"><input type="text" name="antispam_movement" style="display:none !important" data-antispam-movement id="frm-offerForm-antispam_movement"><input type="text" name="antispam_time" style="display:none !important" data-antispam-time id="frm-offerForm-antispam_time"><input type="text" name="antispam_keypress" style="display:none !important" data-antispam-key-press id="frm-offerForm-antispam_keypress"><input type="text" name="antispam_submit" style="display:none !important" id="frm-offerForm-antispam_submit"><input type="hidden" name="_do" value="offerForm-submit"></form> </div> </div> </div> <div class="uk-width-2-5@m"> <div class="colleagueBox"> <div class="companyLogo"><span class="zmhLogo" aria-label="Zahrady Mokrá–Horákov"><span class="zmhLogo__main">Zahrady</span><span class="zmhLogo__sub"><i></i>Mokrá – Horákov<i></i></span></span></div> <div class="colleagueBoxTop"><div class="uk-grid-small" data-uk-grid><div class="uk-width-auto"><span class="rfAvatar" aria-hidden="true"><i class="mdi mdi-account-tie"></i></span></div><div class="uk-width-expand"><div class="about"><h3>Prodejce</h3><p class="perex">Realitní kancelář <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p></div></div></div></div> <div class="colleagueBoxBottom"> <div class="button-wrapper"></div> </div> </div> </div> </div> </div> </section><section class="purchaseSteps"><div class="container"><p class="subtitle">Jak bude nákup probíhat</p><h2>Postup při koupi domu</h2><div class="steps"><div class="step"><span class="num">1</span><p>Vyberete si dům a s prodejcem domluvíte prohlídku nebo osobní schůzku.</p></div><div class="step"><span class="num">2</span><p>Dům pro vás rezervujeme a připravíme smluvní dokumentaci.</p></div><div class="step"><span class="num">3</span><p>Podepíšete smlouvu, platby probíhají podle platebního kalendáře.</p></div><div class="step"><span class="num">4</span><p>Po dokončení dům předáme a zapíšeme do katastru nemovitostí.</p></div></div><p class="rfNote">Platební kalendář, rezervační poplatek a podmínky <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p></div></section><section class="unitsTableSection rfSimilar"><div class="container"><div class="top"><p class="subtitle">Další domy v projektu</p><h2>Ostatní domy</h2></div><div class="zmhHouses"><div><div class="flatCard rfFlatCard zmhHouseCard">
+<div class="top"><label class="zmhState">Stav <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></label></div>
+<a href="/zahrady-mokra-horakov/dum-so-01/" class="picture zmhCardPics"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/1np-A.webp" alt="Půdorys 1. NP domu SO.01"></picture><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/2np-A.webp" alt="Půdorys 2. NP domu SO.01"></picture></a>
+<div class="title"><h3>Dům SO.01</h3><p><span>5+kk</span><span>150,1 m<sup>2</sup></span><span>2 podlaží</span><span>zahrada</span></p></div>
+<div class="cardFoot"><p class="price">Cena <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p><a href="/zahrady-mokra-horakov/dum-so-01/" class="button"><span>Detail domu</span><i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>
+</div></div><div><div class="flatCard rfFlatCard zmhHouseCard">
+<div class="top"><label class="zmhState">Stav <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></label></div>
+<a href="/zahrady-mokra-horakov/dum-so-02/" class="picture zmhCardPics"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/1np-B.webp" alt="Půdorys 1. NP domu SO.02"></picture><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/2np-B.webp" alt="Půdorys 2. NP domu SO.02"></picture></a>
+<div class="title"><h3>Dům SO.02</h3><p><span>5+kk</span><span>150,1 m<sup>2</sup></span><span>2 podlaží</span><span>zahrada</span></p></div>
+<div class="cardFoot"><p class="price">Cena <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p><a href="/zahrady-mokra-horakov/dum-so-02/" class="button"><span>Detail domu</span><i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>
+</div></div><div><div class="flatCard rfFlatCard zmhHouseCard">
+<div class="top"><label class="zmhState">Stav <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></label><label class="rfTag">typ podle SO.01/02</label></div>
+<a href="/zahrady-mokra-horakov/dum-so-03/" class="picture zmhCardPics"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/1np-A.webp" alt="Půdorys 1. NP domu SO.03"></picture><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/2np-A.webp" alt="Půdorys 2. NP domu SO.03"></picture></a>
+<div class="title"><h3>Dům SO.03</h3><p><span>5+kk</span><span>150,1 m<sup>2</sup></span><span>2 podlaží</span><span>zahrada</span></p></div>
+<div class="cardFoot"><p class="price">Cena <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p><a href="/zahrady-mokra-horakov/dum-so-03/" class="button"><span>Detail domu</span><i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>
+</div></div><div><div class="flatCard rfFlatCard zmhHouseCard">
+<div class="top"><label class="zmhState">Stav <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></label><label class="rfTag">typ podle SO.01/02</label></div>
+<a href="/zahrady-mokra-horakov/dum-so-04/" class="picture zmhCardPics"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/1np-B.webp" alt="Půdorys 1. NP domu SO.04"></picture><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/2np-B.webp" alt="Půdorys 2. NP domu SO.04"></picture></a>
+<div class="title"><h3>Dům SO.04</h3><p><span>5+kk</span><span>150,1 m<sup>2</sup></span><span>2 podlaží</span><span>zahrada</span></p></div>
+<div class="cardFoot"><p class="price">Cena <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p><a href="/zahrady-mokra-horakov/dum-so-04/" class="button"><span>Detail domu</span><i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>
+</div></div><div><div class="flatCard rfFlatCard zmhHouseCard">
+<div class="top"><label class="zmhState">Stav <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></label><label class="rfTag">typ podle SO.01/02</label></div>
+<a href="/zahrady-mokra-horakov/dum-so-06/" class="picture zmhCardPics"><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/1np-B.webp" alt="Půdorys 1. NP domu SO.06"></picture><picture><img loading="lazy" src="/zahrady-mokra-horakov/project/img/plans/2np-B.webp" alt="Půdorys 2. NP domu SO.06"></picture></a>
+<div class="title"><h3>Dům SO.06</h3><p><span>5+kk</span><span>150,1 m<sup>2</sup></span><span>2 podlaží</span><span>zahrada</span></p></div>
+<div class="cardFoot"><p class="price">Cena <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p><a href="/zahrady-mokra-horakov/dum-so-06/" class="button"><span>Detail domu</span><i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>
+</div></div></div></div></section>     <div class="conversionPrompt"> <a href="#offer-form" uk-scroll="offset: 80" class="button button-main">Mám zájem o dům SO.05</a> </div>    <a href="#offer-form" uk-scroll="offset: 80" class="unitStickyCta uk-hidden@m"> Poptat </a> </main> <section class="zmhBrandStrip"><div class="container"><div class="zmhBrandStrip__in"><div class="zmhBrandStrip__logo"><span class="zmhLogo" aria-label="Zahrady Mokrá–Horákov"><span class="zmhLogo__main">Zahrady</span><span class="zmhLogo__sub"><i></i>Mokrá – Horákov<i></i></span></span></div><span class="zmhBrandStrip__x" aria-hidden="true"></span><div class="zmhBrandStrip__crows"><p class="zmhBrandStrip__label">Projekt developera</p><span class="zmhCrows"><img src="/zahrady-mokra-horakov/project/img/brand/crows.webp" alt="CROWS REAL ESTATE" width="140" height="113" loading="lazy"><span class="zmhCrows__claim">The new generation development</span></span></div></div></div></section><footer> <section class="footerMain"> <div class="container"> <div class="uk-grid-small" data-uk-grid> <div class="uk-width-1-1 uk-width-1-2@s uk-width-1-4@m"> <a href="/zahrady-mokra-horakov/" class="logo" title="Zahrady Mokrá–Horákov" aria-label="Zahrady Mokrá–Horákov"><span class="zmhLogo zmhLogo--light" aria-label="Zahrady Mokrá–Horákov"><span class="zmhLogo__main">Zahrady</span><span class="zmhLogo__sub"><i></i>Mokrá – Horákov<i></i></span></span></a> <div class="officeAddress"><p class="officeAddress__label">Developer</p><p class="address">Zahrady Mokrá – Horákov, spol. s r.o.<br>Papírenská 411/2, 160 00 Praha 6 – Bubeneč<br>IČO <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p></div>  </div> <div class="uk-width-1-2 uk-width-1-4@m"> <div class="footerNav"> <h3>Navigace</h3> <ul class="menu"><li><a href="/zahrady-mokra-horakov/nabidka-nemovitosti/" title="Nabídka domů">Nabídka domů</a></li><li><a href="/zahrady-mokra-horakov/o-projektu/" title="O projektu">O projektu</a></li><li><a href="/zahrady-mokra-horakov/standardy/" title="Standardy">Standardy</a></li><li><a href="/zahrady-mokra-horakov/lokalita/" title="Lokalita">Lokalita</a></li><li><a href="/zahrady-mokra-horakov/financovani/" title="Financování">Financování</a></li><li><a href="/zahrady-mokra-horakov/aktuality/" title="Aktuality">Aktuality</a></li><li><a href="/zahrady-mokra-horakov/developer/" title="Developer">Developer</a></li><li><a href="/zahrady-mokra-horakov/kontakty/" title="Kontakty">Kontakty</a></li></ul> </div> </div> <div class="uk-width-1-2 uk-width-1-4@m"> <div class="footerTools"><h3>Etapy projektu</h3><ul><li>1. etapa — <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></li><li>2. etapa: domy SO.01–SO.06 — termíny <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></li><li>k. ú. Mokrá u Brna, parc. č. 664/112</li></ul></div> </div> <div class="uk-width-1-1 uk-width-1-2@s uk-width-1-4@m"> <div class="footerContact"><h3>Prodej</h3><p class="zmhFootSeller">Realitní kancelář <mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ</mark></p><a href="/zahrady-mokra-horakov/kontakty/" class="button footerCta" title="Kontakty"><span>Kontaktovat prodejce</span></a></div> </div> </div> </div> </section> <section class="footerEnd"> <div class="container"> <div class="uk-grid-small uk-flex-middle" data-uk-grid> <div class="uk-width-expand@m"> <ul class="menu"> <li> <a href="/zahrady-mokra-horakov/zpracovani-osobnich-udaju/" title="Ochrana osobních údajů">Ochrana osobních údajů</a> </li> </ul> </div> <div class="uk-width-auto@m"> <p class="copy">Copyright &copy; 2026 Zahrady Mokrá–Horákov · Zahrady Mokrá – Horákov, spol. s r.o. · CROWS REAL ESTATE | by <a href="https://www.impnet.cz/" target="_blank" rel="noopener" title="impnet"><picture><img loading="lazy" src="/zahrady-mokra-horakov/www/Development/images/impnet.png" alt="IMPnet"></picture></a></p> </div> </div> </div> </section> </footer> <div id="snippet-flashMessage-"> <script>
+		$(document).ready(function(){
+			$('*[data-flash-message-modal-show]').each(function(){
+				UIkit.modal($(this)).show();
+			}).on('hidden', function(){
+				$(this).remove();
+			});
+		});
+	</script> </div><div id="snippet-cookieBar-"> <div class="cookie-bar-modal"> <div data-cookie-bar-accordion class="cookie-bar"> <picture class="background-image-left"> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/cookie-background-left.png" alt="cookie-bar background"> </picture> <picture class="background-image-right"> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/cookie-background-right.png" alt="cookie-bar background"> </picture> <form action="/zahrady-mokra-horakov/byt-a-01-01/" method="post" id="frm-cookieBar-settingsForm" class="ajax"> <div class="first-step"> <div class="content-step"> <div class="left-box"> <div class="left-box-step"> <picture class="logo"> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/cookie.svg" alt="cookie logo icon"> </picture> <div class="text"> <p class="main-title">Souhlas se zpracováním dat</p> <h3>Tato stránka používá cookies</h3> <p>Potřebujeme váš souhlas, abychom mohli vyhodnocovat návštěvnost a zobrazovat relevantní obsah. Vaše nastavení můžete kdykoliv změnit.</p> <div class="setting"> <p data-cookie-bar-accordion-toggle> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/arrow.svg" alt="arrow icon"> <span id="cookie-bar-settings">Nastavit</span> </p> </div> </div> </div> <div class="second-step"> <div class="text"> <p>Upravte si zpracování dle vlastních preferencí</p> </div> <div data-cookie-bar-accordion class="row-check"> <div class="row-label"> <span data-cookie-bar-accordion-toggle> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/arrow.svg" alt="accordion icon"> <strong>Technické a bezpečnostní</strong> </span> <label> <input type="checkbox" name="data[technical]" id="frm-cookieBar-settingsForm-data-technical" disabled checked> <span class="indicator"> <span> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/checked.svg" alt="checked icon"> </span> <span> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/unchecked.svg" alt="unchecked icon"> </span> </span> </label> </div> <span> Jsou nezbytné pro zajištění základních funkcí stránek a pro správný provoz webu. Z toho důvodu jsou povinné a nelze je vypnout. </span> </div> <div data-cookie-bar-accordion class="row-check"> <div class="row-label"> <span data-cookie-bar-accordion-toggle> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/arrow.svg" alt="accordion icon"> <strong>Funkční</strong> </span> <label> <input type="checkbox" name="data[operational]" id="frm-cookieBar-settingsForm-data-operational"> <span class="indicator"> <span> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/checked.svg" alt="checked icon"> </span> <span> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/unchecked.svg" alt="unchecked icon"> </span> </span> </label> </div> <span> Tato data poskytují pokročilejší funkce, jako je zapamatování přihlašovacích údajů, jazykových preferencí, země nebo nákupního košíku. Díky tomu nemusíte při každé další návštěvě nastavovat své preference. Tato data neshromažďují informace, které by mohly identifikovat uživatele. <div> </div> </span> </div> <div data-cookie-bar-accordion class="row-check"> <div class="row-label"> <span data-cookie-bar-accordion-toggle> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/arrow.svg" alt="accordion icon"> <strong>Personalizované a reklamní</strong> </span> <label> <input type="checkbox" name="data[marketing]" id="frm-cookieBar-settingsForm-data-marketing"> <span class="indicator"> <span> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/checked.svg" alt="checked icon"> </span> <span> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/unchecked.svg" alt="unchecked icon"> </span> </span> </label> </div> <span> Tato data mohou sloužit k zaznamenávání vašeho chování nebo preferencí, vyjádřených při návštěvě webu. Díky nim je možné zobrazovat vám obsah, který odpovídá vašim zájmům a relevantní reklamy na jiných stránkách. Tato data můžeme prostřednictvím našich stránek nastavit my nebo naši reklamní partneři. Jsou založeny na identifikaci vašeho prohlížeče a zařízení. Pokud tato data nepovolíte, zobrazovaná reklama nemusí odpovídat vašim zájmům. Nastavují souhlas s personalizovanou reklamou. <div> </div> </span> </div> <div data-cookie-bar-accordion class="row-check"> <div class="row-label"> <span data-cookie-bar-accordion-toggle> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/arrow.svg" alt="accordion icon"> <strong>Analytické</strong> </span> <label> <input type="checkbox" name="data[analytic]" id="frm-cookieBar-settingsForm-data-analytic"> <span class="indicator"> <span> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/checked.svg" alt="checked icon"> </span> <span> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/unchecked.svg" alt="unchecked icon"> </span> </span> </label> </div> <span> Tato data nám umožňují počítat návštěvy a zdroje návštěvnosti, abychom mohli měřit a zlepšovat výkon našich stránek. Pomáhají nám zjistit, které stránky jsou nejoblíbenější a které nejméně, a zjistit, jak se návštěvníci na webu pohybují. To nám umožňuje zlepšovat funkce a prostředí našeho webu. <div> </div> </span> </div> </div> </div> <div class="right-box"> <div class="row"> <div class="green-button"> <input type="submit" name="enableAll" value="Přijmout vše"> <img src="/zahrady-mokra-horakov/www/Development/images/cookieBar/checkmark.svg" alt="checkmark icon"> </div> </div> <div class="row button-secondary-wrap"> <input type="submit" name="_submit" value="Souhlasím s vybranými" class="button-secondary"> </div> <div class="row"> <p class="disabletext">Souhlas můžete odmítnout <input type="submit" name="disableAll" value="Pouze nezbytné"></p> </div> </div> </div> </div> <input type="hidden" name="_do" value="cookieBar-settingsForm-submit"></form> </div> </div> </div><div id="snippet-popup-"> <script>
+		$(document).ready(function(){
+			$('*[data-popup-modal-show]').each(function(){
+				let id = $(this).data('id');
+				let time = $(this).data('show-time');
+				let modal = $(this);
+				let showBeforeLeaving = $(this).data('show-before-leaving');
+				let timer = setTimeout(() => {UIkit.modal(modal).show();}, time * 1000);
+
+				if(showBeforeLeaving) {
+					$(document).on('mouseleave.popup-' + id, function(){
+						UIkit.modal(modal).show();
+					});
+				}
+
+				modal.on('beforeshow', function(){
+					clearTimeout(timer);
+					$(document).off('mouseleave.popup-' + id);
+				});
+
+				modal.on('hidden', function(){
+					modal.remove();
+					$.nette.ajax({
+						data: {"popup-id": id},
+						url: "/byt-a-01-01?do=popup-viewed",
+					});
+				});
+			});
+		});
+	</script> </div> <div id="snippet-regulatoryNotice-"> <script>
+		$(document).ready(function(){
+			$('*[data-regulatory-notice-modal]').each(function(){
+				let modal = $(this);
+				let id = modal.data('id');
+
+				// Zobraz modal okamžitě
+				UIkit.modal(modal).show();
+
+				// Tlačítko pro přijetí
+				modal.find('.regulatory-notice-accept').on('click', function(){
+					$.nette.ajax({
+						data: {"regulatoryNotice-id": id},
+						url: "/byt-a-01-01?do=regulatoryNotice-accept",
+						complete: function() {
+							UIkit.modal(modal).hide();
+							modal.remove();
+						}
+					});
+				});
+
+				// Tlačítko pro odmítnutí
+				modal.find('.regulatory-notice-reject').on('click', function(){
+					let redirectUrl = $(this).data('redirect');
+
+					$.nette.ajax({
+						data: {"regulatoryNotice-id": id},
+						url: "/byt-a-01-01?do=regulatoryNotice-reject",
+						complete: function() {
+							UIkit.modal(modal).hide();
+							modal.remove();
+
+							if (redirectUrl) {
+								window.location.href = redirectUrl;
+							}
+						}
+					});
+				});
+			});
+		});
+	</script> </div>  <script src="/zahrady-mokra-horakov/project/project.js" defer></script></body> </html>

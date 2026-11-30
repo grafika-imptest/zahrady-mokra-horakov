@@ -1,0 +1,22 @@
+node_modules/
+mirror/
+shots/
+snaps/
+ref/
+measure-*.json
+shots-*.log
+*.log
+# V2 Premium Concept — jen lokálně, ne v repozitáři
+docs/v2/
+v2/
+tools/build-v2.mjs
+tools/v2-*.mjs
+
+# Byty v zahradách
+snaps/
+refine/media/
+
+# Zahrady Mokrá–Horákov
+project/media/src/
+project/.tmp/
+snaps/

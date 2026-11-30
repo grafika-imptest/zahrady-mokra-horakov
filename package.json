@@ -1,0 +1,23 @@
+{
+  "name": "zahrady-mokra-horakov",
+  "private": true,
+  "type": "module",
+  "description": "Zahrady Mokrá–Horákov – návrh prodejního webu v upravené šabloně Brave Development",
+  "scripts": {
+    "mirror": "node tools/mirror.mjs",
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs 5390",
+    "shots": "node tools/shots.mjs",
+    "check": "node tools/check.mjs",
+    "project": "node tools/build.mjs && node tools/project.mjs"
+  },
+  "devDependencies": {
+    "@mdi/js": "^7.4.47",
+    "ffmpeg-static": "^5.2.0",
+    "mupdf": "^1.28.6",
+    "node-html-parser": "^6.1.13",
+    "playwright-core": "^1.56.1",
+    "stylelint": "^16.10.0",
+    "stylelint-config-standard": "^36.0.1"
+  }
+}

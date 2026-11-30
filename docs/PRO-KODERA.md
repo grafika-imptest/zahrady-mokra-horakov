@@ -1,0 +1,166 @@
+# Zahrady Mokrá–Horákov – podklady pro kodéra
+
+Grafický návrh prodejního webu **Zahrady Mokrá–Horákov** (6 rodinných domů SO.01–SO.06, developer CROWS REAL ESTATE)
+je postavený jako **funkční statický prototyp** v naší upravené šabloně **Brave Development**
+(PHP/Nette + UIkit 3.17, vrstva úprav z repozitáře `grafika-imptest/brave-development-ui`).
+Slouží jako předloha pro nasazení projektu do šablony v CMS.
+
+- **Živý náhled:** https://grafika-imptest.github.io/zahrady-mokra-horakov/
+- **Zdrojové kódy:** https://github.com/grafika-imptest/zahrady-mokra-horakov
+- **Stažení jako ZIP:** https://github.com/grafika-imptest/zahrady-mokra-horakov/archive/refs/heads/main.zip
+
+> Stav k 30. 11. 2026 – návrh pro klienta (milník: předání návrhu do 4. 12. 2026, ne spuštění webu).
+> Všechny chybějící údaje jsou na webu viditelně označené žlutou značkou **K DOPLNĚNÍ** (třída `mark.zmhKd`).
+
+---
+
+## 1. Stránky
+
+Všechny pod `https://grafika-imptest.github.io/zahrady-mokra-horakov/…`
+
+| Stránka | URL | Šablona Brave | Obsah |
+|---|---|---|---|
+| Úvod | `/` | homepage | video ve smyčce (3 záběry), rychlý výběr domu SO.01–SO.06, o projektu, výhody, **interaktivní situace** + karty domů, typ domu (půdorysy 1. a 2. NP s plochami), vizualizace, partner K-Keramika, lokalita + mapa, developer, aktuality |
+| O projektu | `/o-projektu/` | o-projektu | vznik projektu (2017 → architekt → povolení → prováděcí dokumentace), architektura, příprava FVE a klimatizace, situace, postup koupě |
+| Nabídka domů | `/nabidka-nemovitosti/` | nabidka-nemovitosti | interaktivní situace, přehledová tabulka (dispozice, plocha, zahrada, cena, stav), karty 6 domů |
+| Detail domu | `/dum-so-01/` … `/dum-so-06/` | detail jednotky (`byt-a-01-01`) | parametry, cena/stav (po dodání), půdorysy 1. a 2. NP + tabulky místností, poloha v situaci, PDF karta (po dodání), poptávkový formulář s předvyplněnou zprávou, hlídač ceny, postup koupě, ostatní domy |
+| Financování | `/financovani/` | financovani | kalkulačka hypotéky (ilustrativní), postup koupě, platební podmínky |
+| Standardy | `/standardy/` | standardy | 1) dům a technika, 2) koupelny/podlahy/dveře (K-Keramika), 3) **co není v ceně** – ilustrativní vybavení a volitelné doplňky (kuchyně!) |
+| Lokalita | `/lokalita/` | lokalita | mapa s body zájmu (OpenStreetMap), vzdálenosti, Brno, situace |
+| Aktuality | `/aktuality/`, `/aktuality/<slug>/` | aktuality | 3 návrhy článků (text K DOPLNĚNÍ) |
+| Developer a zhotovitel | `/developer/` | o-projektu | developer (CROWS REAL ESTATE), stavební firma, projektový tým, ostatní projekty (důvěryhodnost) |
+| Kontakty | `/kontakty/` | kontakty | prodejce (realitní kancelář K DOPLNĚNÍ), developer, mapa, formulář |
+| Ochrana osobních údajů | `/zpracovani-osobnich-udaju/` | – | zkrácená, správce K DOPLNĚNÍ |
+
+**Vypnuto podle zadání:** oblíbené a porovnání (ikony v hlavičce i na kartách), filtr bytů, výběr pater, EN verze,
+galerie, FAQ, makléři, investiční kalkulačka. Online rezervace v detailu domu je skrytá, dokud nejsou ceny.
+
+---
+
+## 2. Technologie a spuštění
+
+- Statická kopie šablony Brave Development (`mirror/` → `docs/`) + vrstva úprav `refine/` + vrstva projektu `project/`.
+- Lokálně: Node ≥ 20, Playwright se systémovým Edge, `ffmpeg-static` a `mupdf` z npm.
+
+```bash
+npm install
+node tools/build.mjs && node tools/project.mjs && node tools/prune-uploads.mjs   # složí docs/
+node tools/serve.mjs 5390                     # http://localhost:5390/zahrady-mokra-horakov/
+node tools/zmh/links.mjs                      # kontrola odkazů + počet značek K DOPLNĚNÍ
+node tools/zmh/test-sit.mjs                   # test interaktivní situace (desktop + mobil)
+node tools/snap-page.mjs <cesta> <šířka> full # screenshot do snaps/
+```
+
+- **HTML v `docs/` se needituje ručně** – generuje ho `tools/project.mjs` z dat `project/data.mjs`.
+- `mirror/` (cache živého dema šablony, 500 MB) není v repozitáři; bez něj build nejde – stáhne se `node tools/mirror.mjs`
+  nebo se zkopíruje z `brave-development-ui` / `byty-v-zahradach`.
+
+---
+
+## 3. Struktura
+
+```
+project/data.mjs           DATA projektu (domy, místnosti, standardy, body zájmu, aktuality, paleta) – kap. 4
+project/project.css        vzhled projektu (paleta, logo, situace, karty domů, standardy, detail domu)
+project/project.js         chování: tooltip a posun interaktivní situace, poptávka z detailu
+project/make-assets.mjs    webové obrázky z podkladů (vizualizace, interiéry, čisté půdorysy z PDF REV03)
+project/make-video.mjs     úvodní video ze 3 záběrů (prolínačky, smyčka, 1920 / 1280 px, poster)
+project/img/               webp obrázky (viz-ext1/ext2, int-N, plans/1np-A…, brand/crows)
+project/media/             hero-1920.mp4, hero-1080.mp4, hero-poster.jpg (zdroje src/ nejsou v repu)
+project/brand/magnific/    koncepty loga z Magnificu (4 varianty, zvolena A)
+tools/project.mjs          generátor stránek (šablona Brave → web projektu), přebarvení CSS šablony
+tools/zmh/                 render PDF, čisté půdorysy (skryté vrstvy kót/os/popisů), kontroly
+refine/                    vrstva úprav šablony Brave Development (beze změny, jen texty „byt“ → „dům“)
+docs/                      vygenerovaný web = GitHub Pages (větev gh-pages)
+```
+
+---
+
+## 4. Data (co bude v CMS)
+
+Vše v `project/data.mjs`:
+
+| Položka | Obsah | V CMS jako |
+|---|---|---|
+| `houses` | 6 domů: kód SO.0x, pár, typ A/B (zrcadlově), dispozice 5+kk, místnosti 1. a 2. NP s plochami, `plot`, `price`, `state`, `pdf` = **null → K DOPLNĚNÍ** | jednotky typu „rodinný dům“ (detail jednotky šablony) |
+| `standards.house / interior / extras` | standard domu, interiér od K-Keramiky (bez cen), **co není v ceně** | stránka Standardy |
+| `story` | historie projektu a tým | O projektu / Developer |
+| `pois`, `brno` | body zájmu (OSM 30. 11. 2026) | mapa lokality |
+| `news` | 3 aktuality (návrh) | Aktuality |
+| `project` | stavebník, parcela 664/112, GPS (RÚIAN), CROWS + claim | nastavení projektu |
+
+- **Plochy** (REV03, 11. 11. 2026): 1. NP 75,6 m² (zádveří 5,6 · pracovna 16,3 · šatna 6,1 · WC 1,7 · obytná kuchyně 45,9),
+  2. NP 74,5 m² (schodiště+chodba 17,2 · koupelna 8,7 · ložnice 17,2 · pokoj 14,0 · pokoj 17,4), celkem 150,1 m².
+  **Výkres je jen pro první pár SO.01 + SO.02** – u SO.03–SO.06 je na webu upozornění „typ podle SO.01/02“.
+- **Stav domu**: šablona umí volný / rezervace / prodáno – zatím K DOPLNĚNÍ.
+- **Interaktivní situace** je vlastní SVG (`situation()` v `tools/project.mjs`), ne image mapa šablony: domy jsou odkazy
+  `a.zmhSit__house[data-house]`, tooltip `.zmhSit__tip`. Pořadí párů od východu (napojení na stávající ulici):
+  SO.01/02 · SO.03/04 · SO.05/06 · SO.07/08 (šedě, „není v nabídce“). V páru SO01 = východní polovina podle výkresu
+  „SO02 | SO01“. **Rozmístění je orientační – sladit s podkladem architekta a kartami domů.**
+- Formuláře nemají backend (statický náhled) – v CMS napojit na poptávky šablony.
+
+---
+
+## 5. Klíčové funkce k zachování
+
+1. **Interaktivní situace** – hover/fokus = karta domu (dispozice, plocha, zahrada, cena, stav), klik = detail, pulzující
+   střechy jako nápověda, v detailu domu zvýrazněný aktuální dům (oranžově). Mobil: vodorovný posun, start u SO.01.
+2. **Rychlý výběr domu v úvodu** – 6 tlačítek místo vyhledávání bytů (na mobilu pod videem, řeší vrstva úprav).
+3. **Detail domu** – dva půdorysy s lightboxem + tabulky místností, panel parametrů (sticky), CTA „Mám zájem o dům SO.0x“
+   → formulář s předvyplněnou zprávou, PDF karta (zatím neaktivní).
+4. **Oddělení standardu** – na Standardech tři barevně odlišené bloky; u všech interiérových vizualizací poznámka,
+   že kuchyně není v ceně.
+5. **Hero video** – `autoplay muted playsinline loop`, poster, mobilní verze 1280 px.
+6. **Mobilní lišta** Nabídka / Prohlídka (Zavolat se objeví, až bude telefon prodejce).
+7. Přístupnost – kontrast WCAG AA (paleta níže), fokus u domů v situaci, alt texty.
+
+---
+
+## 6. Design
+
+- **Logo projektu**: typografické černobílé „ZAHRADY / — Mokrá – Horákov —“ s jemnou linkou (koncept z Magnificu podle
+  reference CHALUPA, `project/brand/magnific/logo-a.png`). Na webu sázené v HTML/CSS písmem **Jost** (`.zmhLogo`).
+  Před tiskem a finálním webem převést do vektoru (SVG).
+- **CROWS REAL ESTATE**: logo klienta (`project/img/brand/crows.webp`) + claim „The new generation development“ –
+  pruh nad patičkou, Developer, úvod.
+- **Paleta (koncept k odsouhlasení)** – smaragdově zelenomodrá odvozená z loga CROWS, světlé vzdušné pozadí:
+
+| Token | Barva | Použití |
+|---|---|---|
+| `--zmh-teal` | `#1d7a74` | hlavní akcent, tlačítka (bílý text 5,1:1) |
+| `--zmh-teal-dark` | `#135a55` | hover, závoj formulářů |
+| `--rf-green-ink` | `#176a63` | text v akcentu na světlém pozadí |
+| `--zmh-soft` | `#e7f2ef` | světlé plochy, ikony |
+| `--zmh-mist` | `#f4f8f7` | pozadí sekcí |
+| `--zmh-ink` | `#1f2d2c` | text, patička |
+| `--zmh-sand` | `#c8b693` | teplý akcent (štítky v patičce) |
+| `--zmh-crows` | `#138f8f` | tyrkys loga CROWS (jen drobně) |
+
+- **Písmo**: Jost 300–600 (Google Fonts) – nadpisy i text; nahrazuje Poppins šablony.
+- **Žádný štětcový font** (Kaushan Script apod.).
+
+---
+
+## 7. Obrázky a videa
+
+- Exteriéry: aktuální vizualizace architekta (`01/02_resize_sml.jpeg`, 18. 11. 2026). Staré vizualizace z Archivu se nepoužívají.
+- Interiér kuchyně (`1-1…1-13`): ilustrativní, kuchyně **není v ceně** domu.
+- Půdorysy: z PDF REV03 přes `mupdf` se skrytými vrstvami kót, os, popisů a překladů (`tools/zmh/plan-render.mjs`).
+  Marketingové půdorysy z karet domů (styl, číslování) dodá architekt → nahradit `project/img/plans/`.
+- Úvodní video: Magnific, Kling 2.5, 3 × 5 s 1080p z exteriéru 01, exteriéru 02 a kuchyně (975 kreditů), střih `project/make-video.mjs`.
+
+---
+
+## 8. Otevřené body (K DOPLNĚNÍ)
+
+1. Ceny, stav prodeje a výměry zahrad/pozemků všech domů; PDF karty domů.
+2. Ověřit plochy a půdorysy SO.03–SO.06 (výkresy REV03 jsou jen pro SO.01/SO.02) a rozmístění/označení v situaci.
+3. Prodejce – realitní kancelář (jméno, telefon, e-mail, logo); správce osobních údajů.
+4. Developer: IČO, představení; zhotovitel (stavební firma), reference a ostatní projekty.
+5. Prováděcí dokumentace: výkresy uvádějí DCH engineering (D. Chocholatý), ze schůzky p. Prokůra nebo p. Štourač – ověřit.
+6. Etapy projektu v patičce; termín dokončení; platební kalendář, rezervační poplatek.
+7. Rozsah přípravy na fotovoltaiku a klimatizaci; typ tepelného čerpadla; energetický štítek.
+8. Konečný standard (nabídka K-Keramiky je pro SO 01) a klientské změny; logo, adresa a odkaz K-Keramiky.
+9. Dojezdové časy do Brna, výhledy (na webu jen vzdušné vzdálenosti z OSM).
+10. Zobrazení SO.07–SO.08 v situaci (rozhodnutí klienta), parkování (19 stání v ulici – přidělení k domům?).
+11. Texty aktualit.

@@ -1,0 +1,500 @@
+// Zahrady Mokrá–Horákov — nasazení projektu do upravené šablony Brave Development.
+// Běží po tools/build.mjs: z docs/ (statická kopie šablony s vrstvou úprav) udělá web projektu.
+//   - barevnost a písmo projektu (přebarvení CSS šablony a vrstvy úprav),
+//   - hlavička, menu, patička (etapy, CROWS REAL ESTATE), kontakty, meta,
+//   - stránky: úvod, O projektu, Nabídka (situace SO.01–SO.06), 6 detailů domů, Financování, Standardy,
+//     Lokalita, Aktuality (+ 3 články), Developer a zhotovitel, Kontakty, Ochrana osobních údajů.
+//   - oblíbené a porovnání se nepoužívají (schůzka 19. 11. 2026) — odstraněno.
+//   node tools/build.mjs && node tools/project.mjs
+import fs from 'node:fs/promises';
+import fss from 'node:fs';
+import path from 'node:path';
+import { parse } from 'node-html-parser';
+import * as mdi from '@mdi/js';
+import * as D from '../project/data.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const OUT = path.join(ROOT, 'docs');
+const BASE = (process.env.BASE ?? '/zahrady-mokra-horakov').replace(/\/$/, '');
+const P = D.project, C = D.palette, H = D.houses;
+const u = p => BASE + p;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const num = n => String(Math.round(n * 10) / 10).replace('.', ',');
+const m2 = n => `${num(n)}&nbsp;m<sup>2</sup>`;
+const IMG = n => u(`/project/img/${n}`);
+const MEDIA_V = 1; // zvýšit při výměně videa
+const HERO_VIDEO = fss.existsSync(path.join(ROOT, 'project', 'media', 'hero-1920.mp4'));
+const viz = (id, w = 1440) => IMG(`viz-${id}-${w}.webp`);
+const int = (n, w = 1440) => IMG(`int-${n}-${w}.webp`);
+const plan = (fl, t, ext = 'webp') => IMG(`plans/${fl}np-${t}.${ext}`);
+const houseUrl = h => u(`/${h.slug}/`);
+const dateCz = d => { const [y, m, dd] = d.split('-').map(Number); return `${dd}. ${m}. ${y}`; };
+const KD = (t = '') => `<mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ${t ? `<span>${t}</span>` : ''}</mark>`;
+const ALT = { ext1: 'Vizualizace rodinných domů Zahrady Mokrá–Horákov z ptačí perspektivy', ext2: 'Vizualizace ulice s rodinnými domy, v pozadí krajina směrem na Pálavu', int1: 'Ilustrativní vizualizace obytné kuchyně', int2: 'Ilustrativní vizualizace kuchyně', int3: 'Ilustrativní vizualizace kuchyně', int5: 'Ilustrativní vizualizace kuchyně', int6: 'Ilustrativní vizualizace kuchyně', int8: 'Ilustrativní vizualizace kuchyně', int11: 'Ilustrativní vizualizace kuchyně', int12: 'Ilustrativní vizualizace kuchyně' };
+const pic = id => id.startsWith('int') ? int(+id.slice(3)) : viz(id);
+
+// vzdálenost od projektu (vzdušnou čarou)
+const rad = x => x * Math.PI / 180;
+const dist = (a, b = P.geo) => 2 * 6371000 * Math.asin(Math.sqrt(Math.sin(rad(a.lat - b.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(a.lng - b.lng) / 2) ** 2));
+const distTxt = m => m < 950 ? `${Math.round(m / 10) * 10}&nbsp;m` : `${num(m / 1000)}&nbsp;km`;
+const POIS = D.pois.map(p => ({ ...p, d: dist(p) })).sort((a, b) => a.d - b.d);
+const BRNO = dist(D.brno);
+
+// ---------------------------------------------------------------------------- //
+// Logo: typografické černobílé (koncept z Magnificu, sazba v HTML) + CROWS REAL ESTATE
+// ---------------------------------------------------------------------------- //
+const logo = (light = false) => `<span class="zmhLogo${light ? ' zmhLogo--light' : ''}" aria-label="${esc(P.name)}"><span class="zmhLogo__main">Zahrady</span><span class="zmhLogo__sub"><i></i>Mokrá – Horákov<i></i></span></span>`;
+const crows = (claim = true) => `<span class="zmhCrows"><img src="${IMG('brand/crows.webp')}" alt="CROWS REAL ESTATE" width="140" height="113" loading="lazy">${claim ? `<span class="zmhCrows__claim">${esc(P.brand.claim)}</span>` : ''}</span>`;
+
+// ---------------------------------------------------------------------------- //
+// Situace: interaktivní výběr SO.01–SO.06 (schéma podle D09.02, orientační)
+// ---------------------------------------------------------------------------- //
+// Páry zleva (západ) doprava (východ, napojení na stávající ulici): SO.07/08 · SO.05/06 · SO.03/04 · SO.01/02
+// V páru: SO01 = východní polovina (výkres REV03 „SO02 | SO01“) — u ostatních párů K OVĚŘENÍ.
+const PAIR_X = { 4: 120, 3: 380, 2: 640, 1: 900 };
+function situation({ compact = false, current = null } = {}) {
+	const W = 1200, Hh = 600, y0 = 210, pw = 200, ph = 230;
+	const half = (h, x) => {
+		const cur = current && current.n === h.n;
+		return `<a href="${houseUrl(h)}" class="zmhSit__house${cur ? ' is-current' : ''}" data-house="${h.n}" aria-label="Dům ${h.code}, ${h.dispo}, ${num(h.area)} m²">
+<rect x="${x}" y="${y0}" width="${pw / 2}" height="${ph * 0.42}" rx="2" class="zmhSit__roof"/><rect x="${x}" y="${y0 + ph * 0.42}" width="${pw / 2}" height="${ph * 0.58}" class="zmhSit__garden"/>
+<text x="${x + pw / 4}" y="${y0 + 52}" class="zmhSit__code">${h.code}</text><text x="${x + pw / 4}" y="${y0 + 150}" class="zmhSit__meta">${num(h.area)} m²</text><text x="${x + pw / 4}" y="${y0 + 172}" class="zmhSit__meta">zahrada</text></a>`;
+	};
+	const pairs = D.pairs.map(({ p, houses: [a, b] }) => half(b, PAIR_X[p]) + half(a, PAIR_X[p] + pw / 2) + `<line x1="${PAIR_X[p] + pw / 2}" y1="${y0}" x2="${PAIR_X[p] + pw / 2}" y2="${y0 + ph}" class="zmhSit__party"/>`).join('');
+	const off = `<g class="zmhSit__off" aria-hidden="true"><rect x="${PAIR_X[4]}" y="${y0}" width="${pw}" height="${ph * 0.42}" rx="2"/><rect x="${PAIR_X[4]}" y="${y0 + ph * 0.42}" width="${pw}" height="${ph * 0.58}" class="g"/><text x="${PAIR_X[4] + pw / 2}" y="${y0 + 46}">SO.07 · SO.08</text><text x="${PAIR_X[4] + pw / 2}" y="${y0 + 150}" class="s">není v nabídce</text></g>`;
+	const trees = Array.from({ length: 26 }, (_, i) => `<circle cx="${30 + i * 46 + (i % 2) * 12}" cy="${520 + (i % 3) * 18}" r="${20 + (i % 4) * 4}"/>`).join('');
+	const svg = `<svg class="zmhSit__svg" viewBox="0 0 ${W} ${Hh}" role="img" aria-labelledby="zmhSitT"><title id="zmhSitT">Situace rodinných domů SO.01 až SO.06</title>
+<rect width="${W}" height="${Hh}" class="zmhSit__bg"/>
+<g class="zmhSit__forest">${trees}</g><text x="${W / 2}" y="${Hh - 14}" class="zmhSit__label">les</text>
+<path d="M60 150 Q 600 118 1080 150 Q 1130 156 1150 190 L 1170 ${Hh}" class="zmhSit__road"/>
+<path d="M60 150 Q 600 118 1080 150" class="zmhSit__roadLine"/>
+<text x="560" y="112" class="zmhSit__label">nová obslužná komunikace (obytná zóna)</text>
+<text x="1135" y="420" class="zmhSit__label" transform="rotate(-84 1135 420)">stávající ulice</text>
+<rect x="${PAIR_X[3] + pw + 6}" y="160" width="48" height="44" rx="3" class="zmhSit__turn"/><text x="${PAIR_X[3] + pw + 30}" y="420" class="zmhSit__label s" transform="rotate(-90 ${PAIR_X[3] + pw + 30} 420)">obratiště ↑</text>
+${off}${pairs}
+<g class="zmhSit__north" transform="translate(70 60)"><circle r="22"/><path d="M0 -15 L7 8 L0 3 L-7 8Z"/><text y="40">S</text></g>
+</svg>`;
+	const tips = H.map(h => `<div class="zmhSit__tip" data-tip="${h.n}" hidden><strong>Dům ${h.code}</strong><span>${h.dispo} · ${m2(h.area)}</span><span>Zahrada: ${KD()}</span><span>Cena: ${KD()}</span><span>Stav: ${KD()}</span><em>Klikněte pro detail domu</em></div>`).join('');
+	return `<div class="zmhSit${compact ? ' zmhSit--compact' : ''}"><div class="zmhSit__frame">${svg}${tips}</div>
+<p class="zmhSit__note"><i class="mdi mdi-information-outline" aria-hidden="true"></i> Orientační schéma podle výkresu D09.02 Situace (2. etapa). Rozmístění a označení domů ${KD('sladit s podkladem architekta a kartami domů')} Domy SO.07 a SO.08 nejsou předmětem prodeje — zobrazení v situaci je otevřené rozhodnutí klienta.</p></div>`;
+}
+
+function houseCard(h) {
+	return `<div><div class="flatCard rfFlatCard zmhHouseCard">
+<div class="top"><label class="zmhState">Stav ${KD()}</label>${h.verified ? '' : '<label class="rfTag">typ podle SO.01/02</label>'}</div>
+<a href="${houseUrl(h)}" class="picture zmhCardPics"><picture><img loading="lazy" src="${plan(1, h.type)}" alt="Půdorys 1. NP domu ${h.code}"></picture><picture><img loading="lazy" src="${plan(2, h.type)}" alt="Půdorys 2. NP domu ${h.code}"></picture></a>
+<div class="title"><h3>Dům ${h.code}</h3><p><span>${h.dispo}</span><span>${num(h.area)} m<sup>2</sup></span><span>2 podlaží</span><span>zahrada</span></p></div>
+<div class="cardFoot"><p class="price">Cena ${KD()}</p><a href="${houseUrl(h)}" class="button"><span>Detail domu</span><i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>
+</div></div>`;
+}
+const housesGrid = (list = H) => `<div class="zmhHouses">${list.map(houseCard).join('')}</div>`;
+
+const BENEFITS = [
+	['mdiPineTree', 'Bydlení u lesa', 'Domy stojí na jižním okraji Mokré, zahrady směřují k zeleni a lesu.'],
+	['mdiFlowerOutline', 'Vlastní zahrada', 'Každý dům má vlastní zahradu pro rodinu, děti i odpočinek.'],
+	['mdiHomeHeart', 'Rodinný charakter', 'Jen šest rodinných domů v klidné obytné zóně bez průjezdné dopravy.'],
+	['mdiCity', 'Brno nadosah', `Centrum Brna je ${distTxt(BRNO).replace('&nbsp;', ' ')} vzdušnou čarou.`],
+];
+const benefitsSection = () => `<section class="benefits"><div class="container"><div class="content"><div class="uk-grid-small" data-uk-grid>${BENEFITS.map(([ic, h, t]) => `<div class="uk-width-1-4@m uk-width-1-2"><div class="benefitsBox"><picture><img loading="lazy" src="${IMG(`icons/${ic}.svg`)}" alt=""></picture><h3>${h}</h3><p>${t}</p></div></div>`).join('')}</div></div></div></section>`;
+
+const STEPS = ['Vyberete si dům a s prodejcem domluvíte prohlídku nebo osobní schůzku.', 'Dům pro vás rezervujeme a připravíme smluvní dokumentaci.', 'Podepíšete smlouvu, platby probíhají podle platebního kalendáře.', 'Po dokončení dům předáme a zapíšeme do katastru nemovitostí.'];
+const stepsSection = () => `<section class="purchaseSteps"><div class="container"><p class="subtitle">Jak bude nákup probíhat</p><h2>Postup při koupi domu</h2><div class="steps">${STEPS.map((t, i) => `<div class="step"><span class="num">${i + 1}</span><p>${t}</p></div>`).join('')}</div><p class="rfNote">Platební kalendář, rezervační poplatek a podmínky ${KD()}</p></div></section>`;
+
+const pageTop = ({ subtitle, h1, text, img, alt, back }) => `<section class="pageTopPanel pageTopPanel--singleMediaSmall"><div class="container"><div class="uk-grid-small" data-uk-grid><div class="uk-width-2-5@m">${back ? `<p class="backLink"><a href="${back[0]}"><img src="${u('/www/Development/images/svg/chevron-down.svg')}" alt="" class="chevronBack" data-uk-svg><span>${back[1]}</span></a></p>` : ''}<div class="text">${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}<h1>${h1}</h1><div class="editableBlock">${text}</div></div></div><div class="uk-width-3-5@m" data-image-brick><picture><img loading="lazy" src="${img}" alt="${esc(alt)}"></picture></div></div></div></section>`;
+
+const split = ({ img, alt, sub, h2, body, flip = false, cls = '' }) => `<section class="contentPage contentPage--textOnlySmall ${cls}"><div class="container"><div class="uk-grid-small" data-uk-grid><div class="${flip ? 'uk-flex-last' : 'uk-flex-first'} uk-width-1-2@m"><picture><img loading="lazy" src="${img}" alt="${esc(alt)}"></picture></div><div class="${flip ? 'uk-flex-first' : 'uk-flex-last'} uk-width-1-2@m fx fxa"><div class="text"><p class="subtitle">${sub}</p><h2>${h2}</h2><div class="editableBlock">${body}</div></div></div></div></div></section>`;
+
+// Partner K-Keramika (schůzka 19. 11.: udělat jim na webu reklamu)
+const partnerSection = () => `<section class="zmhPartner"><div class="container"><div class="zmhPartner__box"><div class="zmhPartner__text"><p class="subtitle">Partner projektu</p><h2>Interiéry s K-Keramikou</h2>
+<p>Standard koupelen, obkladů, dlažeb, podlah, zařizovacích předmětů a vnitřních dveří pro Zahrady Mokrá–Horákov připravuje <strong>K-Keramika</strong>. V jejím showroomu si můžete prohlédnout materiály a vybrat případné klientské změny.</p>
+<ul class="zmhPartner__list"><li>Villeroy &amp; Boch</li><li>Alca</li><li>Hörmann</li><li>Velkoformátové dlažby</li></ul>
+<p class="zmhPartner__cta"><a class="button" href="${u('/standardy/')}">Co je ve standardu<i class="mdi mdi-chevron-right"></i></a> <span class="zmhPartner__kd">Logo, adresa showroomu a odkaz ${KD()}</span></p></div>
+<picture class="zmhPartner__img"><img loading="lazy" src="${int(2)}" alt="${ALT.int2}"></picture></div></div></section>`;
+
+const newsCard = (n, cls = 'pageConBox') => `<a href="${u(`/aktuality/${n.slug}/`)}" class="${cls}"><picture><img loading="lazy" src="${pic(n.img).replace('-1440', '-800')}" alt="${esc(n.title)}"></picture><h3>${esc(n.title)}</h3><p class="${cls === 'pageConBox' ? 'pageConBox__distance' : 'newsExtractCard__meta'}"><i class="mdi mdi-calendar-blank-outline" aria-hidden="true"></i> ${dateCz(n.date)}</p><p>${esc(n.perex)}</p></a>`;
+
+// ---------------------------------------------------------------------------- //
+// Společné části stránek
+// ---------------------------------------------------------------------------- //
+const NAV = [['/o-projektu/', 'O projektu'], ['/standardy/', 'Standardy'], ['/lokalita/', 'Lokalita'], ['/financovani/', 'Financování'], ['/aktuality/', 'Aktuality'], ['/developer/', 'Developer'], ['/kontakty/', 'Kontakty']];
+const DESC = `${P.name} – šest nových rodinných domů 5+kk se zahradou na okraji Mokré u lesa, ${P.region}. Dvě podlaží, ${num(H[0].area)} m², Brno nadosah.`;
+
+function chrome(root, { title, desc = DESC, current }) {
+	const head = root.querySelector('head');
+	root.querySelector('title').set_content(esc(title));
+	const meta = (n, v) => { const m = head.querySelector(`meta[name="${n}"]`); if (m) m.setAttribute('content', v); };
+	meta('description', desc); meta('author', `${P.name} & IMPnet`); meta('copyright', P.developer.name); meta('application-name', P.name);
+	meta('theme-color', C.teal); meta('msapplication-TileColor', C.teal);
+	head.querySelectorAll('meta[name="keywords"], link[rel="icon"], meta[name^="msapplication-square"], meta[name="msapplication-TileImage"], link[rel="manifest"], link[rel="apple-touch-icon"]').forEach(n => n.remove());
+	head.insertAdjacentHTML('beforeend', `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">`);
+	head.insertAdjacentHTML('beforeend', `<link rel="icon" href="${IMG('favicon.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${u('/project/project.css')}">`);
+	root.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"], link[rel="next"], link[rel="prev"]').forEach(n => n.remove());
+	head.insertAdjacentHTML('beforeend', `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${viz('ext1')}"><meta property="og:type" content="website">`);
+	root.querySelectorAll('script[type="application/ld+json"]').forEach(n => n.remove());
+	head.insertAdjacentHTML('beforeend', `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Residence', name: P.name, description: DESC, address: { '@type': 'PostalAddress', postalCode: P.zip, addressLocality: P.place, addressCountry: 'CZ' }, geo: { '@type': 'GeoCoordinates', latitude: P.geo.lat, longitude: P.geo.lng } })}</script>`);
+
+	root.querySelectorAll('a.logo').forEach(a => { a.setAttribute('title', P.name); a.setAttribute('aria-label', P.name); a.set_content(logo(!!a.closest('section.footerMain'))); });
+	root.querySelectorAll('.menuTop .languageSwitcher, .uk-offcanvas-bar .top .languageSwitcher').forEach(n => n.remove());
+	// oblíbené a porovnání se nepoužívají
+	root.querySelectorAll('.menuLink.favorite, .menuLink.comparison, a[href*="oblibene-nemovitosti"], a[href*="porovnani-jednotek"]').forEach(n => n.remove());
+	const li = ([href, t]) => `<li${current === href ? ' class="uk-active"' : ''}><a href="${u(href)}"><span>${t}</span></a></li>`;
+	const navMain = root.querySelector('section.topBar .uk-navbar-nav');
+	if (navMain) navMain.set_content(NAV.map(li).join(''));
+	root.querySelectorAll('a.button-main').forEach(a => { if (a.closest('section.topBar')) a.set_content('Nabídka domů<i class="mdi mdi-chevron-right"></i>'); });
+	const oc = root.querySelector('.offcanvasMainNav');
+	if (oc) oc.set_content([['/nabidka-nemovitosti/', 'Nabídka domů'], ...NAV].map(li).join(''));
+
+	const fm = root.querySelector('section.footerMain');
+	if (fm) {
+		fm.querySelector('.officeAddress')?.set_content(`<p class="officeAddress__label">Developer</p><p class="address">${esc(P.developer.name)}<br>${esc(P.developer.address)}<br>IČO ${KD()}</p>`);
+		fm.querySelector('.socialPack')?.remove();
+		fm.querySelector('.footerNav ul.menu')?.set_content([['/nabidka-nemovitosti/', 'Nabídka domů'], ...NAV].map(([h, t]) => `<li><a href="${u(h)}" title="${t}">${t}</a></li>`).join(''));
+		// etapy projektu — zatím neznámé (schůzka 19. 11.)
+		fm.querySelector('.footerTools')?.set_content(`<h3>Etapy projektu</h3><ul><li>1. etapa — ${KD()}</li><li>2. etapa: domy SO.01–SO.06 — termíny ${KD()}</li><li>${P.cadastre}, parc. č. ${P.parcel}</li></ul>`);
+		fm.querySelector('.footerContact')?.set_content(`<h3>Prodej</h3><p class="zmhFootSeller">Realitní kancelář ${KD()}</p><a href="${u('/kontakty/')}" class="button footerCta" title="Kontakty"><span>Kontaktovat prodejce</span></a>`);
+	}
+	const footer = root.querySelector('section.footerMain');
+	(footer?.closest('footer') || footer)?.insertAdjacentHTML('beforebegin', `<section class="zmhBrandStrip"><div class="container"><div class="zmhBrandStrip__in"><div class="zmhBrandStrip__logo">${logo()}</div><span class="zmhBrandStrip__x" aria-hidden="true"></span><div class="zmhBrandStrip__crows"><p class="zmhBrandStrip__label">Projekt developera</p>${crows()}</div></div></div></section>`);
+	const copy = root.querySelector('section.footerEnd .copy');
+	if (copy) copy.set_content(`Copyright &copy; 2026 ${esc(P.name)} · ${esc(P.developer.name)} · ${esc(P.brand.name)} | by <a href="https://www.impnet.cz/" target="_blank" rel="noopener" title="impnet"><picture><img loading="lazy" src="${u('/www/Development/images/impnet.png')}" alt="IMPnet"></picture></a>`);
+	const w = root.querySelector('.widget');
+	if (w) w.set_content(`<a href="${u('/kontakty/')}"><span><i class="mdi mdi-email"></i><span>Napište prodejci</span></span></a>`);
+	root.querySelectorAll('img[src*="formBg.jpg"]').forEach(i => i.setAttribute('src', viz('ext2')));
+	root.querySelector('body').insertAdjacentHTML('beforeend', `<script src="${u('/project/project.js')}" defer></script>`);
+}
+
+const between = root => {
+	const secs = root.querySelectorAll('body section').filter(s => !s.parentNode.closest('section'));
+	const top = secs.find(s => s.classList.contains('topBar'));
+	const foot = secs.find(s => s.classList.contains('footerMain'));
+	return { top, foot, secs: secs.filter(s => s !== top && s !== foot && !s.classList.contains('footerEnd') && !s.classList.contains('zmhBrandStrip')) };
+};
+function setMain(root, html) {
+	const main = root.querySelector('main');
+	if (main) { main.set_content(html); return; }
+	const { secs, foot } = between(root);
+	secs.forEach(s => s.remove());
+	const strip = root.querySelector('section.zmhBrandStrip');
+	(strip || foot.closest('footer') || foot).insertAdjacentHTML('beforebegin', html);
+}
+
+// ---------------------------------------------------------------------------- //
+// Stránky
+// ---------------------------------------------------------------------------- //
+function quickPick() {
+	return `<form class="panoramaHero__quickSearch zmhQuick" action="${u('/nabidka-nemovitosti/')}" method="get" aria-label="Rychlý výběr domu" onsubmit="return false">
+<span class="zmhQuick__label">Vyberte dům</span><div class="zmhQuick__list">${H.map(h => `<a href="${houseUrl(h)}" class="zmhQuick__item"><strong>${h.code}</strong><span>${h.dispo} · ${num(h.area)} m²</span></a>`).join('')}</div>
+<a href="${u('/nabidka-nemovitosti/')}" class="panoramaHero__quickSearchSubmit zmhQuick__all" aria-label="Celá nabídka domů"><i class="mdi mdi-arrow-right" aria-hidden="true"></i></a></form>`;
+}
+
+function home(root) {
+	chrome(root, { title: `${P.name} | Rodinné domy se zahradou u lesa`, current: '/' });
+	const hero = `<section class="panoramaHero rfVideoHero rfSlideHero" aria-label="Úvod">
+${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autoplay preload="auto" poster="${u('/project/media/hero-poster.jpg')}?v=${MEDIA_V}" aria-hidden="true"><source src="${u('/project/media/hero-1080.mp4')}?v=${MEDIA_V}" type="video/mp4" media="(max-width: 959px)"><source src="${u('/project/media/hero-1920.mp4')}?v=${MEDIA_V}" type="video/mp4"></video>` : `<img class="rfSlide is-active" src="${viz('ext1')}" alt="${ALT.ext1}">`}<div class="panoramaHero__shade rfVideoHero__shade"></div>
+${quickPick()}
+<div class="panoramaHero__copy container"><div class="panoramaHero__copyInner"><p class="subtitle">${esc(P.place)} · 6 rodinných domů · 5+kk</p><h1>Bydlení u lesa<br><span>se zahradou</span></h1><div class="panoramaHero__lead">${esc(P.name)}: šest nových rodinných domů na klidném okraji Mokré. Dvě podlaží, ${num(H[0].area)} m², vlastní zahrada a Brno nadosah.</div><p class="panoramaHero__cta"><a href="${u('/nabidka-nemovitosti/')}" class="button">Vybrat dům<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></p></div></div>
+</section>`;
+
+	const intro = `<section class="zmhIntro"><div class="container"><div class="zmhIntro__grid"><div><p class="subtitle">O projektu</p><h2>Klidný domov pro celou rodinu</h2></div><div class="editableBlock"><p>${esc(P.name)} je malá skupina šesti rodinných domů na jižním okraji obce Mokrá-Horákov. Zahrady domů směřují k zeleni a lesu, ulice je navržená jako klidná obytná zóna bez průjezdné dopravy.</p><p>Každý dům má dvě podlaží, dispozici 5+kk s obytnou kuchyní, pracovnou, ložnicí a dvěma pokoji a vlastní zahradu. Dům je připravený na fotovoltaiku i klimatizaci.</p><p><a class="button second" href="${u('/o-projektu/')}">Více o projektu<i class="mdi mdi-chevron-right"></i></a></p></div></div></div></section>`;
+
+	const sit = `<section class="zmhSitSection"><div class="container"><div class="top"><p class="subtitle">Interaktivní situace</p><h2>Vyberte si dům <span>přímo v situaci</span></h2></div>${situation()}${housesGrid()}</div></section>`;
+
+	const typ = `<section class="zmhType"><div class="container"><div class="top"><p class="subtitle">Typ domu</p><h2>Dvě podlaží, ${num(H[0].area)} m² <span>a zahrada</span></h2></div>
+<div class="zmhType__grid">${[[1, 'Přízemí', H[0].rooms1, H[0].floor1], [2, 'Patro', H[0].rooms2, H[0].floor2]].map(([fl, name, rooms, tot]) => `<figure class="zmhType__plan"><a href="${plan(fl, 'A', 'png')}" data-uk-lightbox data-caption="${fl}. NP — výkres REV03"><img loading="lazy" src="${plan(fl, 'A')}" alt="Půdorys ${fl}. NP"></a><figcaption><h3>${fl}. NP · ${name}</h3><ul>${rooms.map(([r, a]) => `<li><span>${r}</span><b>${m2(a)}</b></li>`).join('')}<li class="sum"><span>Celkem</span><b>${m2(tot)}</b></li></ul></figcaption></figure>`).join('')}</div>
+<p class="rfNote">Plochy podle výkresů REV03 (11. 11. 2026) pro první pár domů SO.01 a SO.02. Údaje pro SO.03–SO.06 ${KD('ověřit podle jejich výkresů')}</p></div></section>`;
+
+	const gal = ['ext1', 'ext2', 'int1', 'int2', 'int5', 'int8'];
+	const gallery = `<section class="homepageGallery"><div class="container"><div class="content"><div class="galleryColumn__heading"><p class="subtitle">Vizualizace</p><h2>Prohlédněte si nové bydlení</h2></div>
+<div class="galleryGrid uk-grid-collapse" data-uk-grid data-uk-lightbox="toggle: a.gallBox">${gal.map(id => `<div class="uk-width-1-3@s uk-width-1-2"><a href="${pic(id)}" class="gallBox" data-caption="${esc(ALT[id])}${id.startsWith('int') ? ' — kuchyně není součástí ceny domu' : ''}"><picture><img loading="lazy" src="${pic(id).replace('-1440', '-800')}" alt="${esc(ALT[id])}"></picture></a></div>`).join('')}</div>
+<p class="rfNote">Vizualizace interiéru jsou ilustrativní. Kuchyňská linka a spotřebiče nejsou součástí ceny domu.</p></div></div></section>`;
+
+	const near = ['Doprava', 'Školy', 'Obchody', 'Zdraví', 'Volný čas'].map(c => POIS.find(p => p.cat === c));
+	const loc = `<section class="homepageInteractive"><div class="container"><div class="uk-grid-collapse" data-uk-grid><div class="uk-width-1-2@m"><div class="content"><div class="text">
+<p class="subtitle">Lokalita</p><h2>Mokrá-Horákov <span>a Brno nadosah</span></h2>
+<div class="editableBlock"><p>Domy stojí na jižním okraji obce u lesa. Škola, obchod, lékař i autobus jsou v docházkové vzdálenosti, centrum Brna je ${distTxt(BRNO)} vzdušnou čarou. Dojezdové časy ${KD()}</p>
+<ul>${near.map(p => `<li class="rfLocItem"><i class="mdi ${p.icon} rfLocIcon" aria-hidden="true"></i>${esc(p.name)} · ${distTxt(p.d)}</li>`).join('')}</ul></div>
+<p class="moreLink"><a href="${u('/lokalita/')}" class="button second">Více o lokalitě<i class="mdi mdi-chevron-right"></i></a></p>
+</div></div></div><div class="uk-width-1-2@m"><div class="picture mapWrapper">${mapDiv('home', 'uk-width-1-1 uk-height-medium')}</div></div></div></div></section>`;
+
+	const dev = `<section class="zmhDevTeaser"><div class="container"><div class="zmhDevTeaser__box"><div>${crows()}</div><div><p class="subtitle">Developer a zhotovitel</p><h2>Kdo za projektem stojí</h2><p>Projekt připravuje ${esc(P.developer.name)} pod značkou ${esc(P.brand.name)}. Stavební firma a další realizované projekty ${KD()}</p><p><a class="button second" href="${u('/developer/')}">Developer a zhotovitel<i class="mdi mdi-chevron-right"></i></a></p></div></div></div></section>`;
+
+	const news = `<section class="newsExtract"><div class="container"><div class="content"><div class="top"><div class="text"><p class="subtitle">Aktuality</p><h2>Co je nového <span>v projektu</span></h2></div></div>
+<div class="newsExtract__grid rfNewsGrid">${D.news.map(n => `<div>${newsCard(n, 'newsExtractCard')}</div>`).join('')}</div>
+<p class="newsExtract__more"><a href="${u('/aktuality/')}" class="button">Všechny aktuality<i class="mdi mdi-chevron-right"></i></a></p></div></div></section>`;
+
+	setMain(root, hero + intro + benefitsSection() + sit + typ + gallery + partnerSection() + loc + dev + news);
+	root.querySelector('body').setAttribute('class', 'frontend-homepage');
+}
+
+function oProjektu(root) {
+	chrome(root, { title: `O projektu | ${P.name}`, current: '/o-projektu/' });
+	const html = pageTop({
+		subtitle: `Rodinné domy · ${esc(P.place)}`, h1: 'O projektu', img: viz('ext1'), alt: ALT.ext1,
+		text: `<p>${esc(P.name)} přináší šest rodinných domů na jižním okraji obce Mokrá-Horákov, kousek od lesa a s výhledem do krajiny. Domy mají dvě podlaží, dispozici 5+kk a vlastní zahradu.</p>`,
+	}) + `<section class="zmhStory"><div class="container"><div class="top"><p class="subtitle">Jak projekt vznikal</p><h2>Od myšlenky k prováděcí dokumentaci</h2></div><ol class="zmhStory__list">${D.story.map(s => `<li><span class="zmhStory__year">${s.year}</span><h3>${s.title}</h3><p>${s.text}${s.kd ? ` ${KD(s.kd)}` : ''}</p></li>`).join('')}</ol></div></section>`
+		+ split({ img: viz('ext2'), alt: ALT.ext2, sub: 'Architektura', h2: 'Jednoduché domy se sedlovou střechou', body: `<p>Domy navazují na tradiční venkovskou zástavbu: čistý tvar se sedlovou střechou, dřevěná okna a fasády v jemných barvách. Ulice je navržená jako obytná zóna s parkovacími stáními a obratištěm.</p><p>V přízemí je obytná kuchyně orientovaná do zahrady, pracovna, šatna, WC a zádveří. V patře ložnice, dva pokoje a koupelna s vanou i sprchou.</p><p><a class="button" href="${u('/nabidka-nemovitosti/')}">Nabídka domů <span class="mdi mdi-chevron-right"></span></a></p>` })
+		+ split({ img: int(1), alt: ALT.int1, flip: true, sub: 'Připraveno na budoucnost', h2: 'Fotovoltaika a klimatizace', body: `<p>Domy vytápí tepelné čerpadlo s podlahovým vytápěním. Jsou připravené na pozdější instalaci fotovoltaiky a klimatizace — samotné panely a jednotky nejsou součástí standardu.</p><p><a class="button" href="${u('/standardy/')}">Standardy <span class="mdi mdi-chevron-right"></span></a></p>` })
+		+ `<section class="zmhSitSection"><div class="container"><div class="top"><p class="subtitle">Situace</p><h2>Šest domů <span>v klidné ulici</span></h2></div>${situation()}</div></section>`
+		+ stepsSection() + benefitsSection();
+	setMain(root, html);
+}
+
+function standardy(root) {
+	chrome(root, { title: `Standardy | ${P.name}`, current: '/standardy/' });
+	const grid = (list) => `<div class="rfStandards__grid">${list.map(s => `<article class="rfStandard"><i class="mdi ${s.icon}" aria-hidden="true"></i><h3>${s.title}</h3><p>${s.text}${s.kd ? ` ${KD(s.kd)}` : ''}</p></article>`).join('')}</div>`;
+	const html = pageTop({
+		subtitle: 'Co je v ceně domu', h1: 'Standardy', img: viz('ext2'), alt: ALT.ext2,
+		text: `<p>Přehled standardu domu podle prováděcí dokumentace a nabídky partnera K-Keramika. Odděleně uvádíme, co je jen ilustrativní vybavení vizualizací a co lze doobjednat.</p><p class="zmhLegend"><span class="zmhLegend__in">Ve standardu</span><span class="zmhLegend__out">Není v ceně</span></p>`,
+	}) + `<section class="rfStandards"><div class="container"><div class="top"><p class="subtitle">1 · Ve standardu</p><h2>Dům a technika</h2></div>${grid(D.standards.house)}</div></section>
+<section class="rfStandards rfStandards--white"><div class="container"><div class="top"><p class="subtitle">2 · Ve standardu — partner K-Keramika</p><h2>Koupelny, podlahy a dveře</h2></div>${grid(D.standards.interior)}<p class="rfNote">Položky podle nabídky K-Keramiky pro dům SO 01 (26-0207). Konečný rozsah standardu ${KD('potvrdí developer')} Prodávající si vyhrazuje právo na změnu materiálů při zachování standardu.</p></div></section>
+<section class="zmhExtras"><div class="container"><div class="top"><p class="subtitle">3 · Není v ceně domu</p><h2>Ilustrativní vybavení a volitelné doplňky</h2></div><div class="zmhExtras__grid">${D.standards.extras.map(e => `<article><i class="mdi mdi-tag-plus-outline" aria-hidden="true"></i><div><h3>${e.title}</h3><p>${e.text}${e.kd ? ` ${KD(e.kd)}` : ''}</p></div></article>`).join('')}</div>
+<div class="zmhKitchen"><div class="zmhKitchen__imgs" data-uk-lightbox>${[1, 3, 6, 11].map(n => `<a href="${int(n)}" data-caption="Ilustrativní vizualizace kuchyně — není součástí ceny domu"><img loading="lazy" src="${int(n, 800)}" alt="${ALT['int' + n]}"></a>`).join('')}</div><p class="zmhKitchen__badge"><i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i> Kuchyně na vizualizacích není součástí ceny domu. Cenu kuchyně na míru sdělí prodejce.</p></div></div></section>`
+		+ partnerSection() + benefitsSection();
+	setMain(root, html);
+}
+
+function mapDiv(id, cls = 'uk-width-1-1 uk-height-medium') {
+	return `<div data-map-id="zmh-${id}" data-map-options-endpoint="${u(`/project/map/${id}-options.json`)}" data-map-markers-endpoint="${u(`/project/map/${id}-markers.json`)}" data-map-lines-endpoint="${u('/project/map/lines.json')}" class="${cls}"></div><script> $(window).on('load', function(){ new OsmMapLoader("zmh-${id}", '', { rootMargin: '-100px', threshold: 0 }); }); </script>`;
+}
+const CATS = [...new Set(D.pois.map(p => p.cat))];
+function lokalita(root) {
+	chrome(root, { title: `Lokalita | ${P.name}`, current: '/lokalita/' });
+	const html = pageTop({
+		subtitle: `${esc(P.place)} · ${esc(P.region)}`, h1: 'Lokalita', img: viz('ext2'), alt: ALT.ext2,
+		text: `<p>Domy vznikají na jižním okraji obce Mokrá-Horákov, v klidné části u lesa. Do školy, obchodu i k lékaři se dojde pěšky, centrum Brna je ${distTxt(BRNO)} vzdušnou čarou.</p>`,
+	}) + `<section class="rfSportHighlight"><div class="container"><div class="rfSportHighlight__box"><i class="mdi mdi-pine-tree" aria-hidden="true"></i><div><p class="subtitle">Příroda za zahradou</p><h2>Bydlení u lesa, Brno nadosah</h2><p>Zahrady domů směřují k zeleni a lesu. Výhledy, dojezdové časy autem i MHD a vzdálenosti k přírodním cílům ${KD('ověří klient')}</p></div></div></div></section>
+<section class="mapContent"><div class="container"><div class="mapWrapper">${mapDiv('lokalita')}
+<div class="legend" data-map-legend>${CATS.map((c, i) => `<p><input type="checkbox" id="check${i + 1}" name="check${i + 1}" value="${c}" checked><label for="check${i + 1}">${c}</label></p>`).join('')}</div></div></div></section>
+<section class="rfPois"><div class="container"><div class="top"><p class="subtitle">Co je v okolí</p><h2>Vzdálenosti od domů</h2></div><div class="rfPois__grid">${CATS.map(c => `<div class="rfPois__col"><h3>${c}</h3><ul>${POIS.filter(p => p.cat === c).map(p => `<li><i class="mdi ${p.icon}" aria-hidden="true"></i><span>${esc(p.name)}</span><b>${distTxt(p.d)}</b></li>`).join('')}</ul></div>`).join('')}
+<div class="rfPois__col"><h3>Brno</h3><ul><li><i class="mdi mdi-city" aria-hidden="true"></i><span>Centrum Brna (nám. Svobody)<small>dojezd autem / MHD ${KD()}</small></span><b>${distTxt(BRNO)}</b></li></ul></div></div>
+<p class="rfNote">Vzdálenosti vzdušnou čarou od pozemku parc. č. ${P.parcel} podle OpenStreetMap (30. 11. 2026). Body v mapě doplní nebo upraví developer.</p></div></section>`
+		+ `<section class="zmhSitSection"><div class="container"><div class="top"><p class="subtitle">Situace</p><h2>Kde domy stojí</h2></div>${situation({ compact: true })}</div></section>` + benefitsSection();
+	setMain(root, html);
+}
+
+function aktuality(root) {
+	chrome(root, { title: `Aktuality | ${P.name}`, current: '/aktuality/' });
+	const html = pageTop({ subtitle: 'Aktuality', h1: 'Co je nového', img: viz('ext1'), alt: ALT.ext1, text: `<p>Novinky z přípravy prodeje a výstavby. Texty článků jsou návrh — ${KD('obsah potvrdí klient')}</p>` })
+		+ `<section class="contentSubPage"><div class="container"><div class="content"><div class="uk-grid-small" data-uk-grid>${D.news.map(n => `<div class="uk-width-1-3@m uk-width-1-2@s">${newsCard(n)}</div>`).join('')}</div></div></div></section>` + benefitsSection();
+	setMain(root, html);
+}
+
+function clanek(root, n) {
+	chrome(root, { title: `${n.title} | ${P.name}`, desc: n.perex, current: '/aktuality/' });
+	const others = D.news.filter(x => x !== n);
+	const html = `<section class="pageTopPanel pageTopPanel--singleMediaSmall"><div class="container"><div class="uk-grid-small" data-uk-grid><div class="uk-width-2-5@m"><p class="backLink"><a href="${u('/aktuality/')}"><img src="${u('/www/Development/images/svg/chevron-down.svg')}" alt="" class="chevronBack" data-uk-svg><span>Zpět na aktuality</span></a></p><div class="text"><p class="subtitle newsDate"><i class="mdi mdi-calendar-blank-outline" aria-hidden="true"></i> <span>${dateCz(n.date)}</span></p><h1>${esc(n.title)}</h1><div class="editableBlock"><p>${esc(n.perex)}</p></div></div></div><div class="uk-width-3-5@m" data-image-brick><picture><img loading="lazy" src="${pic(n.img)}" alt="${esc(n.title)}"></picture></div></div></div></section>
+<section class="blogDetail"><div class="container"><div class="text"><p>${esc(n.perex)}</p><p>${KD('Plný text článku připravíme s developerem.')}</p></div></div></section>
+<section class="newsList moreNews"><div class="container"><div class="top"><h2>Další aktuality</h2></div><div class="uk-grid-small" data-uk-grid>${others.map(x => `<div class="uk-width-1-2@s">${newsCard(x)}</div>`).join('')}</div></div></section>` + benefitsSection();
+	setMain(root, html);
+}
+
+function developer(root) {
+	chrome(root, { title: `Developer a zhotovitel | ${P.name}`, current: '/developer/' });
+	const html = pageTop({ subtitle: 'Kdo za projektem stojí', h1: 'Developer a zhotovitel', img: viz('ext2'), alt: ALT.ext2, text: `<p>Za projektem ${esc(P.name)} stojí společnost ${esc(P.developer.name)} pod značkou ${esc(P.brand.name)} — <em>${esc(P.brand.claim)}</em>.</p>` })
+		+ `<section class="zmhDev"><div class="container"><div class="zmhDev__grid">
+<article class="zmhDev__card"><p class="subtitle">Developer</p><div class="zmhDev__logo">${crows()}</div><h2>${esc(P.developer.name)}</h2><p>${esc(P.developer.address)}<br>IČO ${KD()}</p><p>Představení developera, historie a hodnoty ${KD()}</p></article>
+<article class="zmhDev__card"><p class="subtitle">Zhotovitel stavby</p><div class="zmhDev__logo zmhDev__logo--empty"><i class="mdi mdi-crane" aria-hidden="true"></i></div><h2>Stavební firma ${KD()}</h2><p>Název, reference, certifikace a roky na trhu doplníme podle podkladů klienta. Blok slouží k budování důvěry — kdo dům staví a s jakou zárukou.</p></article>
+</div></div></section>
+<section class="zmhTeam"><div class="container"><div class="top"><p class="subtitle">Projektový tým</p><h2>Kdo projekt navrhl</h2></div><ul class="zmhTeam__list">
+<li><b>Architektonický návrh</b><span>MgA. Jan Říčný (RCNKSK s.r.o.), Praha</span></li>
+<li><b>Prováděcí dokumentace</b><span>DCH engineering, Daniel Chocholatý (REV03, 11/2026) ${KD('ze schůzky p. Prokůra nebo p. Štourač — ověřit')}</span></li>
+<li><b>Dopravní řešení</b><span>PRINKOM spol. s r.o.</span></li>
+<li><b>Interiérový standard</b><span>K-Keramika</span></li></ul></div></section>
+<section class="zmhRefs"><div class="container"><div class="top"><p class="subtitle">Ostatní projekty</p><h2>Realizované a připravované projekty</h2></div><div class="zmhRefs__grid">${[1, 2, 3].map(i => `<article class="zmhRefs__item"><div class="zmhRefs__img"><i class="mdi mdi-image-outline" aria-hidden="true"></i></div><h3>Projekt ${i} ${KD()}</h3><p>Lokalita, rok dokončení, počet jednotek a fotografie.</p></article>`).join('')}</div></div></section>`
+		+ benefitsSection();
+	setMain(root, html);
+}
+
+function kontakty(root) {
+	chrome(root, { title: `Kontakty | ${P.name}`, current: '/kontakty/' });
+	const tc = root.querySelector('section.topContact');
+	const t = tc.querySelector('.text');
+	t.querySelector('h1').set_content('Chcete vědět víc?');
+	t.querySelector('p.subtitle').set_content('Rádi vám domy představíme a domluvíme prohlídku.');
+	t.querySelector('.entityBox picture')?.replaceWith(`<span class="rfAvatar" aria-hidden="true"><i class="mdi mdi-account-tie"></i></span>`);
+	t.querySelector('.entityBox .content').set_content(`<h3>Prodejce ${KD()}</h3><p class="subtitle">Prodej zastoupí realitní kancelář — zatím není vybraná.</p><p>Jméno, telefon a e-mail makléře doplníme.</p>`);
+	t.querySelector('.bottom').set_content(`<strong>${esc(P.developer.name)}</strong><span>${esc(P.developer.address)}</span><span>${esc(P.brand.name)} · ${esc(P.brand.claim)}</span>`);
+	tc.querySelector('.mapWrapper').set_content(mapDiv('kontakty'));
+	const fcol = root.querySelectorAll('section.form .content > div > div')[1];
+	if (fcol) fcol.set_content(`<picture class="rfFormViz"><img loading="lazy" src="${viz('ext2')}" alt="${ALT.ext2}"></picture>`);
+}
+
+function housePage(root, h) {
+	chrome(root, { title: `Dům ${h.code} · ${h.dispo} · ${num(h.area)} m² | ${P.name}`, desc: `Rodinný dům ${h.code} ${h.dispo} o ploše ${num(h.area)} m² se zahradou, ${P.name}.`, current: '/nabidka-nemovitosti/' });
+	const top = root.querySelector('section.pageTopPanel');
+	const back = top.querySelector('.backLink a'); if (back) { back.setAttribute('href', u('/nabidka-nemovitosti/')); back.querySelector('span')?.set_content('Nabídka domů'); }
+	top.querySelector('h1').set_content(`Dům ${h.code}`);
+	top.querySelector('p.atr:not(.atr--features)').set_content(`<span><span>Rodinný dům</span></span><span><span>${h.dispo}</span></span><span><span>${m2(h.area)}</span></span>`);
+	top.querySelector('p.atr--features').set_content(['Vlastní zahrada', '2 podlaží', 'Tepelné čerpadlo', 'Příprava FVE', 'Příprava klimatizace'].map(t => `<span><span>${t}</span></span>`).join(''));
+	top.querySelector('form.catalogSheet')?.remove();
+	const bp = top.querySelector('.buyPanel');
+	bp.querySelector('.buyPanel__state')?.set_content(`<span class="dot"></span> Stav ${KD()}`);
+	bp.querySelector('.buyPanel__price').set_content(`Cena ${KD()}`);
+	// rezervace online až po zveřejnění cen — tlačítko a modál pryč, poptávka zůstává
+	bp.querySelectorAll('.reoReservation-open, [id^="reo-reservation-"]').forEach(n => n.remove());
+	bp.querySelector('.buyPanel__perMeter')?.remove();
+	bp.querySelector('.buyPanel__monthly')?.remove();
+	bp.querySelector('.buyPanel__addons')?.set_content(`<li><span class="buyPanel__addonName">Kuchyňská linka</span><span class="buyPanel__addonPrice">není v ceně</span></li>`);
+	bp.querySelector('.buyPanel__addonNote')?.set_content(`<a class="zmhPdf is-missing" href="#" aria-disabled="true" onclick="return false"><i class="mdi mdi-file-pdf-box" aria-hidden="true"></i><span>PDF karta domu ${h.code}</span>${KD('dodá architekt')}</a>`);
+	root.querySelector('.unitSaves')?.remove();
+	top.querySelectorAll('.flatCard').forEach(fc => {
+		fc.querySelector('.top')?.set_content('<label>Stav K DOPLNĚNÍ</label>');
+		fc.querySelector('.picture')?.set_content(`<picture><img loading="lazy" src="${plan(1, h.type)}" alt="Půdorys domu ${h.code}"></picture>`);
+		fc.querySelector('.picture')?.setAttribute('href', houseUrl(h));
+		fc.querySelector('.title')?.set_content(`<h3>Dům ${h.code}</h3><p><span>${h.dispo}</span><span>${num(h.area)} m<sup>2</sup></span></p>`);
+		fc.querySelector('p.price')?.set_content('Cena K DOPLNĚNÍ');
+	});
+	top.querySelectorAll('form').forEach(f => f.setAttribute('action', houseUrl(h)));
+	const hg = top.querySelector('.heroGallery');
+	const hero = h.pair === 1 ? 'ext2' : 'ext1';
+	hg.set_content(`<a class="mainPhoto" href="${viz(hero)}" data-caption="${ALT[hero]}"><picture><img src="${viz(hero)}" alt="${ALT[hero]}" width="1113" height="660"></picture></a><div class="thumbs">${[[plan(1, h.type, 'png'), plan(1, h.type), `Půdorys 1. NP domu ${h.code}`], [plan(2, h.type, 'png'), plan(2, h.type), `Půdorys 2. NP domu ${h.code}`], [viz(hero === 'ext1' ? 'ext2' : 'ext1'), viz(hero === 'ext1' ? 'ext2' : 'ext1', 800), ALT[hero === 'ext1' ? 'ext2' : 'ext1']]].map(([b, s, a]) => `<a href="${b}" data-caption="${esc(a)}"><picture><img loading="lazy" src="${s}" alt="${esc(a)}"></picture></a>`).join('')}</div>`);
+
+	const floorBox = (fl, rooms, tot) => `<div class="zmhFloor"><h3>${fl}. NP <span>${m2(tot)}</span></h3><div class="planBox" data-uk-lightbox><a href="${plan(fl, h.type, 'png')}" data-caption="Půdorys ${fl}. NP domu ${h.code} (výkres REV03, bez kót)"><span class="planBox__unitInner"><picture><img loading="lazy" src="${plan(fl, h.type)}" alt="Půdorys ${fl}. NP domu ${h.code}"></picture></span></a><p class="planBox__hint">Kliknutím zvětšíte půdorys</p></div>
+<table class="unitRooms__table"><thead><tr><th scope="col">Místnost</th><th scope="col">Plocha</th></tr></thead><tbody>${rooms.map(([r, a]) => `<tr><th scope="row">${r}</th><td>${m2(a)}</td></tr>`).join('')}</tbody><tbody class="unitRooms__sums"><tr><th scope="row">Celkem ${fl}. NP</th><td>${m2(tot)}</td></tr></tbody></table></div>`;
+	const params = [['Dispozice', h.dispo], ['Podlahová plocha', m2(h.area)], ['Podlaží', '2 nadzemní, nepodsklepený'], ['Zahrada / pozemek', KD()], ['Parkování', `stání v ulici, přidělení ${KD()}`], ['Vytápění', 'tepelné čerpadlo, podlahové'], ['Energetický štítek', KD()], ['Dokončení', KD()]];
+	const detail = `<section class="unitDetail zmhDetail"><div class="container">
+${h.verified ? '' : `<p class="zmhWarn"><i class="mdi mdi-alert-outline" aria-hidden="true"></i> Půdorys a plochy jsou převzaté z výkresu prvního páru domů (SO.01/SO.02). Údaje domu ${h.code} ${KD('ověřit podle jeho výkresů')}</p>`}
+<div class="zmhDetail__grid"><div class="zmhDetail__floors">${floorBox(1, h.rooms1, h.floor1)}${floorBox(2, h.rooms2, h.floor2)}</div>
+<aside class="zmhParams"><h2 class="unitRooms__title">Parametry domu</h2><dl>${params.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+<p class="unitRooms__note">Plochy podle legendy místností výkresů REV03 (11. 11. 2026). Půdorysy bez kót slouží pro orientaci.</p>
+<div class="zmhParams__cta"><a class="button" href="#rf-visit-form">Mám zájem o dům ${h.code}<i class="mdi mdi-chevron-right"></i></a><a class="zmhPdf is-missing" href="#" aria-disabled="true" onclick="return false"><i class="mdi mdi-file-pdf-box" aria-hidden="true"></i><span>PDF karta domu</span>${KD()}</a></div></aside></div></div></section>`;
+
+	const sit = `<section class="zmhSitSection"><div class="container"><div class="top"><p class="subtitle">Poloha domu</p><h2>Dům ${h.code} <span>v situaci</span></h2></div>${situation({ compact: true, current: h })}</div></section>`;
+
+	const bo = root.querySelector('section.brokerOffer');
+	bo.querySelector('picture img')?.setAttribute('src', viz('ext1'));
+	const form = bo.querySelector('form');
+	form?.setAttribute('action', houseUrl(h)); form?.setAttribute('id', 'rf-visit-form');
+	const msg = bo.querySelector('textarea'); if (msg) msg.set_content(`Dobrý den, mám zájem o dům ${h.code}. Prosím o zaslání ceny a termínu prohlídky.`);
+	const box = bo.querySelector('.colleagueBox');
+	box.querySelector('.companyLogo').set_content(logo());
+	box.querySelector('.colleagueBoxTop').set_content(`<div class="uk-grid-small" data-uk-grid><div class="uk-width-auto"><span class="rfAvatar" aria-hidden="true"><i class="mdi mdi-account-tie"></i></span></div><div class="uk-width-expand"><div class="about"><h3>Prodejce</h3><p class="perex">Realitní kancelář ${KD()}</p></div></div></div>`);
+	const boHtml = bo.outerHTML;
+
+	const others = H.filter(y => y !== h);
+	const sim = `<section class="unitsTableSection rfSimilar"><div class="container"><div class="top"><p class="subtitle">Další domy v projektu</p><h2>Ostatní domy</h2></div>${housesGrid(others)}</div></section>`;
+
+	root.querySelectorAll('a.button-main').forEach(a => { if (/tuto jednotku/.test(a.text)) a.set_content(`Mám zájem o dům ${h.code}`); });
+	const { secs } = between(root);
+	secs.filter(s => s !== top).forEach(s => s.remove());
+	top.insertAdjacentHTML('afterend', detail + sit + boHtml + stepsSection() + sim);
+}
+
+function listing(root) {
+	chrome(root, { title: `Nabídka domů | ${P.name}`, current: '/nabidka-nemovitosti/' });
+	const html = `<section class="projectListTitle zmhListTitle"><div class="container"><div class="text"><p class="subtitle">6 rodinných domů 5+kk · ${num(H[0].area)} m² · ceny ${KD()}</p><h1>Nabídka domů</h1><p class="zmhListTitle__lead">Vyberte dům v situaci nebo v přehledu níže. Detail domu ukazuje půdorysy obou podlaží, parametry a poptávkový formulář.</p></div></div></section>
+<section class="zmhSitSection zmhSitSection--first"><div class="container">${situation()}</div></section>
+<section class="unitsTableSection"><div class="container"><div class="zmhTable"><table><thead><tr><th>Dům</th><th>Dispozice</th><th>Plocha</th><th>Zahrada</th><th>Cena</th><th>Stav</th><th></th></tr></thead><tbody>${H.map(h => `<tr><th scope="row"><a href="${houseUrl(h)}">${h.code}</a></th><td>${h.dispo}</td><td>${m2(h.area)}${h.verified ? '' : '<sup title="podle typového výkresu SO.01/02">*</sup>'}</td><td>${KD()}</td><td>${KD()}</td><td>${KD()}</td><td><a href="${houseUrl(h)}" class="zmhTable__go">Detail<i class="mdi mdi-chevron-right"></i></a></td></tr>`).join('')}</tbody></table><p class="rfNote">* Plocha podle výkresu prvního páru SO.01/SO.02 — k ověření.</p></div>
+${housesGrid()}</div></section>` + stepsSection() + benefitsSection();
+	setMain(root, html);
+}
+
+function financovani(root) {
+	chrome(root, { title: `Financování | ${P.name}`, current: '/financovani/' });
+	const calc = root.querySelector('section.calculator');
+	calc.querySelector('[data-calc="value"]')?.setAttribute('value', '10000000');
+	calc.querySelector('[data-calc="loan"]')?.setAttribute('value', '8000000');
+	calc.querySelector('[data-calc="own"]')?.setAttribute('value', '2000000');
+	const out = calc.querySelector('.bottom p');
+	if (out) out.set_content('Orientační měsíční splátka <span data-calc="monthly">—</span> při roční úrokové sazbě <span data-calc="rateOut">4,79 %</span>');
+	calc.querySelector('img[src*="calculate.png"]')?.closest('picture')?.remove();
+	calc.querySelector('.top .title')?.insertAdjacentHTML('beforeend', `<p class="rfNote">Částky a úroková sazba jsou pouze ilustrativní, nejde o cenu domů ani o nabídku úvěru. Ceny domů ${KD()}</p>`);
+	const html = pageTop({
+		subtitle: 'Financování', h1: 'Financování', img: viz('ext1', 1440), alt: ALT.ext1,
+		text: `<p>Spočítejte si orientační splátku hypotéky a podívejte se, jak bude nákup domu probíhat. Platební kalendář a případnou spolupráci s hypotečním poradcem ${KD()}</p>`,
+	}) + calc.outerHTML + stepsSection()
+		+ split({ img: viz('ext2'), alt: ALT.ext2, sub: 'Platební podmínky', h2: 'Domluvíme se individuálně', body: `<p>Rezervační poplatek, splátkový kalendář a podmínky financování představí prodejce při osobní schůzce. ${KD()}</p><p><a class="button" href="${u('/kontakty/')}">Kontaktovat prodejce <span class="mdi mdi-chevron-right"></span></a></p>` })
+		+ benefitsSection();
+	setMain(root, html);
+}
+
+function gdpr(root) {
+	chrome(root, { title: `Ochrana osobních údajů | ${P.name}` });
+	setMain(root, `<section class="pageContent pageContent--legal"><div class="container"><div class="text editableBlock">
+<h1>Ochrana osobních údajů</h1>
+<p>Správcem osobních údajů zadaných ve formulářích tohoto webu je ${KD('správce (developer nebo realitní kancelář), IČO a sídlo')}</p>
+<p>Údaje z formulářů (jméno, telefon, e-mail a zpráva) používáme pouze k tomu, abychom odpověděli na váš dotaz a domluvili prohlídku nebo nabídku domu.</p>
+<p class="rfNote">Plné znění zásad zpracování osobních údajů dodá klient.</p>
+</div></div></section>`);
+}
+
+// ---------------------------------------------------------------------------- //
+// Mapy, ikony, barvy
+// ---------------------------------------------------------------------------- //
+const mdiPath = cls => mdi['mdi' + cls.replace(/^mdi-/, '').split('-').map(s => s[0].toUpperCase() + s.slice(1)).join('')];
+const pinPoi = p => `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><line x1="30" y1="34" x2="30" y2="60" stroke="${C.teal}" stroke-width="1.5"/><circle cx="30" cy="18" r="16" fill="#fff"/><circle cx="30" cy="18" r="14" fill="${C.teal}"/><path d="${p}" fill="#fff" transform="translate(21 9) scale(0.75)"/></svg>`;
+const pinMain = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M40 78C40 78 13 51 13 33a27 27 0 1 1 54 0C67 51 40 78 40 78Z" fill="${C.teal}" stroke="#fff" stroke-width="2.5"/><path d="${mdi.mdiHomeVariantOutline}" fill="#fff" transform="translate(26 19) scale(1.15)"/></svg>`;
+const iconSvg = (p, color = C.tealInk) => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="${C.tealSoft}"/><path d="${p}" fill="${color}" transform="translate(16 16) scale(1.333)"/></svg>`;
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${C.teal}"/><text x="32" y="44" text-anchor="middle" font-family="Jost, Arial, sans-serif" font-size="36" font-weight="300" fill="#fff">Z</text></svg>`;
+
+async function assets() {
+	const dst = path.join(OUT, 'project');
+	await fs.rm(dst, { recursive: true, force: true });
+	await fs.cp(path.join(ROOT, 'project', 'img'), path.join(dst, 'img'), { recursive: true });
+	await fs.copyFile(path.join(ROOT, 'project', 'project.css'), path.join(dst, 'project.css'));
+	await fs.copyFile(path.join(ROOT, 'project', 'project.js'), path.join(dst, 'project.js'));
+	if (HERO_VIDEO) { await fs.mkdir(path.join(dst, 'media'), { recursive: true }); for (const f of ['hero-1920.mp4', 'hero-1080.mp4', 'hero-poster.jpg']) await fs.copyFile(path.join(ROOT, 'project', 'media', f), path.join(dst, 'media', f)); }
+	for (const d of ['pins', 'icons']) await fs.mkdir(path.join(dst, 'img', d), { recursive: true });
+	await fs.mkdir(path.join(dst, 'map'), { recursive: true });
+	await fs.writeFile(path.join(dst, 'img', 'favicon.svg'), favicon);
+	await fs.writeFile(path.join(dst, 'img', 'pins', 'projekt.svg'), pinMain);
+	for (const ic of new Set(D.pois.map(p => p.icon))) await fs.writeFile(path.join(dst, 'img', 'pins', `${ic}.svg`), pinPoi(mdiPath(ic)));
+	for (const [ic] of BENEFITS) await fs.writeFile(path.join(dst, 'img', 'icons', `${ic}.svg`), iconSvg(mdi[ic]));
+
+	const opt = JSON.parse(await fs.readFile(path.join(OUT, '_data', 'do-map-main-options.json'), 'utf8'));
+	const main = { position: P.geo, icon: IMG('pins/projekt.svg'), title: P.name, content: `<div class="addressCard"><div class="logo">${logo()}</div><p>${esc(P.place)}, parc. č. ${P.parcel}<br>${P.zip} ${esc(P.place)}</p><a href="https://mapy.cz/zakladni?x=${P.geo.lng}&y=${P.geo.lat}&z=17" target="_blank" rel="noopener">Navigovat <i class="mdi mdi-chevron-right"></i></a></div>` };
+	const poiMarker = p => ({ position: { lat: p.lat, lng: p.lng }, icon: IMG(`pins/${p.icon}.svg`), title: p.name, categories: [{ name: p.cat }], content: `<div class="mapPopup"><div class="mapPopup-body"><div class="mapPopup-head"><span class="ico"><img src="${IMG(`pins/${p.icon}.svg`)}" alt=""></span><h3>${esc(p.name)}</h3></div><div class="mapPopup-foot"><p class="mapPopup-address">${distTxt(p.d).replace('&nbsp;', ' ')} od domů</p></div></div></div>` });
+	const W = (n, z, m) => Promise.all([fs.writeFile(path.join(dst, 'map', `${n}-options.json`), JSON.stringify({ ...opt, center: P.geo, zoom: z })), fs.writeFile(path.join(dst, 'map', `${n}-markers.json`), JSON.stringify(m))]);
+	await W('home', 15, [main, ...POIS.filter(p => p.d < 900).map(poiMarker)]);
+	await W('lokalita', 15, [main, ...POIS.map(poiMarker)]);
+	await W('kontakty', 16, [main]);
+	await fs.writeFile(path.join(dst, 'map', 'lines.json'), '[]');
+}
+
+async function recolor() {
+	const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+	const [r, g, b] = rgb(C.teal), [r2, g2, b2] = rgb(C.tealDark);
+	const map = [[/'Poppins'/g, "'Jost'"], [/Poppins/g, 'Jost'], [/#42c787/gi, C.teal], [/#2e9a66/gi, C.tealDark], [/#e9f6f0/gi, C.tealSoft], [/#3c3c3b/gi, C.ink], [/66 199 135/g, `${r} ${g} ${b}`], [/66,\s*199,\s*135/g, `${r}, ${g}, ${b}`],
+		[/#30aa51/gi, C.teal], [/48 170 81/g, `${r} ${g} ${b}`], [/#288a42/gi, C.tealDark], [/40 138 66/g, `${r2} ${g2} ${b2}`]];
+	const cache = path.join(OUT, 'www', 'Development', 'cache');
+	const files = [...(await fs.readdir(cache)).filter(f => f.endsWith('.css')).map(f => path.join(cache, f)), path.join(OUT, 'refine', 'brave-refine.css')];
+	for (const f of files) { let s = await fs.readFile(f, 'utf8'); for (const [re, v] of map) s = s.replace(re, v); await fs.writeFile(f, s); }
+	for (const f of (await fs.readdir(cache)).filter(f => f.endsWith('.js'))) { const p = path.join(cache, f); const s = await fs.readFile(p, 'utf8'); await fs.writeFile(p, s.replace("available:'66,199,135'", `available:'${r},${g},${b}'`)); }
+	for (const f of ['mailContact.svg', 'mobileContact.svg', 'send.svg']) { const p = path.join(OUT, 'www', 'Development', 'images', 'svg', f); const s = await fs.readFile(p, 'utf8').catch(() => null); if (s) await fs.writeFile(p, s.replace(/#42c787/gi, C.teal)); }
+}
+
+// ---------------------------------------------------------------------------- //
+async function run() {
+	const read = async p => parse(await fs.readFile(path.join(OUT, p), 'utf8'), { comment: true });
+	const raw = p => fs.readFile(path.join(OUT, p), 'utf8');
+	const T = {
+		home: await read('index.html'), projekt: await raw('o-projektu/index.html'), standardy: await read('standardy/index.html'),
+		lokalita: await read('lokalita/index.html'), aktuality: await read('aktuality/index.html'), clanek: await raw('aktuality/hruba-stavba-je-dokoncena/index.html'),
+		kontakty: await read('kontakty/index.html'), dum: await raw('byt-a-01-01/index.html'),
+		listing: await read('nabidka-nemovitosti/index.html'), fin: await read('financovani/index.html'), gdpr: await read('zpracovani-osobnich-udaju/index.html'),
+	};
+	const KEEP = new Set(['PRO-KODERA.md', 'index.html', '404.html', '.nojekyll', 'www', 'refine', '_data', 'o-projektu', 'standardy', 'lokalita', 'kontakty', 'zpracovani-osobnich-udaju']);
+	for (const e of await fs.readdir(OUT)) if (!KEEP.has(e)) await fs.rm(path.join(OUT, e), { recursive: true, force: true });
+	await fs.rm(path.join(OUT, 'refine', 'media'), { recursive: true, force: true });
+	for (const e of await fs.readdir(path.join(OUT, '_data'))) if (e !== 'noop.json' && e !== 'do-map-main-options.json') await fs.rm(path.join(OUT, '_data', e));
+
+	const write = async (p, root) => { await fs.mkdir(path.dirname(path.join(OUT, p)), { recursive: true }); await fs.writeFile(path.join(OUT, p), '<!DOCTYPE html>\n' + root.toString().replace(/^<!DOCTYPE html>\s*/i, '')); };
+	const P2 = s => parse(s, { comment: true });
+	home(T.home); await write('index.html', T.home);
+	{ const r = P2(T.projekt); oProjektu(r); await write('o-projektu/index.html', r); }
+	{ const r = P2(T.projekt); developer(r); await write('developer/index.html', r); }
+	standardy(T.standardy); await write('standardy/index.html', T.standardy);
+	lokalita(T.lokalita); await write('lokalita/index.html', T.lokalita);
+	aktuality(T.aktuality); await write('aktuality/index.html', T.aktuality);
+	for (const n of D.news) { const r = P2(T.clanek); clanek(r, n); await write(`aktuality/${n.slug}/index.html`, r); }
+	kontakty(T.kontakty); await write('kontakty/index.html', T.kontakty);
+	listing(T.listing); await write('nabidka-nemovitosti/index.html', T.listing);
+	for (const h of H) { const r = P2(T.dum); housePage(r, h); await write(`${h.slug}/index.html`, r); }
+	gdpr(T.gdpr); await write('zpracovani-osobnich-udaju/index.html', T.gdpr);
+	financovani(T.fin); await write('financovani/index.html', T.fin);
+	await assets();
+	await recolor();
+	await fs.copyFile(path.join(ROOT, 'project', 'PRO-KODERA.md'), path.join(OUT, 'PRO-KODERA.md'));
+	console.log(`projekt: ${P.name} · ${H.length} domů, ${D.news.length} aktuality`);
+}
+await run();

@@ -1,0 +1,337 @@
+/* Zahrady Mokrá–Horákov — vrstva projektu nad upravenou šablonou Brave Development.
+   Paleta (koncept): smaragdově zelenomodrá odvozená z loga CROWS REAL ESTATE, vzdušné světlé pozadí,
+   tmavý antracit pro text. Písmo: Jost (nadpisy, logo, text). */
+:root {
+	--rf-green: #1d7a74;
+	--rf-green-dark: #135a55;
+	--rf-green-soft: #e7f2ef;
+	--rf-green-ink: #176a63;
+	--rf-on-green: #fff;
+	--rf-ink-2: #1f2d2c;
+	--zmh-teal: #1d7a74;
+	--zmh-teal-dark: #135a55;
+	--zmh-soft: #e7f2ef;
+	--zmh-ink: #1f2d2c;
+	--zmh-mist: #f4f8f7;
+	--zmh-sand: #c8b693;
+	--zmh-crows: #138f8f;
+	--zmh-kd: #8a5a00;
+	--zmh-kd-bg: #fff4d6;
+}
+
+/* --- Písmo ------------------------------------------------------------------ */
+html.rf-on body { font-family: 'Jost', system-ui, sans-serif; background: #fff; color: var(--zmh-ink); }
+html.rf-on :is(h1, h2, h3, .h1, .h2),
+html.rf-on section.panoramaHero .panoramaHero__copy h1,
+html.rf-on .reason__value {
+	font-family: 'Jost', system-ui, sans-serif !important;
+	font-weight: 400 !important;
+	letter-spacing: -0.005em !important;
+	text-transform: none !important;
+}
+html.rf-on h1 span, html.rf-on h2 span { font-family: inherit !important; font-weight: 300 !important; }
+html.rf-on section.footerMain h3, html.rf-on .rfPois__col h3 { font-weight: 600 !important; letter-spacing: 0.08em !important; text-transform: uppercase !important; font-size: 1.3rem !important; }
+html.rf-on .rfPois__col h3 { text-transform: none !important; letter-spacing: 0 !important; font-size: 1.7rem !important; }
+
+/* --- Logo projektu (typografické, černobílé, jemná linka) ------------------- */
+.zmhLogo { display: inline-grid; justify-items: center; gap: 4px; color: #111; line-height: 1; text-decoration: none; font-family: 'Jost', sans-serif; }
+.zmhLogo__main { font-weight: 300; font-size: 2.6rem; letter-spacing: 0.42em; margin-right: -0.42em; text-transform: uppercase; }
+.zmhLogo__sub { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 1.15rem; letter-spacing: 0.12em; white-space: nowrap; }
+.zmhLogo__sub i { display: block; width: 22px; height: 1px; background: currentColor; opacity: 0.7; }
+.zmhLogo--light { color: #fff; }
+a.logo { display: inline-flex !important; align-items: center; }
+section.topBar .container .uk-grid > div a.logo { height: auto !important; max-height: none !important; overflow: visible !important; margin-top: 0 !important; padding: 4px 0; max-width: none !important; width: auto !important; }
+section.topBar .uk-width-auto:has(> a.logo) { flex: none; }
+section.footerMain a.logo .zmhLogo__main { font-size: 3rem; }
+@media (max-width: 479px) { section.topBar a.logo .zmhLogo__main { font-size: 2.1rem; } section.topBar a.logo .zmhLogo__sub { font-size: 1rem; } section.topBar a.logo .zmhLogo__sub i { width: 14px; } }
+.addressCard .logo, .colleagueBox .companyLogo { display: block; margin-bottom: 12px; }
+.addressCard .logo .zmhLogo__main, .colleagueBox .companyLogo .zmhLogo__main { font-size: 2rem; }
+.colleagueBox .companyLogo .zmhLogo { color: var(--zmh-ink); }
+html.rf-on section.brokerOffer .colleagueBox .companyLogo { position: static !important; width: auto !important; height: auto !important; aspect-ratio: auto !important; overflow: visible !important; margin: 0 0 18px !important; max-width: none !important; }
+
+/* CROWS REAL ESTATE + claim */
+.zmhCrows { display: inline-grid; justify-items: center; gap: 6px; }
+.zmhCrows img { width: 120px; height: auto; mix-blend-mode: multiply; }
+.zmhCrows__claim { font: 400 1.25rem/1.2 'Jost', sans-serif; letter-spacing: 0.06em; color: var(--zmh-ink); text-transform: none; }
+section.zmhBrandStrip { padding: clamp(28px, 4vw, 48px) 0; background: var(--zmh-mist); border-top: 1px solid #e1ebe8; }
+.zmhBrandStrip__in { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 6vw, 80px); flex-wrap: wrap; }
+.zmhBrandStrip__logo .zmhLogo__main { font-size: 3.4rem; }
+.zmhBrandStrip__logo .zmhLogo__sub { font-size: 1.4rem; }
+.zmhBrandStrip__x { width: 1px; height: 90px; background: #c9d8d4; }
+.zmhBrandStrip__crows { display: grid; justify-items: center; gap: 8px; }
+.zmhBrandStrip__label { margin: 0; font: 500 1.15rem/1 'Jost', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #5b6967; }
+@media (max-width: 639px) { .zmhBrandStrip__x { width: 90px; height: 1px; } .zmhBrandStrip__in { flex-direction: column; } }
+
+/* --- K DOPLNĚNÍ ----------------------------------------------------------- */
+mark.zmhKd { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 1px 8px; border: 1px dashed #c58a00; border-radius: 6px; background: var(--zmh-kd-bg); color: var(--zmh-kd); font: 600 0.82em/1.5 'Jost', sans-serif; letter-spacing: 0.04em; white-space: normal; vertical-align: baseline; }
+mark.zmhKd span { font-weight: 400; letter-spacing: 0; }
+section.footerMain mark.zmhKd, .rfVideoHero mark.zmhKd { background: rgb(255 244 214 / 0.92); }
+
+/* --- Úvod -------------------------------------------------------------------- */
+section.panoramaHero.rfSlideHero { background: var(--zmh-ink); }
+.rfVideoHero .rfSlide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rfSlideHero .rfVideoHero__shade { background: linear-gradient(90deg, rgb(12 30 28 / 0.6), rgb(12 30 28 / 0.18) 55%, transparent), linear-gradient(0deg, rgb(12 30 28 / 0.5), transparent 45%); }
+html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__copy h1 { font-size: clamp(4.2rem, 6vw, 9rem) !important; line-height: 1.02 !important; font-weight: 300 !important; margin-bottom: 0.2em; }
+@media (min-width: 960px) { html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__copyInner { width: auto !important; max-width: 64rem !important; } }
+.refineSwitch { display: none !important; }
+
+/* Rychlý výběr domu (místo vyhledávání bytů) */
+html.rf-on .zmhQuick { display: flex !important; align-items: center; gap: 14px; padding: 10px 10px 10px 22px !important; }
+@media (min-width: 640px) {
+	html.rf-on section.panoramaHero.rfVideoHero { --zmh-inset: clamp(16px, 2.2vw, 36px); }
+	html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__quickSearch { left: var(--zmh-inset) !important; right: var(--zmh-inset) !important; bottom: var(--zmh-inset) !important; top: auto !important; width: auto !important; max-width: none !important; transform: none !important; }
+}
+.zmhQuick__label { flex: none; font: 600 1.25rem/1.2 'Jost', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--zmh-ink); }
+.zmhQuick__list { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.zmhQuick__item { display: grid; gap: 2px; padding: 9px 12px; border: 1px solid #d4e2df; border-radius: 12px; background: #fff; color: var(--zmh-ink); text-decoration: none; transition: border-color .2s, background .2s; }
+.zmhQuick__item strong { font: 500 1.6rem/1.1 'Jost', sans-serif; }
+.zmhQuick__item span { font-size: 1.2rem; color: #56635f; white-space: nowrap; }
+.zmhQuick__item:hover, .zmhQuick__item:focus-visible { border-color: var(--zmh-teal); background: var(--zmh-soft); color: var(--zmh-ink); text-decoration: none; }
+html.rf-on .zmhQuick .zmhQuick__all { position: static !important; flex: none; display: grid !important; place-items: center; width: 52px !important; height: 52px !important; border-radius: 50% !important; background: var(--zmh-teal) !important; color: #fff !important; font-size: 2.4rem; text-decoration: none; }
+@media (max-width: 1199px) { .zmhQuick__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 639px) { html.rf-on .zmhQuick { flex-wrap: wrap; padding: 14px !important; } .zmhQuick__label { width: 100%; } .zmhQuick__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.rf-on .zmhQuick .zmhQuick__all { display: none !important; } }
+
+/* --- Společné sekce -------------------------------------------------------------- */
+:is(.zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhDev, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois) .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Jost', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
+:is(.zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .rfStandards, .rfPois, .rfSimilar) .top { margin-bottom: var(--rf-head-gap, 32px); }
+:is(.zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois, .rfSimilar, .zmhDev) h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; line-height: 1.15; color: var(--zmh-ink); }
+.rfNote { margin-top: 18px; font-size: 1.4rem; line-height: 1.55; color: #56635f; }
+
+section.zmhIntro { padding: var(--rf-section-y, 80px) 0 calc(var(--rf-section-y, 80px) / 2); }
+.zmhIntro__grid { display: grid; grid-template-columns: 2fr 3fr; gap: clamp(24px, 5vw, 80px); align-items: start; }
+.zmhIntro__grid p { font-size: 1.7rem; line-height: 1.7; color: #33413f; }
+@media (max-width: 959px) { .zmhIntro__grid { grid-template-columns: 1fr; } }
+
+/* --- Situace ------------------------------------------------------------------- */
+section.zmhSitSection { padding: var(--rf-section-y, 80px) 0; background: var(--zmh-mist); }
+section.zmhSitSection--first { padding-top: 0; background: #fff; }
+.zmhSit__frame { position: relative; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgb(16 40 38 / .06), 0 12px 40px -18px rgb(16 40 38 / .25); }
+.zmhSit__svg { display: block; width: 100%; height: auto; font-family: 'Jost', sans-serif; }
+.zmhSit__bg { fill: #f3f7f1; }
+.zmhSit__forest circle { fill: #b9d3b7; }
+.zmhSit__road { fill: none; stroke: #dcd6cc; stroke-width: 46; stroke-linecap: round; }
+.zmhSit__roadLine { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 10 10; }
+.zmhSit__turn { fill: #dcd6cc; }
+.zmhSit__label { font-size: 15px; fill: #6b7774; text-anchor: middle; letter-spacing: .04em; }
+.zmhSit__label.s { font-size: 13px; }
+.zmhSit__north circle { fill: #fff; stroke: #9fb0ac; }
+.zmhSit__north path { fill: var(--zmh-ink); }
+.zmhSit__north text { font-size: 14px; text-anchor: middle; fill: var(--zmh-ink); }
+.zmhSit__off rect { fill: #e2e5e4; stroke: #c6cccb; stroke-dasharray: 5 4; }
+.zmhSit__off rect.g { fill: #edf0ee; }
+.zmhSit__off text { font-size: 16px; fill: #7d8785; text-anchor: middle; }
+.zmhSit__off text.s { font-size: 14px; font-style: italic; }
+.zmhSit__house { cursor: pointer; outline: none; }
+.zmhSit__roof { fill: var(--zmh-teal); stroke: #fff; stroke-width: 2; transition: fill .2s; }
+.zmhSit__garden { fill: #d7ead2; stroke: #fff; stroke-width: 2; transition: fill .2s; }
+.zmhSit__party { stroke: #fff; stroke-width: 3; pointer-events: none; }
+.zmhSit__code { font-size: 22px; font-weight: 500; fill: #fff; text-anchor: middle; pointer-events: none; }
+.zmhSit__meta { font-size: 14px; fill: #2c4a3d; text-anchor: middle; pointer-events: none; }
+.zmhSit__house:is(:hover, :focus-visible, .is-hover) .zmhSit__roof { fill: var(--zmh-teal-dark); }
+.zmhSit__house:is(:hover, :focus-visible, .is-hover) .zmhSit__garden { fill: #bfe0c3; }
+.zmhSit__house:focus-visible .zmhSit__roof { stroke: #ffb703; stroke-width: 4; }
+.zmhSit__house.is-current .zmhSit__roof { fill: #c58a00; }
+.zmhSit__house.is-current .zmhSit__garden { fill: #f6e3b0; }
+.zmhSit:not(.zmhSit--compact) .zmhSit__house .zmhSit__roof { animation: zmhPulse 2.6s ease-in-out infinite; }
+.zmhSit.is-touched .zmhSit__house .zmhSit__roof { animation: none; }
+@keyframes zmhPulse { 50% { fill: #2a978f; } }
+@media (prefers-reduced-motion: reduce) { .zmhSit__house .zmhSit__roof { animation: none !important; } }
+.zmhSit__tip { position: absolute; z-index: 5; display: grid; gap: 3px; min-width: 210px; padding: 12px 14px; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px -8px rgb(16 40 38 / .35); font-size: 1.35rem; color: var(--zmh-ink); pointer-events: none; }
+.zmhSit__tip strong { font: 500 1.8rem/1.2 'Jost', sans-serif; }
+.zmhSit__tip em { margin-top: 4px; font-size: 1.2rem; color: var(--rf-green-ink); font-style: normal; font-weight: 600; }
+.zmhSit__note { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 14px 0 0; font-size: 1.35rem; line-height: 1.55; color: #56635f; }
+@media (max-width: 767px) {
+	.zmhSit__frame { overflow-x: auto; }
+	.zmhSit__svg { width: 820px; max-width: none; }
+}
+
+/* --- Karty domů ---------------------------------------------------------------- */
+.zmhHouses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
+@media (max-width: 1199px) { .zmhHouses { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .zmhHouses { grid-template-columns: 1fr; } }
+.zmhHouseCard { height: 100%; display: flex; flex-direction: column; }
+.zmhHouseCard .cardFoot { margin-top: auto; }
+.zmhHouseCard .top { display: flex; gap: 6px; flex-wrap: wrap; }
+.zmhHouseCard .top label { background: #fff !important; color: var(--zmh-ink) !important; border: 1px solid #d4e2df; }
+.zmhHouseCard .top .rfTag { background: var(--zmh-soft) !important; color: var(--rf-green-ink) !important; border-color: transparent; }
+.zmhCardPics { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; padding: 12px; background: #fff; aspect-ratio: 4 / 3; }
+.zmhCardPics picture, .zmhCardPics img { width: 100%; height: 100%; object-fit: contain !important; }
+.zmhHouseCard .price { font-weight: 500 !important; color: var(--zmh-ink) !important; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.zmhHouseCard .price mark.zmhKd { font-size: 1.1rem; }
+
+/* --- Typ domu (úvod) ------------------------------------------------------------ */
+section.zmhType { padding: var(--rf-section-y, 80px) 0; }
+.zmhType__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.zmhType__plan { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: 24px; align-items: center; margin: 0; padding: 20px; border-radius: 20px; background: var(--zmh-mist); }
+.zmhType__plan img { width: 100%; height: auto; max-height: 460px; object-fit: contain; background: #fff; border-radius: 12px; }
+.zmhType__plan h3 { margin: 0 0 12px; font-size: 2.2rem !important; }
+.zmhType__plan ul { margin: 0; padding: 0; list-style: none; }
+.zmhType__plan li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #dce7e4; font-size: 1.5rem; }
+.zmhType__plan li.sum { border-bottom: 0; font-weight: 600; }
+.zmhType__plan li b { font-weight: 500; white-space: nowrap; }
+@media (max-width: 1199px) { .zmhType__grid { grid-template-columns: 1fr; } }
+@media (max-width: 639px) { .zmhType__plan { grid-template-columns: 1fr; } }
+
+/* --- Partner K-Keramika -------------------------------------------------------------- */
+section.zmhPartner { padding: var(--rf-section-y, 80px) 0; }
+.zmhPartner__box { display: grid; grid-template-columns: 1fr 1fr; gap: 0; overflow: hidden; border-radius: 24px; background: var(--zmh-soft); }
+.zmhPartner__text { padding: clamp(28px, 4vw, 56px); }
+.zmhPartner__text > p { font-size: 1.6rem; line-height: 1.7; color: #33413f; }
+.zmhPartner__list { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; padding: 0; list-style: none; }
+.zmhPartner__list li { padding: 6px 14px; border-radius: 999px; background: #fff; font-size: 1.35rem; font-weight: 500; }
+.zmhPartner__cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.zmhPartner__kd { font-size: 1.3rem; color: #56635f; }
+.zmhPartner__img img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 959px) { .zmhPartner__box { grid-template-columns: 1fr; } .zmhPartner__img { order: -1; aspect-ratio: 16 / 9; } }
+
+/* --- Developer ------------------------------------------------------------------- */
+section.zmhDevTeaser { padding: 0 0 var(--rf-section-y, 80px); }
+.zmhDevTeaser__box { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; padding: clamp(28px, 4vw, 48px); border: 1px solid #dce7e4; border-radius: 24px; }
+.zmhDevTeaser__box p { font-size: 1.6rem; line-height: 1.6; }
+@media (max-width: 639px) { .zmhDevTeaser__box { grid-template-columns: 1fr; justify-items: start; } }
+section.zmhDev { padding: var(--rf-section-y, 80px) 0 0; }
+.zmhDev__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.zmhDev__card { padding: clamp(24px, 3vw, 40px); border-radius: 24px; background: var(--zmh-mist); }
+.zmhDev__card h2 { font-size: 2.6rem !important; margin: 12px 0 !important; }
+.zmhDev__card p { font-size: 1.55rem; line-height: 1.6; }
+.zmhDev__logo { display: grid; place-items: center start; min-height: 130px; }
+.zmhDev__logo--empty .mdi { display: grid; place-items: center; width: 110px; height: 110px; border-radius: 20px; border: 2px dashed #c3d3cf; color: #9fb0ac; font-size: 5rem; }
+@media (max-width: 959px) { .zmhDev__grid { grid-template-columns: 1fr; } }
+section.zmhTeam, section.zmhRefs { padding: var(--rf-section-y, 80px) 0 0; }
+.zmhTeam__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin: 0; padding: 0; list-style: none; border-top: 1px solid #dce7e4; }
+.zmhTeam__list li { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid #dce7e4; font-size: 1.55rem; }
+.zmhTeam__list b { font-size: 1.25rem; letter-spacing: 0.1em; text-transform: uppercase; color: #56635f; font-weight: 600; }
+@media (max-width: 767px) { .zmhTeam__list { grid-template-columns: 1fr; } }
+.zmhRefs__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-bottom: var(--rf-section-y, 80px); }
+.zmhRefs__img { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 16px; border: 2px dashed #c3d3cf; color: #9fb0ac; font-size: 4rem; background: var(--zmh-mist); }
+.zmhRefs__item h3 { margin: 14px 0 6px; font-size: 1.9rem !important; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.zmhRefs__item p { margin: 0; color: #56635f; font-size: 1.45rem; }
+@media (max-width: 959px) { .zmhRefs__grid { grid-template-columns: 1fr; } }
+
+/* --- O projektu: příběh --------------------------------------------------------- */
+section.zmhStory { padding: var(--rf-section-y, 80px) 0; background: var(--zmh-mist); }
+.zmhStory__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.zmhStory__list li { position: relative; padding: 24px; border-radius: 20px; background: #fff; }
+.zmhStory__year { display: inline-block; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px; background: var(--zmh-teal); color: #fff; font-size: 1.3rem; font-weight: 500; }
+.zmhStory__list h3 { margin: 0 0 8px; font-size: 2rem !important; }
+.zmhStory__list p { margin: 0; font-size: 1.45rem; line-height: 1.6; color: #44514e; }
+@media (max-width: 1199px) { .zmhStory__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .zmhStory__list { grid-template-columns: 1fr; } }
+
+/* --- Standardy --------------------------------------------------------------------- */
+section.rfStandards { padding: var(--rf-section-y, 80px) 0; background: var(--zmh-mist); }
+section.rfStandards--white { background: #fff; }
+.rfStandards__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.rfStandard { padding: 24px; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgb(16 40 38 / .06); border: 1px solid #e3ecea; }
+.rfStandard .mdi { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--zmh-soft); color: var(--rf-green-ink); font-size: 2.4rem; }
+.rfStandard h3 { margin: 16px 0 8px; font-size: 1.9rem !important; color: var(--zmh-ink); }
+.rfStandard p { margin: 0; font-size: 1.45rem; line-height: 1.6; color: #44514e; }
+.zmhLegend { display: flex; gap: 10px; flex-wrap: wrap; }
+.zmhLegend span { padding: 4px 12px; border-radius: 999px; font-size: 1.3rem; font-weight: 500; }
+.zmhLegend__in { background: var(--zmh-soft); color: var(--rf-green-ink); }
+.zmhLegend__out { background: #f3ece2; color: #7a5a2a; }
+section.zmhExtras { padding: var(--rf-section-y, 80px) 0; background: #fbf8f3; }
+.zmhExtras .subtitle { color: #7a5a2a !important; }
+.zmhExtras__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.zmhExtras__grid article { display: flex; gap: 16px; padding: 22px; border-radius: 18px; background: #fff; border: 1px solid #eee3d2; }
+.zmhExtras__grid .mdi { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #f3ece2; color: #7a5a2a; font-size: 2.2rem; }
+.zmhExtras__grid h3 { margin: 0 0 6px; font-size: 1.8rem !important; }
+.zmhExtras__grid p { margin: 0; font-size: 1.45rem; line-height: 1.6; color: #44514e; }
+@media (max-width: 767px) { .zmhExtras__grid { grid-template-columns: 1fr; } }
+.zmhKitchen { margin-top: 32px; }
+.zmhKitchen__imgs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.zmhKitchen__imgs img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
+.zmhKitchen__badge { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; font-size: 1.5rem; font-weight: 500; color: #7a5a2a; }
+@media (max-width: 767px) { .zmhKitchen__imgs { grid-template-columns: 1fr 1fr; } }
+
+/* --- Lokalita -------------------------------------------------------------------- */
+section.rfPois { padding: var(--rf-section-y, 80px) 0; }
+.rfPois__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px 32px; }
+.rfPois__col h3 { margin: 0 0 10px; color: var(--zmh-ink); }
+.rfPois__col ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid #dce7e4; }
+.rfPois__col li { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #dce7e4; font-size: 1.45rem; }
+.rfPois__col li .mdi { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--zmh-teal); color: #fff; font-size: 1.8rem; }
+.rfPois__col li small { display: block; color: #56635f; font-size: 1.2rem; }
+.rfPois__col li b { font-weight: 600; color: var(--rf-green-ink); white-space: nowrap; }
+section.rfSportHighlight { padding: clamp(24px, 3vw, 48px) 0 clamp(32px, 4vw, 64px); }
+.rfSportHighlight__box { display: flex; gap: 28px; align-items: center; padding: clamp(24px, 3vw, 44px); border-radius: 24px; background: var(--zmh-soft); }
+.rfSportHighlight__box > .mdi { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--zmh-teal); color: #fff; font-size: 4.4rem; }
+.rfSportHighlight__box .subtitle { margin: 0 0 6px; font: 600 1.3rem/1.3 'Jost', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--rf-green-ink); }
+.rfSportHighlight__box h2 { margin: 0 0 10px; }
+.rfSportHighlight__box p:last-child { margin: 0; max-width: 70ch; font-size: 1.6rem; line-height: 1.6; color: #33413f; }
+@media (max-width: 639px) { .rfSportHighlight__box { flex-direction: column; align-items: flex-start; } }
+html.rf-on section.mapContent .mapWrapper .legend p label::after { content: none !important; display: none !important; }
+
+/* --- Nabídka: přehledová tabulka ------------------------------------------------------- */
+.zmhListTitle { padding-bottom: 24px !important; }
+.zmhListTitle__lead { max-width: 70ch; font-size: 1.7rem; line-height: 1.6; color: #33413f; }
+.zmhTable { overflow-x: auto; margin-top: 40px; }
+.zmhTable table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 1.5rem; }
+.zmhTable :is(th, td) { padding: 14px 12px; border-bottom: 1px solid #dce7e4; text-align: left; vertical-align: middle; }
+.zmhTable thead th { font-size: 1.2rem; letter-spacing: 0.1em; text-transform: uppercase; color: #56635f; font-weight: 600; }
+.zmhTable tbody th a { font: 500 1.8rem 'Jost', sans-serif; color: var(--zmh-ink); text-decoration: none; }
+.zmhTable tbody tr:hover { background: var(--zmh-mist); }
+.zmhTable__go { display: inline-flex; align-items: center; gap: 2px; color: var(--rf-green-ink); font-weight: 600; text-decoration: none; }
+.zmhTable mark.zmhKd { font-size: 1.1rem; }
+
+/* --- Detail domu ------------------------------------------------------------------- */
+section.zmhDetail { padding: var(--rf-section-y, 64px) 0; }
+.zmhWarn { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 0 0 24px; padding: 14px 18px; border-radius: 14px; background: var(--zmh-kd-bg); color: #5c3d00; font-size: 1.45rem; }
+.zmhDetail__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 32px; align-items: start; }
+.zmhDetail__floors { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.zmhFloor h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 12px; font-size: 2.2rem !important; }
+.zmhFloor h3 span { font-size: 1.5rem; color: #56635f; font-weight: 400; }
+.zmhFloor .planBox { padding: 12px; border-radius: 16px; background: #fff; border: 1px solid #dce7e4; }
+.zmhFloor .planBox img { width: 100%; height: auto; max-height: 620px; object-fit: contain; }
+.zmhFloor .unitRooms__table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 1.45rem; }
+.zmhFloor .unitRooms__table :is(th, td) { padding: 8px 0; border-bottom: 1px solid #e3ecea; text-align: left; }
+.zmhFloor .unitRooms__table td { text-align: right; white-space: nowrap; }
+.zmhFloor .unitRooms__table thead th { font-size: 1.2rem; text-transform: uppercase; letter-spacing: .08em; color: #56635f; }
+.zmhFloor .unitRooms__table thead th:last-child { text-align: right; }
+.zmhFloor .unitRooms__sums th, .zmhFloor .unitRooms__sums td { font-weight: 600; border-bottom: 0; }
+.zmhParams { position: sticky; top: calc(var(--rf-nav-offset, 90px) + 16px); padding: 24px; border-radius: 20px; background: var(--zmh-mist); }
+.zmhParams dl { margin: 0; }
+.zmhParams dl > div { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid #dce7e4; font-size: 1.45rem; }
+.zmhParams dt { color: #56635f; }
+.zmhParams dd { margin: 0; text-align: right; font-weight: 500; }
+.zmhParams__cta { display: grid; gap: 12px; margin-top: 18px; }
+.zmhParams__cta .button { justify-content: center; }
+.zmhPdf { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--zmh-ink); font-weight: 500; text-decoration: none; }
+.zmhPdf .mdi { font-size: 2.4rem; color: #b3261e; }
+.zmhPdf.is-missing { cursor: not-allowed; opacity: .9; }
+@media (max-width: 1199px) { .zmhDetail__grid { grid-template-columns: 1fr; } .zmhParams { position: static; } }
+@media (max-width: 639px) { .zmhDetail__floors { grid-template-columns: 1fr; } }
+.heroGallery .thumbs a:nth-child(-n+2) { background: #fff; }
+.heroGallery .thumbs a:nth-child(-n+2) img { object-fit: contain !important; }
+.rfSimilar { padding-bottom: var(--rf-section-y, 80px); }
+
+/* --- Aktuality, kontakt, formuláře ------------------------------------------------ */
+.rfNewsGrid { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+@media (max-width: 959px) { .rfNewsGrid { grid-template-columns: 1fr; } section.newsExtract .rfNewsGrid { grid-template-columns: 1fr !important; } }
+.newsExtract__more { margin-top: 32px; text-align: center; }
+.pageConBox picture img, .newsExtractCard picture img { width: 100%; aspect-ratio: 4 / 3; height: auto !important; object-fit: cover; }
+.rfAvatar { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--zmh-teal); color: #fff; font-size: 4.4rem; flex: none; }
+section.topContact .entityBox .rfAvatar { margin: 0 24px 0 0; }
+section.topContact .entityBox { display: flex; align-items: center; }
+html.rf-on section.brokerOffer::before, html.rf-on section.form::before { background-color: #0f3d3a !important; opacity: 0.9 !important; }
+section.form .content .rfFormViz img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; }
+section.footerMain .officeAddress__label { color: var(--zmh-sand) !important; }
+section.footerMain .footerTools ul li { color: rgb(255 255 255 / 0.85) !important; line-height: 1.6; }
+.zmhFootSeller { color: rgb(255 255 255 / 0.85); margin: 0 0 16px; }
+html.rf-on section.calculator .rfNote { color: #44514e; }
+
+/* Tlačítka plně zakulacená, hover čitelný */
+html.rf-on :is(a.button, button.button, .button, .uk-button, input[type="submit"], .footerCta, .button-main) { border-radius: 999px !important; }
+html.rf-on :is(a.button, .button, .uk-button, .footerCta, .button-main):is(:hover, :focus-visible),
+html.rf-on :is(a.button, .button, .uk-button, .footerCta, .button-main):is(:hover, :focus-visible) :is(span, i, .mdi) { color: #fff !important; }
+html.rf-on .flatCard .cardFoot .button:is(:hover, :focus-visible), html.rf-on .flatCard .cardFoot .button:is(:hover, :focus-visible) :is(span, i, .mdi) { color: var(--rf-green-ink) !important; }
+@media (max-width: 959px) { html.rf-on section.pageTopPanel { padding-bottom: clamp(32px, 8vw, 56px) !important; } }
+
+/* --- Doladění po kontrole ---------------------------------------------------------- */
+.zmhCardPics { aspect-ratio: auto !important; height: 320px !important; }
+.zmhCardPics picture { display: block; height: 100%; min-height: 0; }
+.zmhCardPics img { height: 100% !important; width: 100% !important; object-fit: contain !important; position: static !important; }
+section.homepageGallery .galleryColumn__heading { margin-bottom: 24px; }
+section.homepageGallery .galleryColumn__heading .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Jost', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
+section.homepageGallery .galleryColumn__heading h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; color: var(--zmh-ink); }
+section.zmhDevTeaser { padding-top: var(--rf-section-y, 80px); }
