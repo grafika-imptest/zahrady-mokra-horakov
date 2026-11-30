@@ -575,3 +575,13 @@ html.rf-on .zmhViewBar__switch button:focus-visible { outline: 2px solid var(--z
 [data-zmh-view="list"] [data-view-pane="grid"], [data-zmh-view="grid"] [data-view-pane="list"] { display: none !important; }
 [data-zmh-view] .zmhTable { margin-top: 0; }
 [data-zmh-view] [data-view-pane="grid"] .zmhHouses { margin-top: 0; }
+
+/* --- Nabídka: nadpis stránky v obrázku vlevo dole (jako kosu.cz) ------------------ */
+.zmhViz__frame { position: relative; }
+.zmhSitSection--hero { padding-top: 24px !important; }
+.zmhViz__title { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 120px var(--rf-gutter, 48px) clamp(24px, 3vw, 44px); background: linear-gradient(0deg, rgb(10 30 28 / .62), rgb(10 30 28 / .25) 55%, transparent); color: #fff; pointer-events: none; }
+html.rf-on .zmhViz__title h1 { margin: 0; color: #fff !important; font-size: clamp(3.6rem, 5.4vw, 7.6rem) !important; font-weight: 200 !important; line-height: 1 !important; letter-spacing: -0.01em !important; text-transform: uppercase !important; text-shadow: 0 2px 18px rgb(0 0 0 / .3); }
+html.rf-on .zmhViz__title p { margin: 14px 0 0; font-size: 1.35rem !important; font-weight: 600 !important; letter-spacing: .12em; text-transform: uppercase; color: #fff !important; }
+@media (max-width: 767px) { .zmhViz__title { padding: 80px 16px 18px; } html.rf-on .zmhViz__title p { font-size: 1.1rem !important; } }
+/* přechod pod nadpisem přes celou šířku obrázku, text zarovnaný s obsahem stránky */
+.zmhViz__title { left: calc(50% - 50vw); right: calc(50% - 50vw); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%); }
