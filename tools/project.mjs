@@ -43,7 +43,8 @@ const BRNO = dist(D.brno);
 // ---------------------------------------------------------------------------- //
 // Logo: typografické černobílé (koncept z Magnificu, sazba v HTML) + CROWS REAL ESTATE
 // ---------------------------------------------------------------------------- //
-const logo = (light = false) => `<span class="zmhLogo${light ? ' zmhLogo--light' : ''}" aria-label="${esc(P.name)}"><span class="zmhLogo__main">Zahrady</span><span class="zmhLogo__sub"><i></i>Mokrá – Horákov<i></i></span></span>`;
+// Logo klienta (podklady/logo, 30. 11. 2026): logotyp tmavý / bílý, značka Z M-H pro favicon a pin mapy
+const logo = (light = false) => `<img class="zmhLogoImg" src="${IMG(`brand/zmh-logo-${light ? 'bile' : 'tmave'}.svg`)}" alt="${esc(P.name)}" width="135" height="31">`;
 const crows = (claim = true) => `<span class="zmhCrows"><img src="${IMG('brand/crows.webp')}" alt="CROWS REAL ESTATE" width="140" height="113" loading="lazy">${claim ? `<span class="zmhCrows__claim">${esc(P.brand.claim)}</span>` : ''}</span>`;
 
 // ---------------------------------------------------------------------------- //
@@ -124,7 +125,7 @@ function chrome(root, { title, desc = DESC, current }) {
 	meta('description', desc); meta('author', `${P.name} & IMPnet`); meta('copyright', P.developer.name); meta('application-name', P.name);
 	meta('theme-color', C.teal); meta('msapplication-TileColor', C.teal);
 	head.querySelectorAll('meta[name="keywords"], link[rel="icon"], meta[name^="msapplication-square"], meta[name="msapplication-TileImage"], link[rel="manifest"], link[rel="apple-touch-icon"]').forEach(n => n.remove());
-	head.insertAdjacentHTML('beforeend', `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">`);
+	head.insertAdjacentHTML('beforeend', `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200;12..96,400;12..96,500;12..96,600&display=swap">`);
 	head.insertAdjacentHTML('beforeend', `<link rel="icon" href="${IMG('favicon.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${u('/project/project.css')}">`);
 	root.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"], link[rel="next"], link[rel="prev"]').forEach(n => n.remove());
 	head.insertAdjacentHTML('beforeend', `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${viz('ext1')}"><meta property="og:type" content="website">`);
@@ -418,7 +419,9 @@ function gdpr(root) {
 // ---------------------------------------------------------------------------- //
 const mdiPath = cls => mdi['mdi' + cls.replace(/^mdi-/, '').split('-').map(s => s[0].toUpperCase() + s.slice(1)).join('')];
 const pinPoi = p => `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><line x1="30" y1="34" x2="30" y2="60" stroke="${C.teal}" stroke-width="1.5"/><circle cx="30" cy="18" r="16" fill="#fff"/><circle cx="30" cy="18" r="14" fill="${C.teal}"/><path d="${p}" fill="#fff" transform="translate(21 9) scale(0.75)"/></svg>`;
-const pinMain = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M40 78C40 78 13 51 13 33a27 27 0 1 1 54 0C67 51 40 78 40 78Z" fill="${C.teal}" stroke="#fff" stroke-width="2.5"/><path d="${mdi.mdiHomeVariantOutline}" fill="#fff" transform="translate(26 19) scale(1.15)"/></svg>`;
+// značka Z M-H (viewBox 18,87 × 25,31) jako vnořená skupina pro favicon a pin mapy
+const ZNACKA = (svg => svg.slice(svg.indexOf('<g id="Vrstva_1-2"'), svg.lastIndexOf('</svg>')).split('class="cls-1"').join('fill="#fff"'))(fss.readFileSync(path.join(ROOT, 'project', 'img', 'brand', 'zmh-znacka-bila.svg'), 'utf8'));
+const pinMain = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M40 78C40 78 13 51 13 33a27 27 0 1 1 54 0C67 51 40 78 40 78Z" fill="${C.teal}" stroke="#fff" stroke-width="2.5"/><g transform="translate(30.5 17) scale(1.0)">${ZNACKA}</g></svg>`;
 const LINE_ICONS = {
 	mdiPineTree: 'M24 5l-9 12h5l-7 9h6l-8 10h26l-8-10h6l-7-9h5z M24 36v7',
 	mdiFlowerOutline: 'M24 42V25 M24 31c0-6-4-10-11-10 0 7 4 10 11 10z M24 27c0-7 4-12 12-12 0 8-5 12-12 12z M14 42h20',
@@ -427,7 +430,7 @@ const LINE_ICONS = {
 };
 const lineIcon = ic => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 48 48" fill="none" stroke="${C.teal}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${LINE_ICONS[ic]}"/></svg>`;
 const iconSvg = (p, color = C.tealInk) => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="${C.tealSoft}"/><path d="${p}" fill="${color}" transform="translate(16 16) scale(1.333)"/></svg>`;
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${C.teal}"/><text x="32" y="44" text-anchor="middle" font-family="Jost, Arial, sans-serif" font-size="36" font-weight="300" fill="#fff">Z</text></svg>`;
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${C.teal}"/><g transform="translate(17 11) scale(1.6)">${ZNACKA}</g></svg>`;
 
 async function assets() {
 	const dst = path.join(OUT, 'project');
@@ -456,7 +459,7 @@ async function assets() {
 async function recolor() {
 	const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 	const [r, g, b] = rgb(C.teal), [r2, g2, b2] = rgb(C.tealDark);
-	const map = [[/'Poppins'/g, "'Jost'"], [/Poppins/g, 'Jost'], [/#42c787/gi, C.teal], [/#2e9a66/gi, C.tealDark], [/#e9f6f0/gi, C.tealSoft], [/#3c3c3b/gi, C.ink], [/66 199 135/g, `${r} ${g} ${b}`], [/66,\s*199,\s*135/g, `${r}, ${g}, ${b}`],
+	const map = [[/'Poppins'/g, "'Bricolage Grotesque'"], [/Poppins/g, 'Bricolage Grotesque'], [/#42c787/gi, C.teal], [/#2e9a66/gi, C.tealDark], [/#e9f6f0/gi, C.tealSoft], [/#3c3c3b/gi, C.ink], [/66 199 135/g, `${r} ${g} ${b}`], [/66,\s*199,\s*135/g, `${r}, ${g}, ${b}`],
 		[/#30aa51/gi, C.teal], [/48 170 81/g, `${r} ${g} ${b}`], [/#288a42/gi, C.tealDark], [/40 138 66/g, `${r2} ${g2} ${b2}`]];
 	const cache = path.join(OUT, 'www', 'Development', 'cache');
 	const files = [...(await fs.readdir(cache)).filter(f => f.endsWith('.css')).map(f => path.join(cache, f)), path.join(OUT, 'refine', 'brave-refine.css')];

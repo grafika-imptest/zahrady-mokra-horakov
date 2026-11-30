@@ -20,11 +20,11 @@
 }
 
 /* --- Písmo ------------------------------------------------------------------ */
-html.rf-on body { font-family: 'Jost', system-ui, sans-serif; background: #fff; color: var(--zmh-ink); }
+html.rf-on body { font-family: 'Bricolage Grotesque', system-ui, sans-serif; background: #fff; color: var(--zmh-ink); }
 html.rf-on :is(h1, h2, h3, .h1, .h2),
 html.rf-on section.panoramaHero .panoramaHero__copy h1,
 html.rf-on .reason__value {
-	font-family: 'Jost', system-ui, sans-serif !important;
+	font-family: 'Bricolage Grotesque', system-ui, sans-serif !important;
 	font-weight: 400 !important;
 	letter-spacing: -0.005em !important;
 	text-transform: none !important;
@@ -34,7 +34,7 @@ html.rf-on section.footerMain h3, html.rf-on .rfPois__col h3 { font-weight: 600 
 html.rf-on .rfPois__col h3 { text-transform: none !important; letter-spacing: 0 !important; font-size: 1.7rem !important; }
 
 /* --- Logo projektu (typografické, černobílé, jemná linka) ------------------- */
-.zmhLogo { display: inline-grid; justify-items: center; gap: 4px; color: #111; line-height: 1; text-decoration: none; font-family: 'Jost', sans-serif; }
+.zmhLogo { display: inline-grid; justify-items: center; gap: 4px; color: #111; line-height: 1; text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; }
 .zmhLogo__main { font-weight: 300; font-size: 2.6rem; letter-spacing: 0.42em; margin-right: -0.42em; text-transform: uppercase; }
 .zmhLogo__sub { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 1.15rem; letter-spacing: 0.12em; white-space: nowrap; }
 .zmhLogo__sub i { display: block; width: 22px; height: 1px; background: currentColor; opacity: 0.7; }
@@ -52,18 +52,18 @@ html.rf-on section.brokerOffer .colleagueBox .companyLogo { position: static !im
 /* CROWS REAL ESTATE + claim */
 .zmhCrows { display: inline-grid; justify-items: center; gap: 6px; }
 .zmhCrows img { width: 120px; height: auto; mix-blend-mode: multiply; }
-.zmhCrows__claim { font: 400 1.25rem/1.2 'Jost', sans-serif; letter-spacing: 0.06em; color: var(--zmh-ink); text-transform: none; }
+.zmhCrows__claim { font: 400 1.25rem/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: 0.06em; color: var(--zmh-ink); text-transform: none; }
 section.zmhBrandStrip { padding: clamp(28px, 4vw, 48px) 0; background: var(--zmh-mist); border-top: 1px solid #e1ebe8; }
 .zmhBrandStrip__in { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 6vw, 80px); flex-wrap: wrap; }
 .zmhBrandStrip__logo .zmhLogo__main { font-size: 3.4rem; }
 .zmhBrandStrip__logo .zmhLogo__sub { font-size: 1.4rem; }
 .zmhBrandStrip__x { width: 1px; height: 90px; background: #c9d8d4; }
 .zmhBrandStrip__crows { display: grid; justify-items: center; gap: 8px; }
-.zmhBrandStrip__label { margin: 0; font: 500 1.15rem/1 'Jost', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #5b6967; }
+.zmhBrandStrip__label { margin: 0; font: 500 1.15rem/1 'Bricolage Grotesque', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #5b6967; }
 @media (max-width: 639px) { .zmhBrandStrip__x { width: 90px; height: 1px; } .zmhBrandStrip__in { flex-direction: column; } }
 
 /* --- K DOPLNĚNÍ ----------------------------------------------------------- */
-mark.zmhKd { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 1px 8px; border: 1px dashed #c58a00; border-radius: 6px; background: var(--zmh-kd-bg); color: var(--zmh-kd); font: 600 0.82em/1.5 'Jost', sans-serif; letter-spacing: 0.04em; white-space: normal; vertical-align: baseline; }
+mark.zmhKd { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 1px 8px; border: 1px dashed #c58a00; border-radius: 6px; background: var(--zmh-kd-bg); color: var(--zmh-kd); font: 600 0.82em/1.5 'Bricolage Grotesque', sans-serif; letter-spacing: 0.04em; white-space: normal; vertical-align: baseline; }
 mark.zmhKd span { font-weight: 400; letter-spacing: 0; }
 section.footerMain mark.zmhKd, .rfVideoHero mark.zmhKd { background: rgb(255 244 214 / 0.92); }
 
@@ -81,10 +81,10 @@ html.rf-on .zmhQuick { display: flex !important; align-items: center; gap: 14px;
 	html.rf-on section.panoramaHero.rfVideoHero { --zmh-inset: clamp(16px, 2.2vw, 36px); }
 	html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__quickSearch { left: var(--zmh-inset) !important; right: var(--zmh-inset) !important; bottom: var(--zmh-inset) !important; top: auto !important; width: auto !important; max-width: none !important; transform: none !important; }
 }
-.zmhQuick__label { flex: none; font: 600 1.25rem/1.2 'Jost', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--zmh-ink); }
+.zmhQuick__label { flex: none; font: 600 1.25rem/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--zmh-ink); }
 .zmhQuick__list { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .zmhQuick__item { display: grid; gap: 2px; padding: 9px 12px; border: 1px solid #d4e2df; border-radius: 12px; background: #fff; color: var(--zmh-ink); text-decoration: none; transition: border-color .2s, background .2s; }
-.zmhQuick__item strong { font: 500 1.6rem/1.1 'Jost', sans-serif; }
+.zmhQuick__item strong { font: 500 1.6rem/1.1 'Bricolage Grotesque', sans-serif; }
 .zmhQuick__item span { font-size: 1.2rem; color: #56635f; white-space: nowrap; }
 .zmhQuick__item:hover, .zmhQuick__item:focus-visible { border-color: var(--zmh-teal); background: var(--zmh-soft); color: var(--zmh-ink); text-decoration: none; }
 html.rf-on .zmhQuick .zmhQuick__all { position: static !important; flex: none; display: grid !important; place-items: center; width: 52px !important; height: 52px !important; border-radius: 50% !important; background: var(--zmh-teal) !important; color: #fff !important; font-size: 2.4rem; text-decoration: none; }
@@ -92,7 +92,7 @@ html.rf-on .zmhQuick .zmhQuick__all { position: static !important; flex: none; d
 @media (max-width: 639px) { html.rf-on .zmhQuick { flex-wrap: wrap; padding: 14px !important; } .zmhQuick__label { width: 100%; } .zmhQuick__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.rf-on .zmhQuick .zmhQuick__all { display: none !important; } }
 
 /* --- Společné sekce -------------------------------------------------------------- */
-:is(.zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhDev, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois) .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Jost', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
+:is(.zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhDev, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois) .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
 :is(.zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .rfStandards, .rfPois, .rfSimilar) .top { margin-bottom: var(--rf-head-gap, 32px); }
 :is(.zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois, .rfSimilar, .zmhDev) h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; line-height: 1.15; color: var(--zmh-ink); }
 .rfNote { margin-top: 18px; font-size: 1.4rem; line-height: 1.55; color: #56635f; }
@@ -106,7 +106,7 @@ section.zmhIntro { padding: var(--rf-section-y, 80px) 0 calc(var(--rf-section-y,
 section.zmhSitSection { padding: var(--rf-section-y, 80px) 0; background: var(--zmh-mist); }
 section.zmhSitSection--first { padding-top: 0; background: #fff; }
 .zmhSit__frame { position: relative; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgb(16 40 38 / .06), 0 12px 40px -18px rgb(16 40 38 / .25); }
-.zmhSit__svg { display: block; width: 100%; height: auto; font-family: 'Jost', sans-serif; }
+.zmhSit__svg { display: block; width: 100%; height: auto; font-family: 'Bricolage Grotesque', sans-serif; }
 .zmhSit__bg { fill: #f3f7f1; }
 .zmhSit__forest circle { fill: #b9d3b7; }
 .zmhSit__road { fill: none; stroke: #dcd6cc; stroke-width: 46; stroke-linecap: round; }
@@ -137,7 +137,7 @@ section.zmhSitSection--first { padding-top: 0; background: #fff; }
 @keyframes zmhPulse { 50% { fill: #2a978f; } }
 @media (prefers-reduced-motion: reduce) { .zmhSit__house .zmhSit__roof { animation: none !important; } }
 .zmhSit__tip { position: absolute; z-index: 5; display: grid; gap: 3px; min-width: 210px; padding: 12px 14px; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px -8px rgb(16 40 38 / .35); font-size: 1.35rem; color: var(--zmh-ink); pointer-events: none; }
-.zmhSit__tip strong { font: 500 1.8rem/1.2 'Jost', sans-serif; }
+.zmhSit__tip strong { font: 500 1.8rem/1.2 'Bricolage Grotesque', sans-serif; }
 .zmhSit__tip em { margin-top: 4px; font-size: 1.2rem; color: var(--rf-green-ink); font-style: normal; font-weight: 600; }
 .zmhSit__note { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 14px 0 0; font-size: 1.35rem; line-height: 1.55; color: #56635f; }
 @media (max-width: 767px) {
@@ -256,7 +256,7 @@ section.rfPois { padding: var(--rf-section-y, 80px) 0; }
 section.rfSportHighlight { padding: clamp(24px, 3vw, 48px) 0 clamp(32px, 4vw, 64px); }
 .rfSportHighlight__box { display: flex; gap: 28px; align-items: center; padding: clamp(24px, 3vw, 44px); border-radius: 24px; background: var(--zmh-soft); }
 .rfSportHighlight__box > .mdi { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--zmh-teal); color: #fff; font-size: 4.4rem; }
-.rfSportHighlight__box .subtitle { margin: 0 0 6px; font: 600 1.3rem/1.3 'Jost', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--rf-green-ink); }
+.rfSportHighlight__box .subtitle { margin: 0 0 6px; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--rf-green-ink); }
 .rfSportHighlight__box h2 { margin: 0 0 10px; }
 .rfSportHighlight__box p:last-child { margin: 0; max-width: 70ch; font-size: 1.6rem; line-height: 1.6; color: #33413f; }
 @media (max-width: 639px) { .rfSportHighlight__box { flex-direction: column; align-items: flex-start; } }
@@ -269,7 +269,7 @@ html.rf-on section.mapContent .mapWrapper .legend p label::after { content: none
 .zmhTable table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 1.5rem; }
 .zmhTable :is(th, td) { padding: 14px 12px; border-bottom: 1px solid #dce7e4; text-align: left; vertical-align: middle; }
 .zmhTable thead th { font-size: 1.2rem; letter-spacing: 0.1em; text-transform: uppercase; color: #56635f; font-weight: 600; }
-.zmhTable tbody th a { font: 500 1.8rem 'Jost', sans-serif; color: var(--zmh-ink); text-decoration: none; }
+.zmhTable tbody th a { font: 500 1.8rem 'Bricolage Grotesque', sans-serif; color: var(--zmh-ink); text-decoration: none; }
 .zmhTable tbody tr:hover { background: var(--zmh-mist); }
 .zmhTable__go { display: inline-flex; align-items: center; gap: 2px; color: var(--rf-green-ink); font-weight: 600; text-decoration: none; }
 .zmhTable mark.zmhKd { font-size: 1.1rem; }
@@ -334,7 +334,7 @@ html.rf-on .flatCard .cardFoot .button:is(:hover, :focus-visible), html.rf-on .f
 .zmhCardPics picture { display: block; height: 100%; min-height: 0; }
 .zmhCardPics img { height: 100% !important; width: 100% !important; object-fit: contain !important; position: static !important; }
 section.homepageGallery .galleryColumn__heading { margin-bottom: 24px; }
-section.homepageGallery .galleryColumn__heading .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Jost', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
+section.homepageGallery .galleryColumn__heading .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
 section.homepageGallery .galleryColumn__heading h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; color: var(--zmh-ink); }
 section.zmhDevTeaser { padding-top: var(--rf-section-y, 80px); }
 
@@ -361,7 +361,7 @@ section.zmhIntro { padding: clamp(56px, 7vw, 112px) 0; background: linear-gradie
 .zmhIntro__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 28px 0 32px; padding: 20px 0; list-style: none; border-top: 1px solid #d6e4e0; border-bottom: 1px solid #d6e4e0; }
 .zmhIntro__facts li { display: grid; gap: 4px; padding: 0 14px; border-left: 1px solid #d6e4e0; }
 .zmhIntro__facts li:first-child { padding-left: 0; border-left: 0; }
-.zmhIntro__facts strong { font: 300 3.4rem/1 'Jost', sans-serif; color: var(--zmh-teal-dark); letter-spacing: -0.01em; }
+.zmhIntro__facts strong { font: 300 3.4rem/1 'Bricolage Grotesque', sans-serif; color: var(--zmh-teal-dark); letter-spacing: -0.01em; }
 .zmhIntro__facts span { font-size: 1.25rem; line-height: 1.35; color: #56635f; }
 .zmhIntro__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin: 0; }
 .zmhIntro__link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 1.5rem; color: var(--rf-green-ink); text-decoration: none; }
@@ -430,11 +430,11 @@ html.rf-on section.benefits .benefitsBox picture img { width: 64px !important; h
 .zmhViz__house.is-current polygon { fill: rgb(197 138 0 / .55); stroke: #fff; animation: none; }
 @media (prefers-reduced-motion: reduce) { .zmhViz .zmhViz__house polygon { animation: none !important; stroke: rgb(255 255 255 / .8); } }
 .zmhViz__off rect { fill: rgb(255 255 255 / .82); }
-.zmhViz__off text { font: 500 13px 'Jost', sans-serif; fill: #56635f; text-anchor: middle; }
+.zmhViz__off text { font: 500 13px 'Bricolage Grotesque', sans-serif; fill: #56635f; text-anchor: middle; }
 .zmhViz__card { position: absolute; z-index: 6; width: 260px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 24px 50px -18px rgb(10 30 28 / .55); opacity: 0; transform: translateY(8px); transition: opacity .22s ease, transform .22s ease; }
 .zmhViz__card.is-in { opacity: 1; transform: none; }
 .zmhViz__cardHead { display: grid; gap: 4px; padding: 18px 20px 16px; background: var(--zmh-teal-dark); color: #fff; }
-.zmhViz__cardHead strong { font: 400 3rem/1 'Jost', sans-serif; padding-bottom: 10px; border-bottom: 1px solid rgb(255 255 255 / .45); }
+.zmhViz__cardHead strong { font: 400 3rem/1 'Bricolage Grotesque', sans-serif; padding-bottom: 10px; border-bottom: 1px solid rgb(255 255 255 / .45); }
 .zmhViz__cardHead span { padding-top: 4px; font-size: 1.2rem; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
 .zmhViz__rows { margin: 0; padding: 8px 20px 4px; list-style: none; }
 .zmhViz__rows li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e3ecea; font-size: 1.4rem; }
@@ -454,3 +454,39 @@ html.rf-on section.benefits .benefitsBox picture img { width: 64px !important; h
 .zmhIntro__illu { position: absolute; right: 16px; bottom: 14px; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / .8); font-size: 1.1rem; color: #56635f; }
 .zmhIntro__badge { right: auto; left: 24px; }
 @media (max-width: 959px) { .zmhIntro__badge { left: 14px; } .zmhIntro__illu { right: auto; left: 14px; } }
+
+/* ==========================================================================
+   Písmo Bricolage Grotesque: nadpisy Medium (500), odstavce ExtraLight (200).
+   Dvoubarevné nadpisy šablony („Klidný domov <span>pro celou rodinu</span>“) střídají Medium a ExtraLight.
+   ========================================================================== */
+html.rf-on body, html.rf-on :is(input, select, textarea, button) { font-family: 'Bricolage Grotesque', system-ui, sans-serif !important; }
+html.rf-on :is(h1, h2, h3, h4, .h1, .h2),
+html.rf-on section.panoramaHero .panoramaHero__copy h1,
+html.rf-on .reason__value { font-family: 'Bricolage Grotesque', system-ui, sans-serif !important; font-weight: 500 !important; letter-spacing: -0.015em !important; }
+html.rf-on :is(h1, h2) span, html.rf-on .zmhHeroH1__b { font-weight: 200 !important; }
+html.rf-on :is(p, li, dd, td, blockquote, figcaption):not(.subtitle):not([class*="__label"]):not([class*="meta"]):not(.price):not(.date) { font-weight: 200; }
+html.rf-on :is(.editableBlock, .zmhIntro__text, .zmhPartner__text, .rfStandard, .zmhExtras__grid, .zmhStory__list, .benefitsBox, .newsExtractCard, .pageConBox, .newsBox, .blogDetail, .rfNote, .zmhViz__note, .zmhListTitle__lead, .rfSportHighlight__box, .zmhDev__card, .zmhRefs__item) p { font-weight: 200 !important; }
+html.rf-on :is(p, li) :is(strong, b) { font-weight: 500 !important; }
+/* drobné UI prvky (štítky, tlačítka, menu, čísla) zůstávají čitelné ve 400–600 */
+html.rf-on :is(.subtitle, nav, .uk-navbar-nav a, .button, .zmhViz__go, mark.zmhKd, .zmhViz__rows b, .zmhParams dd, .zmhTable th) { font-weight: 500; }
+html.rf-on .zmhIntro__facts strong { font-weight: 200 !important; }
+html.rf-on .zmhViz__cardHead strong { font-weight: 500 !important; }
+html.rf-on .panoramaHero__lead { font-weight: 400 !important; }
+
+/* --- Logo klienta (SVG) ----------------------------------------------------- */
+.zmhLogoImg { display: block; width: auto; height: 38px; }
+section.topBar a.logo .zmhLogoImg { height: 40px; }
+section.footerMain a.logo .zmhLogoImg { height: 46px; }
+.zmhBrandStrip__logo .zmhLogoImg { height: 56px; }
+.addressCard .logo .zmhLogoImg, .colleagueBox .companyLogo .zmhLogoImg { height: 30px; }
+@media (max-width: 479px) { section.topBar a.logo .zmhLogoImg { height: 30px; } .zmhBrandStrip__logo .zmhLogoImg { height: 44px; } }
+
+/* --- Loga partnera a značek bez rámečků ------------------------------------------ */
+.zmhPartner__logo { padding: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.zmhPartner__brands { gap: 28px !important; align-items: center; }
+.zmhPartner__brands li { height: auto !important; padding: 0 !important; background: none !important; border-radius: 0 !important; }
+.zmhPartner__brands img { height: 32px !important; max-width: 150px !important; }
+@media (max-width: 479px) { .zmhPartner__brands { gap: 18px !important; } .zmhPartner__brands img { height: 24px !important; max-width: 110px !important; } }
+html.rf-on .zmhHeroH1 .zmhHeroH1__a { font-weight: 500 !important; }
+html.rf-on p.subtitle, html.rf-on .subtitle { font-weight: 600 !important; }
+html.rf-on .zmhIntro__facts span, html.rf-on .newsExtractCard__meta, html.rf-on .pageConBox__distance { font-weight: 400 !important; }

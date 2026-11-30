@@ -120,9 +120,9 @@ Vše v `project/data.mjs`:
 
 ## 6. Design
 
-- **Logo projektu**: typografické černobílé „ZAHRADY / — Mokrá – Horákov —“ s jemnou linkou (koncept z Magnificu podle
-  reference CHALUPA, `project/brand/magnific/logo-a.png`). Na webu sázené v HTML/CSS písmem **Jost** (`.zmhLogo`).
-  Před tiskem a finálním webem převést do vektoru (SVG).
+- **Logo projektu** (od klienta, `podklady/logo`, 30. 11. 2026): logotyp „ZAHRADY / — Mokrá-Horákov —“ tmavý `#4c4a4a` a bílý
+  (`project/img/brand/zmh-logo-tmave.svg`, `zmh-logo-bile.svg`) a značka „Z M-H“ (`zmh-znacka-*.svg`) – favicon a pin mapy.
+  Zdrojové soubory přejmenované na `zahrady-mokra-horakov_logo|znacka_tmave|bile|tmava|bila.svg/png`.
 - **CROWS REAL ESTATE**: logo klienta (`project/img/brand/crows.webp`) + claim „The new generation development“ –
   pruh nad patičkou, Developer, úvod.
 - **Paleta (koncept k odsouhlasení)** – smaragdově zelenomodrá odvozená z loga CROWS, světlé vzdušné pozadí:
@@ -138,7 +138,8 @@ Vše v `project/data.mjs`:
 | `--zmh-sand` | `#c8b693` | teplý akcent (štítky v patičce) |
 | `--zmh-crows` | `#138f8f` | tyrkys loga CROWS (jen drobně) |
 
-- **Písmo**: Jost 300–600 (Google Fonts) – nadpisy i text; nahrazuje Poppins šablony.
+- **Písmo**: **Bricolage Grotesque** (Google Fonts) – nadpisy Medium 500, odstavce ExtraLight 200; dvoubarevné nadpisy šablony střídají
+  Medium a ExtraLight (`Klidný domov <span>pro celou rodinu</span>`). Štítky, tlačítka a menu 500–600. Nahrazuje Poppins šablony.
 - **Žádný štětcový font** (Kaushan Script apod.).
 
 ---
