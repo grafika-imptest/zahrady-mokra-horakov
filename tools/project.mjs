@@ -193,7 +193,7 @@ ${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autopla
 	const intro = `<section class="zmhIntro"><div class="container"><div class="zmhIntro__grid"><div class="zmhIntro__text"><p class="subtitle">O projektu</p><h2>Klidný domov <span>pro celou rodinu</span></h2><div class="editableBlock"><p>${esc(P.name)} je malá skupina šesti rodinných domů na jižním okraji obce Mokrá-Horákov. Zahrady domů směřují k zeleni a lesu, ulice je navržená jako klidná obytná zóna bez průjezdné dopravy.</p><p>Každý dům má dvě podlaží, dispozici 5+kk s obytnou kuchyní, pracovnou, ložnicí a dvěma pokoji a vlastní zahradu. Dům je připravený na fotovoltaiku i klimatizaci.</p></div>
 <ul class="zmhIntro__facts">${facts.map(([v, l]) => `<li><strong>${v}</strong><span>${l}</span></li>`).join('')}</ul>
 <p class="zmhIntro__cta"><a class="button" href="${u('/o-projektu/')}">Více o projektu<i class="mdi mdi-chevron-right"></i></a><a class="zmhIntro__link" href="${u('/nabidka-nemovitosti/')}">Nabídka domů<i class="mdi mdi-arrow-right"></i></a></p></div>
-<figure class="zmhIntro__media" data-uk-lightbox><a href="${IMG('life-les-1440.webp')}" class="zmhIntro__main" data-caption="Ilustrační foto"><img loading="lazy" src="${IMG('life-les-1440.webp')}" srcset="${IMG('life-les-800.webp')} 800w, ${IMG('life-les-1440.webp')} 1440w" sizes="(max-width: 959px) 100vw, 55vw" alt="Maminka s dcerou na procházce v lese"></a><a href="${IMG('life-domov-1440.webp')}" class="zmhIntro__inset" data-caption="Ilustrační foto"><img loading="lazy" src="${IMG('life-domov-800.webp')}" alt="Odpoledne doma: maminka čte, syn kreslí u jídelního stolu"></a><span class="zmhIntro__illu">Ilustrační foto</span></figure></div></div></section>`;
+<div class="zmhIntro__media zmhSlider" data-uk-slideshow="ratio: 4:3; animation: fade; autoplay: true; autoplay-interval: 5500; pause-on-hover: true"><div class="uk-position-relative"><ul class="uk-slideshow-items">${[['life-les', 'Maminka s dcerou na procházce v lese'], ['life-domov', 'Odpoledne doma: maminka čte, syn kreslí u stolu'], ['life-lesni', 'Listnatý les v ranním světle']].map(([f, alt], i) => `<li><img src="${IMG(f + '-1440.webp')}" srcset="${IMG(f + '-800.webp')} 800w, ${IMG(f + '-1440.webp')} 1440w" sizes="(max-width: 959px) 100vw, 55vw" alt="${alt}"${i ? ' loading="lazy"' : ''} data-uk-cover></li>`).join('')}</ul><button type="button" class="zmhSlider__nav zmhSlider__nav--prev" data-uk-slideshow-item="previous" aria-label="Předchozí fotka"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button><button type="button" class="zmhSlider__nav zmhSlider__nav--next" data-uk-slideshow-item="next" aria-label="Další fotka"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button><span class="zmhIntro__illu">Ilustrační foto</span></div><ul class="uk-slideshow-nav uk-dotnav zmhSlider__dots"></ul></div></div></div></section>`;
 
 	const sit = `<section class="zmhSitSection"><div class="container"><div class="top"><p class="subtitle">Interaktivní situace</p><h2>Vyberte si dům <span>přímo v situaci</span></h2></div>${situation()}${housesGrid()}</div></section>`;
 
@@ -479,7 +479,7 @@ async function run() {
 		kontakty: await read('kontakty/index.html'), dum: await raw('byt-a-01-01/index.html'),
 		listing: await read('nabidka-nemovitosti/index.html'), fin: await read('financovani/index.html'), gdpr: await read('zpracovani-osobnich-udaju/index.html'),
 	};
-	const KEEP = new Set(['PRO-KODERA.md', 'index.html', '404.html', '.nojekyll', 'www', 'refine', '_data', 'o-projektu', 'standardy', 'lokalita', 'kontakty', 'zpracovani-osobnich-udaju']);
+	const KEEP = new Set(['PRO-KODERA.md', 'SHRNUTI-PRO-OBCHOD.md', 'index.html', '404.html', '.nojekyll', 'www', 'refine', '_data', 'o-projektu', 'standardy', 'lokalita', 'kontakty', 'zpracovani-osobnich-udaju']);
 	for (const e of await fs.readdir(OUT)) if (!KEEP.has(e)) await fs.rm(path.join(OUT, e), { recursive: true, force: true });
 	await fs.rm(path.join(OUT, 'refine', 'media'), { recursive: true, force: true });
 	for (const e of await fs.readdir(path.join(OUT, '_data'))) if (e !== 'noop.json' && e !== 'do-map-main-options.json') await fs.rm(path.join(OUT, '_data', e));
@@ -501,6 +501,7 @@ async function run() {
 	await assets();
 	await recolor();
 	await fs.copyFile(path.join(ROOT, 'project', 'PRO-KODERA.md'), path.join(OUT, 'PRO-KODERA.md'));
+	await fs.copyFile(path.join(ROOT, 'project', 'SHRNUTI-PRO-OBCHOD.md'), path.join(OUT, 'SHRNUTI-PRO-OBCHOD.md'));
 	console.log(`projekt: ${P.name} · ${H.length} domů, ${D.news.length} aktuality`);
 }
 await run();

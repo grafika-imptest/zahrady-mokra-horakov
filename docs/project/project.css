@@ -615,3 +615,18 @@ html.rf-on .zmhHouseCard .title p span::before, html.rf-on .zmhHouseCard .title 
 html.rf-on .zmhHouseCard .cardFoot .button, html.rf-on .zmhHouseCard .cardFoot .button :is(span, i) { color: #fff !important; border-color: #fff !important; text-decoration-color: #fff !important; }
 html.rf-on .zmhHouseCard .cardFoot .button:is(:hover, :focus-visible), html.rf-on .zmhHouseCard .cardFoot .button:is(:hover, :focus-visible) :is(span, i) { color: #8fd6d4 !important; }
 html.rf-on .zmhHouseCard .cardFoot .price mark.zmhKd { background: var(--zmh-kd-bg) !important; }
+/* O projektu: slider ilustračních fotek místo dvou překrývajících se fotek */
+.zmhSlider { margin: 0 !important; }
+.zmhSlider .uk-position-relative { overflow: hidden; border-radius: 28px; box-shadow: 0 30px 60px -34px rgb(16 40 38 / .45); }
+.zmhSlider .uk-slideshow-items img { object-fit: cover; }
+html.rf-on .zmhSlider__nav { position: absolute; top: 50%; z-index: 3; display: grid !important; place-items: center; width: 48px !important; height: 48px !important; min-height: 0 !important; margin-top: -24px; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: rgb(255 255 255 / .9) !important; color: var(--zmh-ink) !important; font-size: 2.6rem; cursor: pointer; transition: background .2s; }
+html.rf-on .zmhSlider__nav:hover { background: var(--zmh-crows) !important; color: #fff !important; }
+.zmhSlider__nav--prev { left: 16px; } .zmhSlider__nav--next { right: 16px; }
+.zmhSlider .zmhIntro__illu { z-index: 3; left: auto !important; right: 16px !important; }
+.zmhSlider__dots { justify-content: center; margin-top: 16px !important; }
+.zmhSlider__dots > * > * { background: #c3d3cf !important; border: 0 !important; }
+.zmhSlider__dots > .uk-active > * { background: var(--zmh-teal) !important; }
+@media (max-width: 959px) { .zmhSlider { margin-bottom: 24px !important; } html.rf-on .zmhSlider__nav { width: 40px !important; height: 40px !important; margin-top: -20px; } }
+/* Loga značek jednobarevně v šedé, ať nekonkurují logu K-Keramiky */
+.zmhPartner__brands img { filter: grayscale(1) contrast(.85) brightness(1.15); opacity: .55; transition: opacity .2s; }
+.zmhPartner__brands img:hover { opacity: .8; }
