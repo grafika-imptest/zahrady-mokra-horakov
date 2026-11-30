@@ -585,3 +585,7 @@ html.rf-on .zmhViz__title p { margin: 14px 0 0; font-size: 1.35rem !important; f
 @media (max-width: 767px) { .zmhViz__title { padding: 80px 16px 18px; } html.rf-on .zmhViz__title p { font-size: 1.1rem !important; } }
 /* přechod pod nadpisem přes celou šířku obrázku, text zarovnaný s obsahem stránky */
 .zmhViz__title { left: calc(50% - 50vw); right: calc(50% - 50vw); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%); }
+/* Nabídka: bez nápovědy nad obrázkem (obrázek hned pod hlavičkou), nadpis s velkým jen prvním písmenem */
+.zmhSitSection--hero { padding-top: 0 !important; }
+.zmhSitSection--hero .zmhViz__hint { display: none !important; }
+html.rf-on .zmhViz__title h1 { text-transform: none !important; letter-spacing: -0.02em !important; }
