@@ -92,9 +92,9 @@ html.rf-on .zmhQuick .zmhQuick__all { position: static !important; flex: none; d
 @media (max-width: 639px) { html.rf-on .zmhQuick { flex-wrap: wrap; padding: 14px !important; } .zmhQuick__label { width: 100%; } .zmhQuick__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.rf-on .zmhQuick .zmhQuick__all { display: none !important; } }
 
 /* --- Společné sekce -------------------------------------------------------------- */
-:is(.zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhDev, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois) .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
+:is(.zmhGallery, .zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhDev, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois) .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
 :is(.zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .rfStandards, .rfPois, .rfSimilar) .top { margin-bottom: var(--rf-head-gap, 32px); }
-:is(.zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois, .rfSimilar, .zmhDev) h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; line-height: 1.15; color: var(--zmh-ink); }
+:is(.zmhGallery, .zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois, .rfSimilar, .zmhDev) h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; line-height: 1.15; color: var(--zmh-ink); }
 .rfNote { margin-top: 18px; font-size: 1.4rem; line-height: 1.55; color: #56635f; }
 
 section.zmhIntro { padding: var(--rf-section-y, 80px) 0 calc(var(--rf-section-y, 80px) / 2); }
@@ -495,3 +495,65 @@ html.rf-on .zmhIntro__facts span, html.rf-on .newsExtractCard__meta, html.rf-on 
 .zmhViz__scroll { width: 100vw; margin-left: calc(50% - 50vw); border-radius: 0 !important; box-shadow: none; }
 html.rf-on section.zmhSitSection { overflow-x: clip; }
 .zmhViz__off text { font-size: 14px; font-weight: 500; letter-spacing: .01em; dominant-baseline: middle; }
+
+/* --- Úvod: čísla projektu ve stylu KOSU (velké tenké číslo, ×, štítek nahoře vpravo, jemné linky) --- */
+.zmhKosu { position: absolute; z-index: 40; right: clamp(16px, 3vw, 56px); bottom: clamp(24px, 4vw, 64px); display: grid; grid-template-columns: repeat(2, auto); color: #fff; text-shadow: 0 2px 18px rgb(0 0 0 / .35); }
+.zmhKosu__cell { display: flex; align-items: flex-start; gap: 6px; padding: 18px 34px 18px 30px; border-color: rgb(255 255 255 / .55); border-style: solid; border-width: 0; }
+.zmhKosu__cell:nth-child(odd) { border-right-width: 1px; }
+.zmhKosu__cell:nth-child(-n+2) { border-bottom-width: 1px; }
+.zmhKosu__num { font: 200 clamp(4.8rem, 5.4vw, 8.4rem)/0.9 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; }
+.zmhKosu__x { align-self: flex-end; margin: 0 2px 4px; font: 200 clamp(2.4rem, 2.4vw, 3.4rem)/1 'Bricolage Grotesque', sans-serif; }
+.zmhKosu__label { margin-top: 6px; font: 400 1.25rem/1.25 'Bricolage Grotesque', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 1199px) { .zmhKosu__cell { padding: 14px 22px 14px 18px; } }
+@media (max-width: 959px) {
+	.zmhKosu { position: relative; right: auto; bottom: auto; margin: 28px var(--rf-gutter, 16px) 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.zmhKosu__cell { padding: 12px 10px 12px 12px; }
+	.zmhKosu__cell:nth-child(odd) { padding-left: 0; }
+	.zmhKosu__num { font-size: clamp(3.8rem, 12vw, 5.6rem); }
+	.zmhKosu__label { font-size: 1.05rem; }
+}
+
+/* --- Výhody v negativu (sloupce s linkami, ikona v dvojitém kolečku, odstavec vyjede při najetí) --- */
+section.zmhBenefits { position: relative; isolation: isolate; color: #fff; background: #0f2523; }
+section.zmhBenefits::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--zmh-bg) center / cover no-repeat; }
+section.zmhBenefits::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(10 30 28 / .82), rgb(10 30 28 / .88)); }
+.zmhBenefits__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.zmhBenefit { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: clamp(300px, 26vw, 380px); padding: 40px clamp(18px, 2.4vw, 40px); text-align: center; border-left: 1px solid rgb(255 255 255 / .22); outline: none; transition: background .35s ease; }
+.zmhBenefit:first-child { border-left: 0; }
+.zmhBenefit__icon { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .85); box-shadow: 0 0 0 5px rgb(10 30 28 / 0), 0 0 0 6px rgb(255 255 255 / .35); color: #fff; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.zmhBenefit__icon svg { width: 38px; height: 38px; }
+html.rf-on .zmhBenefit h3 { margin: 26px 0 0; color: #fff !important; font-size: clamp(1.7rem, 1.6vw, 2.1rem) !important; font-weight: 500 !important; letter-spacing: .06em !important; text-transform: uppercase !important; line-height: 1.25; }
+html.rf-on .zmhBenefit p { max-width: 30ch; margin: 14px 0 0; color: rgb(255 255 255 / .82) !important; font-size: 1.5rem; line-height: 1.6; font-weight: 200 !important; }
+/* desktop s myší: odstavec skrytý, vyjede při najetí / fokusu */
+@media (hover: hover) and (min-width: 960px) {
+	.zmhBenefit p { max-height: 0; margin-top: 0 !important; opacity: 0; overflow: hidden; transform: translateY(10px); transition: max-height .45s ease, opacity .35s ease, transform .45s ease, margin-top .45s ease; }
+	.zmhBenefit:is(:hover, :focus-visible) { background: rgb(255 255 255 / .05); }
+	.zmhBenefit:is(:hover, :focus-visible) p { max-height: 9em; margin-top: 14px !important; opacity: 1; transform: none; }
+	.zmhBenefit:is(:hover, :focus-visible) .zmhBenefit__icon { transform: translateY(-6px); }
+}
+@media (max-width: 959px) {
+	.zmhBenefits__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.zmhBenefit { min-height: 0; padding: 32px 16px; }
+	.zmhBenefit:nth-child(3) { border-left: 0; }
+	.zmhBenefit:nth-child(n+3) { border-top: 1px solid rgb(255 255 255 / .22); }
+	.zmhBenefit__icon { width: 64px; height: 64px; }
+	.zmhBenefit__icon svg { width: 32px; height: 32px; }
+	html.rf-on .zmhBenefit p { font-size: 1.4rem; }
+}
+@media (max-width: 479px) { .zmhBenefits__grid { grid-template-columns: 1fr; } .zmhBenefit { border-left: 0 !important; } .zmhBenefit + .zmhBenefit { border-top: 1px solid rgb(255 255 255 / .22); } }
+@media (prefers-reduced-motion: reduce) { .zmhBenefit p, .zmhBenefit__icon { transition: none !important; } }
+
+/* Kolečko kolem ikon výhod: tenká linka + druhý tenký kruh s mezerou (jako vzor) */
+.zmhBenefit__icon { box-shadow: none !important; outline: 1px solid rgb(255 255 255 / .45); outline-offset: 6px; }
+/* Čísla v úvodu jen na desktopu — na mobilu by překryla nadpis; stejný řádek čísel je hned v sekci O projektu */
+@media (max-width: 959px) { .zmhKosu { display: none !important; } }
+@media (min-width: 960px) and (max-width: 1279px) { .zmhKosu__num { font-size: clamp(4rem, 4.6vw, 6rem); } .zmhKosu__cell { padding: 12px 18px 12px 16px; } }
+
+/* --- Galerie vizualizací přes celou šířku kontejneru (jako aktuality) ------------- */
+section.zmhGallery { padding: var(--rf-section-y, 80px) 0; }
+.zmhGallery .top { margin-bottom: var(--rf-head-gap, 32px); }
+.zmhGallery__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.zmhGallery__grid a { display: block; overflow: hidden; border-radius: 18px; }
+.zmhGallery__grid img { display: block; width: 100%; aspect-ratio: 41 / 24; object-fit: cover; transition: transform .6s ease; }
+.zmhGallery__grid a:hover img { transform: scale(1.04); }
+@media (max-width: 959px) { .zmhGallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .zmhGallery__grid a { border-radius: 12px; } }

@@ -93,7 +93,7 @@ const BENEFITS = [
 	['mdiHomeHeart', 'Rodinný charakter', 'Jen šest rodinných domů v klidné obytné zóně bez průjezdné dopravy.'],
 	['mdiCity', 'Brno nadosah', `Centrum Brna je ${distTxt(BRNO).replace('&nbsp;', ' ')} vzdušnou čarou.`],
 ];
-const benefitsSection = () => `<section class="benefits"><div class="container"><div class="content"><div class="uk-grid-small" data-uk-grid>${BENEFITS.map(([ic, h, t]) => `<div class="uk-width-1-4@m uk-width-1-2"><div class="benefitsBox"><picture><img loading="lazy" src="${IMG(`icons/${ic}.svg`)}" alt=""></picture><h3>${h}</h3><p>${t}</p></div></div>`).join('')}</div></div></div></section>`;
+const benefitsSection = () => `<section class="zmhBenefits" style="--zmh-bg: url('${IMG('life-lesni-1440.webp')}')"><div class="zmhBenefits__grid">${BENEFITS.map(([ic, h, t]) => `<div class="zmhBenefit" tabindex="0"><span class="zmhBenefit__icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${LINE_ICONS[ic]}"/></svg></span><h3>${h}</h3><p>${t}</p></div>`).join('')}</div></section>`;
 
 const STEPS = ['Vyberete si dům a s prodejcem domluvíte prohlídku nebo osobní schůzku.', 'Dům pro vás rezervujeme a připravíme smluvní dokumentaci.', 'Podepíšete smlouvu, platby probíhají podle platebního kalendáře.', 'Po dokončení dům předáme a zapíšeme do katastru nemovitostí.'];
 const stepsSection = () => `<section class="purchaseSteps"><div class="container"><p class="subtitle">Jak bude nákup probíhat</p><h2>Postup při koupi domu</h2><div class="steps">${STEPS.map((t, i) => `<div class="step"><span class="num">${i + 1}</span><p>${t}</p></div>`).join('')}</div><p class="rfNote">Platební kalendář, rezervační poplatek a podmínky ${KD()}</p></div></section>`;
@@ -184,7 +184,8 @@ function home(root) {
 	chrome(root, { title: `${P.name} | Rodinné domy se zahradou u lesa`, current: '/' });
 	const hero = `<section class="panoramaHero rfVideoHero rfSlideHero" aria-label="Úvod">
 ${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autoplay preload="auto" poster="${u('/project/media/hero-poster.jpg')}?v=${MEDIA_V}" aria-hidden="true"><source src="${u('/project/media/hero-1080.mp4')}?v=${MEDIA_V}" type="video/mp4" media="(max-width: 959px)"><source src="${u('/project/media/hero-1920.mp4')}?v=${MEDIA_V}" type="video/mp4"></video>` : `<img class="rfSlide is-active" src="${viz('ext1')}" alt="${ALT.ext1}">`}<div class="panoramaHero__shade rfVideoHero__shade"></div>
-<div class="panoramaHero__copy container"><div class="panoramaHero__copyInner"><p class="subtitle">${esc(P.place)} · 6 rodinných domů · 5+kk</p><h1 class="zmhHeroH1"><span class="zmhHeroH1__a">Bydlení u&nbsp;lesa</span> <span class="zmhHeroH1__b">se zahradou</span></h1><div class="panoramaHero__lead">${esc(P.name)}: šest nových rodinných domů na klidném okraji Mokré. Dvě podlaží, ${num(H[0].area)} m², vlastní zahrada a Brno nadosah.</div><p class="panoramaHero__cta"><a href="${u('/nabidka-nemovitosti/')}" class="button">Vybrat dům<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></p></div></div>
+<div class="panoramaHero__copy container"><div class="panoramaHero__copyInner"><p class="subtitle">${esc(P.place)} · bydlení u lesa</p><h1 class="zmhHeroH1"><span class="zmhHeroH1__a">Bydlení u&nbsp;lesa</span> <span class="zmhHeroH1__b">se zahradou</span></h1><div class="panoramaHero__lead">${esc(P.name)}: šest nových rodinných domů na klidném okraji Mokré. Dvě podlaží, ${num(H[0].area)} m², vlastní zahrada a Brno nadosah.</div><p class="panoramaHero__cta"><a href="${u('/nabidka-nemovitosti/')}" class="button">Vybrat dům<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></p></div></div>
+<div class="zmhKosu" aria-label="Projekt v číslech">${[['6', true, 'rodinných<br>domů'], ['5+kk', false, 'dispozice'], [num(H[0].area), false, 'm² podlahové<br>plochy'], ['2', true, 'podlaží<br>+ zahrada']].map(([v, x, l]) => `<div class="zmhKosu__cell"><span class="zmhKosu__num">${v}</span>${x ? '<span class="zmhKosu__x" aria-hidden="true">×</span>' : ''}<span class="zmhKosu__label">${l}</span></div>`).join('')}</div>
 </section>`;
 
 	const facts = [['6', 'rodinných domů'], ['5+kk', 'dispozice'], [num(H[0].area), 'm² podlahové plochy'], ['2', 'podlaží + zahrada']];
@@ -200,9 +201,9 @@ ${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autopla
 <p class="rfNote">Plochy podle výkresů REV03 (11. 11. 2026) pro první pár domů SO.01 a SO.02. Údaje pro SO.03–SO.06 ${KD('ověřit podle jejich výkresů')}</p></div></section>`;
 
 	const gal = ['ext1', 'ext2', 'int1', 'int2', 'int5', 'int8'];
-	const gallery = `<section class="homepageGallery"><div class="container"><div class="content"><div class="galleryColumn__heading"><p class="subtitle">Vizualizace</p><h2>Prohlédněte si nové bydlení</h2></div>
-<div class="galleryGrid uk-grid-collapse" data-uk-grid data-uk-lightbox="toggle: a.gallBox">${gal.map(id => `<div class="uk-width-1-3@s uk-width-1-2"><a href="${pic(id)}" class="gallBox" data-caption="${esc(ALT[id])}${id.startsWith('int') ? ' — kuchyně není součástí ceny domu' : ''}"><picture><img loading="lazy" src="${pic(id).replace('-1440', '-800')}" alt="${esc(ALT[id])}"></picture></a></div>`).join('')}</div>
-<p class="rfNote">Vizualizace interiéru jsou ilustrativní. Kuchyňská linka a spotřebiče nejsou součástí ceny domu.</p></div></div></section>`;
+	const gallery = `<section class="zmhGallery"><div class="container"><div class="top"><p class="subtitle">Vizualizace</p><h2>Prohlédněte si <span>nové bydlení</span></h2></div>
+<div class="zmhGallery__grid" data-uk-lightbox="toggle: a">${gal.map(id => `<a href="${pic(id)}" data-caption="${esc(ALT[id])}${id.startsWith('int') ? ' — kuchyně není součástí ceny domu' : ''}"><img loading="lazy" src="${pic(id).replace('-1440', '-800')}" alt="${esc(ALT[id])}"></a>`).join('')}</div>
+<p class="rfNote">Vizualizace interiéru jsou ilustrativní. Kuchyňská linka a spotřebiče nejsou součástí ceny domu.</p></div></section>`;
 
 	const near = ['Doprava', 'Školy', 'Obchody', 'Zdraví', 'Volný čas'].map(c => POIS.find(p => p.cat === c));
 	const loc = `<section class="homepageInteractive"><div class="container"><div class="uk-grid-collapse" data-uk-grid><div class="uk-width-1-2@m"><div class="content"><div class="text">
