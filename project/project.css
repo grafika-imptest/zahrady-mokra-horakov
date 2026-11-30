@@ -630,3 +630,13 @@ html.rf-on .zmhSlider__nav:hover { background: var(--zmh-crows) !important; colo
 /* Loga značek jednobarevně v šedé, ať nekonkurují logu K-Keramiky */
 .zmhPartner__brands img { filter: grayscale(1) contrast(.85) brightness(1.15); opacity: .55; transition: opacity .2s; }
 .zmhPartner__brands img:hover { opacity: .8; }
+/* Karty domů: měkčí spodní část — světlá brand zelená, tmavé písmo (místo kontrastní tmavé plochy) */
+html.rf-on .zmhHouseCard .title, html.rf-on .zmhHouseCard .cardFoot { background: var(--zmh-soft) !important; }
+html.rf-on .zmhHouseCard .title { border-top: 1px solid #d3e5e1 !important; }
+html.rf-on .zmhHouseCard .title h3 { color: var(--zmh-ink) !important; }
+html.rf-on .zmhHouseCard .title p, html.rf-on .zmhHouseCard .title p span { color: #44514e !important; }
+html.rf-on .zmhHouseCard .title p span::before, html.rf-on .zmhHouseCard .title p span::after { background-color: #9fb5b0 !important; color: #9fb5b0 !important; }
+html.rf-on .zmhHouseCard .cardFoot .price { color: var(--zmh-teal-dark) !important; font-size: 1.8rem !important; }
+html.rf-on .zmhHouseCard .cardFoot .button, html.rf-on .zmhHouseCard .cardFoot .button :is(span, i) { color: var(--zmh-teal-dark) !important; border-color: var(--zmh-teal-dark) !important; text-decoration: none !important; }
+html.rf-on .zmhHouseCard .cardFoot .button span { border-bottom: 0 !important; text-decoration: none !important; }
+html.rf-on .zmhHouseCard .cardFoot .button:is(:hover, :focus-visible), html.rf-on .zmhHouseCard .cardFoot .button:is(:hover, :focus-visible) :is(span, i) { color: var(--zmh-crows) !important; background: transparent !important; }
