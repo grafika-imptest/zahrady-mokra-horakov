@@ -557,3 +557,21 @@ section.zmhGallery { padding: var(--rf-section-y, 80px) 0; }
 .zmhGallery__grid img { display: block; width: 100%; aspect-ratio: 41 / 24; object-fit: cover; transition: transform .6s ease; }
 .zmhGallery__grid a:hover img { transform: scale(1.04); }
 @media (max-width: 959px) { .zmhGallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .zmhGallery__grid a { border-radius: 12px; } }
+
+/* Výhody: jen brand zelená bez fotky lesa */
+section.zmhBenefits { background: var(--zmh-teal-dark) !important; }
+section.zmhBenefits::before, section.zmhBenefits::after { content: none !important; display: none !important; }
+.zmhBenefit { border-left-color: rgb(255 255 255 / .2); }
+
+/* --- Nabídka: přepínač Seznam / Dlaždice ---------------------------------------- */
+.zmhViewBar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 8px 0 20px; }
+.zmhViewBar__count { margin: 0; font-size: 1.6rem; color: #44514e; }
+.zmhViewBar__count strong { font-weight: 500; color: var(--zmh-ink); }
+.zmhViewBar__switch { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--zmh-mist); border: 1px solid #dce7e4; }
+html.rf-on .zmhViewBar__switch button { display: inline-flex !important; align-items: center; gap: 6px; width: auto !important; height: 40px !important; min-height: 0 !important; padding: 0 18px !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: #44514e !important; font: 500 1.4rem/1 'Bricolage Grotesque', sans-serif !important; cursor: pointer; }
+html.rf-on .zmhViewBar__switch button .mdi { font-size: 1.9rem; }
+html.rf-on .zmhViewBar__switch button[aria-pressed="true"] { background: var(--zmh-teal) !important; color: #fff !important; }
+html.rf-on .zmhViewBar__switch button:focus-visible { outline: 2px solid var(--zmh-teal); outline-offset: 2px; }
+[data-zmh-view="list"] [data-view-pane="grid"], [data-zmh-view="grid"] [data-view-pane="list"] { display: none !important; }
+[data-zmh-view] .zmhTable { margin-top: 0; }
+[data-zmh-view] [data-view-pane="grid"] .zmhHouses { margin-top: 0; }

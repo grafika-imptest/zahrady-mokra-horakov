@@ -57,6 +57,24 @@
 		center(); window.addEventListener('load', center);
 	});
 
+	/* Nabídka: přepínač Seznam / Dlaždice (volba v URL ?zobrazeni=dlazdice a v prohlížeči) */
+	$$('[data-zmh-view]').forEach(function (box) {
+		var btns = $$('.zmhViewBar__switch button', box);
+		function set(v, save) {
+			box.setAttribute('data-zmh-view', v);
+			btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
+			if (!save) return;
+			try { localStorage.setItem('zmhView', v); } catch (e) {}
+			var u = new URL(location.href);
+			if (v === 'grid') u.searchParams.set('zobrazeni', 'dlazdice'); else u.searchParams.delete('zobrazeni');
+			history.replaceState(null, '', u);
+		}
+		var q = new URLSearchParams(location.search).get('zobrazeni'), saved = null;
+		try { saved = localStorage.getItem('zmhView'); } catch (e) {}
+		set(q === 'dlazdice' ? 'grid' : q === 'seznam' ? 'list' : (saved || 'list'), false);
+		btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-view'), true); }); });
+	});
+
 	/* Poptávka z detailu domu: tlačítko „Mám zájem“ posune k formuláři a zaměří první pole */
 	$$('a[href="#rf-visit-form"]').forEach(function (a) {
 		a.addEventListener('click', function () {
