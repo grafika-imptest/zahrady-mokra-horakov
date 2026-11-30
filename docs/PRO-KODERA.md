@@ -20,7 +20,7 @@ Všechny pod `https://grafika-imptest.github.io/zahrady-mokra-horakov/…`
 
 | Stránka | URL | Šablona Brave | Obsah |
 |---|---|---|---|
-| Úvod | `/` | homepage | video ve smyčce (3 záběry), rychlý výběr domu SO.01–SO.06, o projektu, výhody, **interaktivní situace** + karty domů, typ domu (půdorysy 1. a 2. NP s plochami), vizualizace, partner K-Keramika, lokalita + mapa, developer, aktuality |
+| Úvod | `/` | homepage | video ve smyčce (3 záběry), o projektu, výhody, **interaktivní situace** + karty domů, typ domu (půdorysy 1. a 2. NP s plochami), vizualizace, partner K-Keramika, lokalita + mapa, developer, aktuality |
 | O projektu | `/o-projektu/` | o-projektu | vznik projektu (2017 → architekt → povolení → prováděcí dokumentace), architektura, příprava FVE a klimatizace, situace, postup koupě |
 | Nabídka domů | `/nabidka-nemovitosti/` | nabidka-nemovitosti | interaktivní situace, přehledová tabulka (dispozice, plocha, zahrada, cena, stav), karty 6 domů |
 | Detail domu | `/dum-so-01/` … `/dum-so-06/` | detail jednotky (`byt-a-01-01`) | parametry, cena/stav (po dodání), půdorysy 1. a 2. NP + tabulky místností, poloha v situaci, PDF karta (po dodání), poptávkový formulář s předvyplněnou zprávou, hlídač ceny, postup koupě, ostatní domy |
@@ -108,14 +108,13 @@ Vše v `project/data.mjs`:
    při najetí se dům zvýrazní a v rohu naproti domu vyjede karta (SO.0x, dispozice, plocha, zahrada, cena, stav, Detail domu –
    inspirace bytyzastavka.cz); klik = detail. Dotyk: 1. klepnutí karta, 2. detail. V detailu domu je aktuální dům oranžově.
    Při výměně vizualizace je potřeba obrysy přetrasovat.
-2. **Rychlý výběr domu v úvodu** – 6 tlačítek místo vyhledávání bytů (na mobilu pod videem, řeší vrstva úprav).
-3. **Detail domu** – dva půdorysy s lightboxem + tabulky místností, panel parametrů (sticky), CTA „Mám zájem o dům SO.0x“
+2. **Detail domu** – dva půdorysy s lightboxem + tabulky místností, panel parametrů (sticky), CTA „Mám zájem o dům SO.0x“
    → formulář s předvyplněnou zprávou, PDF karta (zatím neaktivní).
-4. **Oddělení standardu** – na Standardech tři barevně odlišené bloky; u všech interiérových vizualizací poznámka,
+3. **Oddělení standardu** – na Standardech tři barevně odlišené bloky; u všech interiérových vizualizací poznámka,
    že kuchyně není v ceně.
-5. **Hero video** – `autoplay muted playsinline loop`, poster, mobilní verze 1280 px.
-6. **Mobilní lišta** Nabídka / Prohlídka (Zavolat se objeví, až bude telefon prodejce).
-7. Přístupnost – kontrast WCAG AA (paleta níže), fokus u domů v situaci, alt texty.
+4. **Hero video** – `autoplay muted playsinline loop`, poster, mobilní verze 1280 px.
+5. **Mobilní lišta** Nabídka / Prohlídka (Zavolat se objeví, až bude telefon prodejce).
+6. Přístupnost – kontrast WCAG AA (paleta níže), fokus u domů v situaci, alt texty.
 
 ---
 

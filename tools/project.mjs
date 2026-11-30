@@ -179,17 +179,10 @@ function setMain(root, html) {
 // ---------------------------------------------------------------------------- //
 // Stránky
 // ---------------------------------------------------------------------------- //
-function quickPick() {
-	return `<form class="panoramaHero__quickSearch zmhQuick" action="${u('/nabidka-nemovitosti/')}" method="get" aria-label="Rychlý výběr domu" onsubmit="return false">
-<span class="zmhQuick__label">Vyberte dům</span><div class="zmhQuick__list">${H.map(h => `<a href="${houseUrl(h)}" class="zmhQuick__item"><strong>${h.code}</strong><span>${h.dispo} · ${num(h.area)} m²</span></a>`).join('')}</div>
-<a href="${u('/nabidka-nemovitosti/')}" class="panoramaHero__quickSearchSubmit zmhQuick__all" aria-label="Celá nabídka domů"><i class="mdi mdi-arrow-right" aria-hidden="true"></i></a></form>`;
-}
-
 function home(root) {
 	chrome(root, { title: `${P.name} | Rodinné domy se zahradou u lesa`, current: '/' });
 	const hero = `<section class="panoramaHero rfVideoHero rfSlideHero" aria-label="Úvod">
 ${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autoplay preload="auto" poster="${u('/project/media/hero-poster.jpg')}?v=${MEDIA_V}" aria-hidden="true"><source src="${u('/project/media/hero-1080.mp4')}?v=${MEDIA_V}" type="video/mp4" media="(max-width: 959px)"><source src="${u('/project/media/hero-1920.mp4')}?v=${MEDIA_V}" type="video/mp4"></video>` : `<img class="rfSlide is-active" src="${viz('ext1')}" alt="${ALT.ext1}">`}<div class="panoramaHero__shade rfVideoHero__shade"></div>
-${quickPick()}
 <div class="panoramaHero__copy container"><div class="panoramaHero__copyInner"><p class="subtitle">${esc(P.place)} · 6 rodinných domů · 5+kk</p><h1 class="zmhHeroH1"><span class="zmhHeroH1__a">Bydlení u&nbsp;lesa</span> <span class="zmhHeroH1__b">se zahradou</span></h1><div class="panoramaHero__lead">${esc(P.name)}: šest nových rodinných domů na klidném okraji Mokré. Dvě podlaží, ${num(H[0].area)} m², vlastní zahrada a Brno nadosah.</div><p class="panoramaHero__cta"><a href="${u('/nabidka-nemovitosti/')}" class="button">Vybrat dům<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></p></div></div>
 </section>`;
 
