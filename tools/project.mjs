@@ -109,7 +109,7 @@ const partnerSection = () => `<section class="zmhPartner"><div class="container"
 <p class="zmhPartner__cta"><a class="button" href="${u('/standardy/')}">Co je ve standardu<i class="mdi mdi-chevron-right"></i></a> <a class="zmhIntro__link" href="https://k-keramika.cz/" target="_blank" rel="noopener">k-keramika.cz<i class="mdi mdi-open-in-new"></i></a></p></div>
 <figure class="zmhPartner__img"><img loading="lazy" src="${IMG('partner-kk-1440.webp')}" srcset="${IMG('partner-kk-800.webp')} 800w, ${IMG('partner-kk-1440.webp')} 1440w" sizes="(max-width: 959px) 100vw, 50vw" alt="Koupelna s obklady z nabídky K-Keramika"><figcaption>Inspirace z nabídky K-Keramika · ilustrační foto</figcaption></figure></div></div></section>`;
 
-const newsCard = (n, cls = 'pageConBox') => `<a href="${u(`/aktuality/${n.slug}/`)}" class="${cls}"><picture><img loading="lazy" src="${pic(n.img).replace('-1440', '-800')}" alt="${esc(n.title)}"></picture><h3>${esc(n.title)}</h3><p class="${cls === 'pageConBox' ? 'pageConBox__distance' : 'newsExtractCard__meta'}"><i class="mdi mdi-calendar-blank-outline" aria-hidden="true"></i> ${dateCz(n.date)} <span aria-hidden="true">·</span> <i class="mdi mdi-tag-outline" aria-hidden="true"></i> ${n.tag}</p><p>${esc(n.perex)}</p></a>`;
+const newsCard = (n, cls = 'pageConBox') => `<a href="${u(`/aktuality/${n.slug}/`)}" class="${cls}"><picture><img loading="lazy" src="${pic(n.img).replace('-1440', '-800')}" alt="${esc(n.title)}"></picture><h3>${esc(n.title)}</h3><p class="${cls === 'pageConBox' ? 'pageConBox__distance' : 'newsExtractCard__meta'}"><i class="mdi mdi-calendar-blank-outline" aria-hidden="true"></i> ${dateCz(n.date)} <span aria-hidden="true">·</span> ${cls === 'pageConBox' ? '<i class="mdi mdi-bullhorn-outline" aria-hidden="true"></i>' : '<i class="mdi mdi-tag-outline" aria-hidden="true"></i>'} ${n.tag}</p><p>${esc(n.perex)}</p></a>`;
 
 // ---------------------------------------------------------------------------- //
 // Společné části stránek
@@ -270,7 +270,7 @@ function lokalita(root) {
 function aktuality(root) {
 	chrome(root, { title: `Aktuality | ${P.name}`, current: '/aktuality/' });
 	const html = pageTop({ subtitle: 'Aktuality', h1: 'Co je nového', img: viz('ext1'), alt: ALT.ext1, text: `<p>Novinky z přípravy prodeje a výstavby. Texty článků jsou návrh — ${KD('obsah potvrdí klient')}</p>` })
-		+ `<section class="contentSubPage"><div class="container"><div class="content"><div class="uk-grid-small" data-uk-grid>${D.news.map(n => `<div class="uk-width-1-3@m uk-width-1-2@s">${newsCard(n)}</div>`).join('')}</div></div></div></section>` + benefitsSection();
+		+ (() => { const tags = ['Vše', ...new Set(D.news.map(n => n.tag))]; const grid = list => `<div><div class="uk-grid-small" data-uk-grid>${list.map(n => `<div class="uk-width-1-3@m uk-width-1-2@s">${newsCard(n)}</div>`).join('')}</div></div>`; return `<section class="contentSubPage"><div class="container"><div class="content"><ul class="uk-subnav uk-subnav-pill" uk-switcher="animation: uk-animation-fade">${tags.map(t => `<li><a href="#">${t}</a></li>`).join('')}</ul><div class="uk-switcher uk-margin">${tags.map(t => grid(t === 'Vše' ? D.news : D.news.filter(n => n.tag === t))).join('')}</div></div></div></section>`; })() + benefitsSection();
 	setMain(root, html);
 }
 
@@ -278,8 +278,8 @@ function clanek(root, n) {
 	chrome(root, { title: `${n.title} | ${P.name}`, desc: n.perex, current: '/aktuality/' });
 	const others = D.news.filter(x => x !== n);
 	const html = `<section class="pageTopPanel pageTopPanel--singleMediaSmall"><div class="container"><div class="uk-grid-small" data-uk-grid><div class="uk-width-2-5@m"><p class="backLink"><a href="${u('/aktuality/')}"><img src="${u('/www/Development/images/svg/chevron-down.svg')}" alt="" class="chevronBack" data-uk-svg><span>Zpět na aktuality</span></a></p><div class="text"><p class="subtitle newsDate"><i class="mdi mdi-calendar-blank-outline" aria-hidden="true"></i> <span>${dateCz(n.date)}</span></p><h1>${esc(n.title)}</h1><div class="editableBlock"><p>${esc(n.perex)}</p></div></div></div><div class="uk-width-3-5@m" data-image-brick><picture><img loading="lazy" src="${pic(n.img)}" alt="${esc(n.title)}"></picture></div></div></div></section>
-<section class="blogDetail"><div class="container"><div class="text"><p>${esc(n.perex)}</p><p>${KD('Plný text článku připravíme s developerem.')}</p></div></div></section>
-<section class="newsList moreNews"><div class="container"><div class="top"><h2>Další aktuality</h2></div><div class="uk-grid-small" data-uk-grid>${others.map(x => `<div class="uk-width-1-2@s">${newsCard(x)}</div>`).join('')}</div></div></section>` + benefitsSection();
+<section class="blogDetail"><div class="container"><div class="text"><p>${KD('Plný text článku připravíme s developerem.')}</p></div></div></section>
+<section class="newsList moreNews"><div class="container"><div class="content"><div class="top"><h2>Další aktuality</h2></div><div data-uk-slider><div class="uk-position-relative"><div class="uk-slider-container"><ul class="uk-slider-items uk-grid-small uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-3@m uk-child-width-1-4@l">${others.map(x => `<li><a href="${u(`/aktuality/${x.slug}/`)}" class="newsBox"><picture><img loading="lazy" src="${pic(x.img).replace('-1440', '-800')}" alt="${esc(x.title)}"></picture><div class="content"><p class="date"><span>${dateCz(x.date)}</span></p><h3>${esc(x.title)}</h3><p>${esc(x.perex)}</p></div></a></li>`).join('')}</ul></div></div><ul class="uk-slider-nav uk-dotnav uk-flex-center uk-margin"></ul></div></div></div></section>` + benefitsSection();
 	setMain(root, html);
 }
 
