@@ -195,7 +195,11 @@ ${quickPick()}
 <div class="panoramaHero__copy container"><div class="panoramaHero__copyInner"><p class="subtitle">${esc(P.place)} · 6 rodinných domů · 5+kk</p><h1 class="zmhHeroH1"><span class="zmhHeroH1__a">Bydlení u&nbsp;lesa</span> <span class="zmhHeroH1__b">se zahradou</span></h1><div class="panoramaHero__lead">${esc(P.name)}: šest nových rodinných domů na klidném okraji Mokré. Dvě podlaží, ${num(H[0].area)} m², vlastní zahrada a Brno nadosah.</div><p class="panoramaHero__cta"><a href="${u('/nabidka-nemovitosti/')}" class="button">Vybrat dům<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></p></div></div>
 </section>`;
 
-	const intro = `<section class="zmhIntro"><div class="container"><div class="zmhIntro__grid"><div><p class="subtitle">O projektu</p><h2>Klidný domov pro celou rodinu</h2></div><div class="editableBlock"><p>${esc(P.name)} je malá skupina šesti rodinných domů na jižním okraji obce Mokrá-Horákov. Zahrady domů směřují k zeleni a lesu, ulice je navržená jako klidná obytná zóna bez průjezdné dopravy.</p><p>Každý dům má dvě podlaží, dispozici 5+kk s obytnou kuchyní, pracovnou, ložnicí a dvěma pokoji a vlastní zahradu. Dům je připravený na fotovoltaiku i klimatizaci.</p><p><a class="button second" href="${u('/o-projektu/')}">Více o projektu<i class="mdi mdi-chevron-right"></i></a></p></div></div></div></section>`;
+	const facts = [['6', 'rodinných domů'], ['5+kk', 'dispozice'], [num(H[0].area), 'm² podlahové plochy'], ['2', 'podlaží + zahrada']];
+	const intro = `<section class="zmhIntro"><div class="container"><div class="zmhIntro__grid"><div class="zmhIntro__text"><p class="subtitle">O projektu</p><h2>Klidný domov <span>pro celou rodinu</span></h2><div class="editableBlock"><p>${esc(P.name)} je malá skupina šesti rodinných domů na jižním okraji obce Mokrá-Horákov. Zahrady domů směřují k zeleni a lesu, ulice je navržená jako klidná obytná zóna bez průjezdné dopravy.</p><p>Každý dům má dvě podlaží, dispozici 5+kk s obytnou kuchyní, pracovnou, ložnicí a dvěma pokoji a vlastní zahradu. Dům je připravený na fotovoltaiku i klimatizaci.</p></div>
+<ul class="zmhIntro__facts">${facts.map(([v, l]) => `<li><strong>${v}</strong><span>${l}</span></li>`).join('')}</ul>
+<p class="zmhIntro__cta"><a class="button" href="${u('/o-projektu/')}">Více o projektu<i class="mdi mdi-chevron-right"></i></a><a class="zmhIntro__link" href="${u('/nabidka-nemovitosti/')}">Nabídka domů<i class="mdi mdi-arrow-right"></i></a></p></div>
+<figure class="zmhIntro__media" data-uk-lightbox><a href="${viz('ext2')}" class="zmhIntro__main" data-caption="${ALT.ext2}"><img loading="lazy" src="${viz('ext2')}" alt="${ALT.ext2}"></a><a href="${viz('ext1')}" class="zmhIntro__inset" data-caption="${ALT.ext1}"><img loading="lazy" src="${viz('ext1', 800)}" alt="${ALT.ext1}"></a><figcaption class="zmhIntro__badge"><i class="mdi mdi-pine-tree" aria-hidden="true"></i><span><b>Bydlení u lesa</b>jižní okraj Mokré</span></figcaption></figure></div></div></section>`;
 
 	const sit = `<section class="zmhSitSection"><div class="container"><div class="top"><p class="subtitle">Interaktivní situace</p><h2>Vyberte si dům <span>přímo v situaci</span></h2></div>${situation()}${housesGrid()}</div></section>`;
 
@@ -424,6 +428,13 @@ function gdpr(root) {
 const mdiPath = cls => mdi['mdi' + cls.replace(/^mdi-/, '').split('-').map(s => s[0].toUpperCase() + s.slice(1)).join('')];
 const pinPoi = p => `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><line x1="30" y1="34" x2="30" y2="60" stroke="${C.teal}" stroke-width="1.5"/><circle cx="30" cy="18" r="16" fill="#fff"/><circle cx="30" cy="18" r="14" fill="${C.teal}"/><path d="${p}" fill="#fff" transform="translate(21 9) scale(0.75)"/></svg>`;
 const pinMain = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><path d="M40 78C40 78 13 51 13 33a27 27 0 1 1 54 0C67 51 40 78 40 78Z" fill="${C.teal}" stroke="#fff" stroke-width="2.5"/><path d="${mdi.mdiHomeVariantOutline}" fill="#fff" transform="translate(26 19) scale(1.15)"/></svg>`;
+const LINE_ICONS = {
+	mdiPineTree: 'M24 5l-9 12h5l-7 9h6l-8 10h26l-8-10h6l-7-9h5z M24 36v7',
+	mdiFlowerOutline: 'M24 42V25 M24 31c0-6-4-10-11-10 0 7 4 10 11 10z M24 27c0-7 4-12 12-12 0 8-5 12-12 12z M14 42h20',
+	mdiHomeHeart: 'M7 22L24 8l17 14 M11 19v22h26V19 M24 35s-6.5-3.8-6.5-8a3.3 3.3 0 0 1 6.5-1.3 3.3 3.3 0 0 1 6.5 1.3c0 4.2-6.5 8-6.5 8z',
+	mdiCity: 'M5 42h38 M9 42V20h10v22 M19 42V9h12v33 M31 42V24h9v18 M13 25h2 M13 31h2 M13 37h2 M23 14h4 M23 20h4 M23 26h4 M23 32h4 M34 29h3 M34 35h3',
+};
+const lineIcon = ic => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 48 48" fill="none" stroke="${C.teal}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${LINE_ICONS[ic]}"/></svg>`;
 const iconSvg = (p, color = C.tealInk) => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="${C.tealSoft}"/><path d="${p}" fill="${color}" transform="translate(16 16) scale(1.333)"/></svg>`;
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${C.teal}"/><text x="32" y="44" text-anchor="middle" font-family="Jost, Arial, sans-serif" font-size="36" font-weight="300" fill="#fff">Z</text></svg>`;
 
@@ -439,7 +450,7 @@ async function assets() {
 	await fs.writeFile(path.join(dst, 'img', 'favicon.svg'), favicon);
 	await fs.writeFile(path.join(dst, 'img', 'pins', 'projekt.svg'), pinMain);
 	for (const ic of new Set(D.pois.map(p => p.icon))) await fs.writeFile(path.join(dst, 'img', 'pins', `${ic}.svg`), pinPoi(mdiPath(ic)));
-	for (const [ic] of BENEFITS) await fs.writeFile(path.join(dst, 'img', 'icons', `${ic}.svg`), iconSvg(mdi[ic]));
+	for (const [ic] of BENEFITS) await fs.writeFile(path.join(dst, 'img', 'icons', `${ic}.svg`), LINE_ICONS[ic] ? lineIcon(ic) : iconSvg(mdi[ic]));
 
 	const opt = JSON.parse(await fs.readFile(path.join(OUT, '_data', 'do-map-main-options.json'), 'utf8'));
 	const main = { position: P.geo, icon: IMG('pins/projekt.svg'), title: P.name, content: `<div class="addressCard"><div class="logo">${logo()}</div><p>${esc(P.place)}, parc. č. ${P.parcel}<br>${P.zip} ${esc(P.place)}</p><a href="https://mapy.cz/zakladni?x=${P.geo.lng}&y=${P.geo.lat}&z=17" target="_blank" rel="noopener">Navigovat <i class="mdi mdi-chevron-right"></i></a></div>` };
