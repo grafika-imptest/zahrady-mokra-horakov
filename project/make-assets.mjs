@@ -39,4 +39,4 @@ console.log('assets ok');
 for (const w of [1440, 800]) ff(path.join(ROOT, 'project/brand/k-keramika/koupelna.jpg'), `scale=${w}:-2`, path.join(OUT, `partner-kk-${w}.webp`));
 
 // Ilustrační lifestyle fotky z Magnificu (procházka lesem, samotný les — bez domů: vizualizace domů jsou jen od architekta) — project/brand/lifestyle/
-for (const [id, f] of [['les', 'les-b.png'], ['lesni', 'les-c.png']]) for (const w of [1440, 800]) ff(path.join(ROOT, 'project/brand/lifestyle', f), `scale=${w}:-2`, path.join(OUT, `life-${id}-${w}.webp`));
+for (const [id, f] of [['les', 'les-b.png'], ['lesni', 'les-c.png'], ['domov', 'domov-b.png']]) for (const w of [1440, 800]) ff(path.join(ROOT, 'project/brand/lifestyle', f), `scale=${w}:-2`, path.join(OUT, `life-${id}-${w}.webp`));
