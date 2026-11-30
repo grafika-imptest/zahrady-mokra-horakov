@@ -75,6 +75,23 @@
 		btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-view'), true); }); });
 	});
 
+	/* Formulář nad patičkou: vyříznutá zástupná makléřka vedle karty kontaktu (karta vzniká až po načtení) */
+	(function () {
+		var tries = 0;
+		(function wait() {
+			var sec = document.querySelector('section.rfLead'), card = sec && sec.querySelector('.rfLead__card');
+			if (!card) { if (++tries < 40) setTimeout(wait, 150); return; }
+			if (sec.querySelector('.zmhAgentCut')) return;
+			var img = document.createElement('img');
+			img.className = 'zmhAgentCut';
+			img.alt = '';
+			img.src = (document.querySelector('link[href*="/project/project.css"]').getAttribute('href') || '').replace('project.css', 'img/makler.webp');
+			card.parentNode.insertBefore(img, card);
+			card.parentNode.classList.add('zmhAgentCol');
+			sec.classList.add('zmhHasAgent');
+		})();
+	})();
+
 	/* Poptávka z detailu domu: tlačítko „Mám zájem“ posune k formuláři a zaměří první pole */
 	$$('a[href="#rf-visit-form"]').forEach(function (a) {
 		a.addEventListener('click', function () {
