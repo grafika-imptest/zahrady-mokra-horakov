@@ -408,3 +408,6 @@ html.rf-on section.benefits .benefitsBox picture img { width: 64px !important; h
 .zmhPartner__img figcaption { position: absolute; left: 16px; bottom: 16px; padding: 6px 12px; border-radius: 999px; background: rgb(255 255 255 / .9); font-size: 1.2rem; color: #44514e; }
 @media (max-width: 959px) { .zmhPartner__img { min-height: 0; aspect-ratio: 4 / 3; } }
 @media (max-width: 479px) { .zmhPartner__brands { gap: 8px; } .zmhPartner__brands li { height: 46px; padding: 0 10px; } .zmhPartner__brands img { height: 22px; max-width: 96px; } }
+.zmhSit__dim path { fill: none; stroke: #8a9894; stroke-width: 1.2; }
+.zmhSit__dim text { font-size: 14px; fill: #56635f; text-anchor: middle; }
+.zmhParams dd small.zmhSrc { display: block; font-size: 1.15rem; font-weight: 400; color: #7a8784; }

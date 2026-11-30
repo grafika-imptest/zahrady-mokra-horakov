@@ -5,7 +5,8 @@
 //   - exteriéry 01/02_resize_sml.jpeg (Filip, 18. 11. 2026), interiér kuchyně 1-1…1-13 (ilustrativní)
 //   - K-Keramika nabídka (zařizovací předměty, obklady, dlažby, podlahy, dveře) — NÁKUPNÍ CENY SE NEZVEŘEJŇUJÍ
 //   - CN kuchyně 4. 9. 2026 — kuchyně NENÍ v ceně domu (ceny se nezveřejňují)
-// NEPOUŽITO jako aktuální data: Archiv (REV01/2023, DUR), POPIS ZÁMĚRU 4X2RD (.docx), IMG_1044.HEIC (nečitelné).
+// NEPOUŽITO jako aktuální data: Archiv (REV01/2023, DUR), POPIS ZÁMĚRU 4X2RD (.docx).
+//   - IMG_1044.HEIC = ruční náčrt řezu ulicí: pořadí domů 6 5 | 4 3 | 2 1, výšky podlah, rozestupy 16 m a 8 m
 // Hodnota KD = „K DOPLNĚNÍ“ → na webu viditelně označeno; seznam v README a docs/PRO-KODERA.md.
 
 export const KD = 'K DOPLNĚNÍ';
@@ -49,6 +50,8 @@ export const houses = [1, 2, 3, 4, 5, 6].map(n => {
 	return {
 		n, code, slug: `dum-so-0${n}`, pair, type,
 		verified: pair === 1, // REV03 je výkres prvního páru
+		// výška podlahy 1. NP (m n. m., Bpv) — ruční náčrt řezu ulicí IMG_1044.HEIC; SO.01/02 sedí s REV03 (±0,000 / +0,250)
+		level: { 1: 315.55, 2: 315.80, 3: 315.95, 4: 316.55, 5: 317.30, 6: 317.90 }[n],
 		dispo: '5+kk',
 		floor1: sum(ROOMS_1NP), floor2: sum(ROOMS_2NP), area: Math.round((sum(ROOMS_1NP) + sum(ROOMS_2NP)) * 10) / 10,
 		rooms1: ROOMS_1NP, rooms2: ROOMS_2NP,
