@@ -69,7 +69,7 @@ function situation({ compact = false, current = null } = {}) {
 	const areas = H.map(h => `<a href="${houseUrl(h)}" class="zmhViz__house${current && current.n === h.n ? ' is-current' : ''}" data-house="${h.n}" aria-label="Dům ${h.code}, ${h.dispo}, ${num(h.area)} m², zahrada"><polygon points="${poly(h.n)}"/></a>`).join('');
 	const svg = `<svg class="zmhViz__svg" viewBox="${VB.join(' ')}" role="img" aria-labelledby="zmhVizT"><title id="zmhVizT">Vizualizace rodinných domů SO.01 až SO.06 — vyberte dům</title>
 <image href="${viz('ext1')}" x="0" y="0" width="1280" height="853" preserveAspectRatio="none"/>
-<g class="zmhViz__off" aria-hidden="true"><rect x="290" y="198" width="150" height="30" rx="15"/><text x="365" y="218">SO.07–08 · mimo nabídku</text></g>
+<g class="zmhViz__off" aria-hidden="true"><rect x="262" y="196" width="206" height="32" rx="16"/><text x="365" y="212">SO.07–08 · mimo nabídku</text></g>
 ${areas}</svg>`;
 	const card = h => `<div class="zmhViz__card" data-card="${h.n}" hidden><div class="zmhViz__cardHead"><strong>${h.code}</strong><span>Rodinný dům ${h.dispo}</span></div><ul class="zmhViz__rows"><li><span>Dispozice</span><b>${h.dispo}</b></li><li><span>Podlahová plocha</span><b>${m2(h.area)}</b></li><li><span>Podlaží</span><b>2 + zahrada</b></li><li><span>Zahrada</span><b>${KD()}</b></li><li><span>Cena</span><b>${KD()}</b></li><li><span>Stav</span><b>${KD()}</b></li></ul><a class="zmhViz__go" href="${houseUrl(h)}">Detail domu<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>`;
 	return `<div class="zmhViz${compact ? ' zmhViz--compact' : ''}"><p class="zmhViz__hint"><span class="t-mouse">Najeďte na dům a kliknutím zobrazíte jeho detail</span><span class="t-touch">Klepněte na dům — zobrazí se jeho karta</span></p>

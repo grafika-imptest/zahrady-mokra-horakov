@@ -490,3 +490,8 @@ section.footerMain a.logo .zmhLogoImg { height: 46px; }
 html.rf-on .zmhHeroH1 .zmhHeroH1__a { font-weight: 500 !important; }
 html.rf-on p.subtitle, html.rf-on .subtitle { font-weight: 600 !important; }
 html.rf-on .zmhIntro__facts span, html.rf-on .newsExtractCard__meta, html.rf-on .pageConBox__distance { font-weight: 400 !important; }
+
+/* Výběr domu: vizualizace přes celou šířku okna (do krajů), text a poznámka zůstávají v kontejneru */
+.zmhViz__scroll { width: 100vw; margin-left: calc(50% - 50vw); border-radius: 0 !important; box-shadow: none; }
+html.rf-on section.zmhSitSection { overflow-x: clip; }
+.zmhViz__off text { font-size: 14px; font-weight: 500; letter-spacing: .01em; dominant-baseline: middle; }
