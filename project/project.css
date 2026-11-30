@@ -605,3 +605,13 @@ html.rf-on :is(a.button, button.button, .button, .uk-button, .submitPack, input[
 html.rf-on .submitPack:hover input { color: #fff !important; }
 html.rf-on .flatCard .cardFoot .button:is(:hover, :focus-visible) { background: transparent !important; border-color: transparent !important; color: var(--zmh-crows) !important; }
 html.rf-on .flatCard .cardFoot .button:is(:hover, :focus-visible) :is(span, i) { color: var(--zmh-crows) !important; }
+/* Karty domů: spodní část (název, parametry, cena, detail) v tmavé brand zelené, písmo inverzně */
+html.rf-on .zmhHouseCard { overflow: hidden; }
+html.rf-on .zmhHouseCard .title, html.rf-on .zmhHouseCard .cardFoot { background: var(--zmh-teal-dark) !important; margin: 0 !important; padding-left: 24px !important; padding-right: 24px !important; }
+html.rf-on .zmhHouseCard .title { padding-top: 22px !important; padding-bottom: 6px !important; }
+html.rf-on .zmhHouseCard .cardFoot { padding-bottom: 22px !important; border-top: 0 !important; }
+html.rf-on .zmhHouseCard .title h3, html.rf-on .zmhHouseCard .title p, html.rf-on .zmhHouseCard .title p span, html.rf-on .zmhHouseCard .cardFoot .price { color: #fff !important; }
+html.rf-on .zmhHouseCard .title p span::before, html.rf-on .zmhHouseCard .title p span::after { background-color: rgb(255 255 255 / .6) !important; color: rgb(255 255 255 / .6) !important; }
+html.rf-on .zmhHouseCard .cardFoot .button, html.rf-on .zmhHouseCard .cardFoot .button :is(span, i) { color: #fff !important; border-color: #fff !important; text-decoration-color: #fff !important; }
+html.rf-on .zmhHouseCard .cardFoot .button:is(:hover, :focus-visible), html.rf-on .zmhHouseCard .cardFoot .button:is(:hover, :focus-visible) :is(span, i) { color: #8fd6d4 !important; }
+html.rf-on .zmhHouseCard .cardFoot .price mark.zmhKd { background: var(--zmh-kd-bg) !important; }

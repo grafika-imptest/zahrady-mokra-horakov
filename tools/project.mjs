@@ -220,7 +220,7 @@ ${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autopla
 <div class="newsExtract__grid uk-visible@m">${D.news.map(n => `<div>${newsCard(n, 'newsExtractCard')}</div>`).join('')}</div><div class="uk-hidden@m" data-uk-slider><div class="uk-position-relative"><div class="uk-slider-container uk-light"><div class="uk-slider-items uk-grid-medium">${D.news.map(n => `<div class="uk-width-1-2@s uk-width-4-5">${newsCard(n, 'newsExtractCard')}</div>`).join('')}</div></div></div><ul class="uk-slider-nav uk-dotnav uk-flex-center uk-margin"></ul></div>
 <p class="newsExtract__more"><a href="${u('/aktuality/')}" class="button">Všechny aktuality<i class="mdi mdi-chevron-right"></i></a></p></div></div></section>`;
 
-	setMain(root, hero + intro + benefitsSection() + sit + typ + gallery + partnerSection() + loc + dev + news);
+	setMain(root, hero + intro + benefitsSection() + sit + gallery + partnerSection() + loc + dev + news);
 	root.querySelector('body').setAttribute('class', 'frontend-homepage');
 }
 
