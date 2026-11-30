@@ -124,7 +124,7 @@ export const palette = {
 	tealDark: '#135a55',
 	tealSoft: '#e7f2ef',
 	tealInk: '#176a63',   // text na světlém pozadí (6,0:1)
-	crows: '#138f8f',     // tyrkys loga CROWS REAL ESTATE — jen drobné akcenty
+	crows: '#118d8f',     // světlejší zelená z loga CROWS REAL ESTATE — hover výhod
 	ink: '#1f2d2c',       // tmavý text (antracit loga CROWS)
 	mist: '#f4f8f7',      // vzdušné světlé pozadí
 	sand: '#c8b693',      // teplý akcent (dřevo, tašky)

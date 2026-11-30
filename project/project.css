@@ -589,3 +589,9 @@ html.rf-on .zmhViz__title p { margin: 14px 0 0; font-size: 1.35rem !important; f
 .zmhSitSection--hero { padding-top: 0 !important; }
 .zmhSitSection--hero .zmhViz__hint { display: none !important; }
 html.rf-on .zmhViz__title h1 { text-transform: none !important; letter-spacing: -0.02em !important; }
+/* Výhody: při najetí světlejší zelená z loga CROWS (#118d8f) */
+:root { --zmh-crows: #118d8f; }
+@media (hover: hover) and (min-width: 960px) {
+	.zmhBenefit:is(:hover, :focus-visible) { background: var(--zmh-crows) !important; }
+	html.rf-on .zmhBenefit:is(:hover, :focus-visible) p { color: #fff !important; font-weight: 400 !important; }
+}
