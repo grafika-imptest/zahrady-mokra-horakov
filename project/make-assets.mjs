@@ -38,5 +38,5 @@ console.log('assets ok');
 // Partner K-Keramika: fotka koupelny z k-keramika.cz (stažena 30. 11. 2026, project/brand/k-keramika/)
 for (const w of [1440, 800]) ff(path.join(ROOT, 'project/brand/k-keramika/koupelna.jpg'), `scale=${w}:-2`, path.join(OUT, `partner-kk-${w}.webp`));
 
-// Ilustrační lifestyle fotky z Magnificu (rodina na zahradě, procházka lesem) — project/brand/lifestyle/
-for (const [id, f] of [['rodina', 'rodina-b.png'], ['les', 'les-b.png']]) for (const w of [1440, 800]) ff(path.join(ROOT, 'project/brand/lifestyle', f), `scale=${w}:-2`, path.join(OUT, `life-${id}-${w}.webp`));
+// Ilustrační lifestyle fotky z Magnificu (procházka lesem, samotný les — bez domů: vizualizace domů jsou jen od architekta) — project/brand/lifestyle/
+for (const [id, f] of [['les', 'les-b.png'], ['lesni', 'les-c.png']]) for (const w of [1440, 800]) ff(path.join(ROOT, 'project/brand/lifestyle', f), `scale=${w}:-2`, path.join(OUT, `life-${id}-${w}.webp`));

@@ -114,9 +114,9 @@ export const pois = [
 export const brno = { name: 'Brno, náměstí Svobody', lat: 49.19516, lng: 16.60790 };
 
 export const news = [
-	{ slug: 'pripravujeme-prodej', date: '2026-11-30', title: 'Připravujeme prodej šesti rodinných domů', perex: 'Projekt Zahrady Mokrá–Horákov vstupuje do přípravy prodeje. Brzy zveřejníme ceny, stav domů a termín dne otevřených dveří.', img: 'ext1', kd: true },
-	{ slug: 'provadeci-dokumentace', date: '2026-11-11', title: 'Hotová prováděcí dokumentace', perex: 'Revize 03 dokumentace pro provedení stavby upřesnila dispozice obou podlaží, materiály a technické zázemí domů.', img: 'ext2', kd: true },
-	{ slug: 'partner-k-keramika', date: '2026-11-19', title: 'Interiéry s partnerem K-Keramika', perex: 'Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří připravuje K-Keramika.', img: 'int2', kd: true },
+	{ slug: 'pripravujeme-prodej', date: '2026-11-30', title: 'Připravujeme prodej šesti rodinných domů', perex: 'Projekt Zahrady Mokrá–Horákov vstupuje do přípravy prodeje. Brzy zveřejníme ceny, stav domů a termín dne otevřených dveří.', img: 'ext1', tag: 'Prodej', kd: true },
+	{ slug: 'provadeci-dokumentace', date: '2026-11-11', title: 'Hotová prováděcí dokumentace', perex: 'Revize 03 dokumentace pro provedení stavby upřesnila dispozice obou podlaží, materiály a technické zázemí domů.', img: 'ext2', tag: 'Projekt', kd: true },
+	{ slug: 'partner-k-keramika', date: '2026-11-19', title: 'Interiéry s partnerem K-Keramika', perex: 'Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří připravuje K-Keramika.', img: 'int2', tag: 'Partneři', kd: true },
 ];
 
 export const palette = {

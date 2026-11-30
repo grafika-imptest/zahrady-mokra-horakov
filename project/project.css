@@ -309,7 +309,9 @@ section.zmhDetail { padding: var(--rf-section-y, 64px) 0; }
 .rfNewsGrid { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 @media (max-width: 959px) { .rfNewsGrid { grid-template-columns: 1fr; } section.newsExtract .rfNewsGrid { grid-template-columns: 1fr !important; } }
 .newsExtract__more { margin-top: 32px; text-align: center; }
-.pageConBox picture img, .newsExtractCard picture img { width: 100%; aspect-ratio: 4 / 3; height: auto !important; object-fit: cover; }
+.pageConBox picture img { width: 100%; aspect-ratio: 4 / 3; height: auto !important; object-fit: cover; }
+section.newsExtract .newsExtractCard > picture { display: block; overflow: hidden; }
+section.newsExtract .newsExtractCard > picture img { width: 100%; height: 100%; object-fit: cover; }
 .rfAvatar { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--zmh-teal); color: #fff; font-size: 4.4rem; flex: none; }
 section.topContact .entityBox .rfAvatar { margin: 0 24px 0 0; }
 section.topContact .entityBox { display: flex; align-items: center; }
