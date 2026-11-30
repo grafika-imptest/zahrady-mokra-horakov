@@ -335,3 +335,18 @@ section.homepageGallery .galleryColumn__heading { margin-bottom: 24px; }
 section.homepageGallery .galleryColumn__heading .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Jost', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
 section.homepageGallery .galleryColumn__heading h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; color: var(--zmh-ink); }
 section.zmhDevTeaser { padding-top: var(--rf-section-y, 80px); }
+
+/* Nadpis úvodu: dva řádky „Bydlení u lesa / se zahradou“ — nikdy nezalomit uvnitř řádku
+   (šablona omezuje šířku textového bloku i nadpisu → dřív 3 řádky a „u“ na konci řádku) */
+html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__copyInner { width: min(76rem, 100%) !important; max-width: none !important; }
+html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__copy h1.zmhHeroH1 {
+	width: auto !important; max-width: none !important; white-space: normal !important;
+	font-size: clamp(3.4rem, 9.4vw, 8.6rem) !important; line-height: 1.04 !important;
+}
+.zmhHeroH1 > span { display: block; white-space: nowrap; }
+.zmhHeroH1__b { font-weight: 300 !important; }
+html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__lead { max-width: 52rem; }
+@media (min-width: 960px) { html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__copy h1.zmhHeroH1 { font-size: clamp(5.6rem, 5.6vw, 9rem) !important; } }
+/* Karty domů: plocha s půdorysy nepřetéká do mezery mezi kartami (padding se počítal navíc k šířce) */
+.zmhHouseCard .zmhCardPics { box-sizing: border-box !important; width: 100% !important; max-width: 100% !important; border-radius: var(--rf-radius-lg, 20px) var(--rf-radius-lg, 20px) 0 0; overflow: hidden; }
+.zmhHouseCard { overflow: hidden; }
