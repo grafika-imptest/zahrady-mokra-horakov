@@ -350,3 +350,43 @@ html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__lead { max-width: 52r
 /* Karty domů: plocha s půdorysy nepřetéká do mezery mezi kartami (padding se počítal navíc k šířce) */
 .zmhHouseCard .zmhCardPics { box-sizing: border-box !important; width: 100% !important; max-width: 100% !important; border-radius: var(--rf-radius-lg, 20px) var(--rf-radius-lg, 20px) 0 0; overflow: hidden; }
 .zmhHouseCard { overflow: hidden; }
+
+/* --- Úvod: sekce O projektu s fotkou ------------------------------------------- */
+section.zmhIntro { padding: clamp(56px, 7vw, 112px) 0; background: linear-gradient(180deg, #fff 0%, var(--zmh-mist) 100%); }
+.zmhIntro .zmhIntro__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
+.zmhIntro h2 { margin: 0 0 20px !important; }
+.zmhIntro__text .editableBlock p { font-size: 1.65rem; line-height: 1.7; color: #33413f; }
+.zmhIntro__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 28px 0 32px; padding: 20px 0; list-style: none; border-top: 1px solid #d6e4e0; border-bottom: 1px solid #d6e4e0; }
+.zmhIntro__facts li { display: grid; gap: 4px; padding: 0 14px; border-left: 1px solid #d6e4e0; }
+.zmhIntro__facts li:first-child { padding-left: 0; border-left: 0; }
+.zmhIntro__facts strong { font: 300 3.4rem/1 'Jost', sans-serif; color: var(--zmh-teal-dark); letter-spacing: -0.01em; }
+.zmhIntro__facts span { font-size: 1.25rem; line-height: 1.35; color: #56635f; }
+.zmhIntro__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin: 0; }
+.zmhIntro__link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 1.5rem; color: var(--rf-green-ink); text-decoration: none; }
+.zmhIntro__link:hover { color: var(--zmh-teal-dark); text-decoration: underline; }
+.zmhIntro__media { position: relative; margin: 0 0 40px; padding: 0 0 0 0; }
+.zmhIntro__main { display: block; overflow: hidden; border-radius: 28px; box-shadow: 0 30px 60px -30px rgb(16 40 38 / .45); }
+.zmhIntro__main img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .8s ease; }
+.zmhIntro__main:hover img { transform: scale(1.03); }
+.zmhIntro__inset { position: absolute; left: -48px; bottom: -40px; width: 42%; overflow: hidden; border: 8px solid #fff; border-radius: 22px; box-shadow: 0 20px 40px -20px rgb(16 40 38 / .5); }
+.zmhIntro__inset img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.zmhIntro__badge { position: absolute; top: 24px; right: 24px; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 999px; background: rgb(255 255 255 / .92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 10px 30px -12px rgb(16 40 38 / .35); }
+.zmhIntro__badge .mdi { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--zmh-teal); color: #fff; font-size: 2.2rem; }
+.zmhIntro__badge span { display: grid; font-size: 1.25rem; line-height: 1.3; color: #56635f; }
+.zmhIntro__badge b { font-size: 1.5rem; font-weight: 500; color: var(--zmh-ink); }
+@media (max-width: 1199px) { .zmhIntro__inset { left: -20px; } }
+@media (max-width: 959px) {
+	.zmhIntro .zmhIntro__grid { grid-template-columns: 1fr; }
+	.zmhIntro__media { order: -1; margin: 0 0 48px; }
+	.zmhIntro__inset { left: auto; right: 16px; bottom: -36px; width: 40%; border-width: 6px; }
+}
+@media (max-width: 639px) {
+	.zmhIntro__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+	.zmhIntro__facts li:nth-child(3) { padding-left: 0; border-left: 0; }
+	.zmhIntro__badge { top: 14px; right: 14px; padding: 8px 14px 8px 8px; }
+	.zmhIntro__badge .mdi { width: 32px; height: 32px; font-size: 1.8rem; }
+}
+
+/* --- Výhody: liniové ikony bez podkladu ------------------------------------------ */
+html.rf-on section.benefits .benefitsBox picture { background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+html.rf-on section.benefits .benefitsBox picture img { width: 64px !important; height: 64px !important; }
