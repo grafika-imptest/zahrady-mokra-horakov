@@ -640,3 +640,20 @@ html.rf-on .zmhHouseCard .cardFoot .price { color: var(--zmh-teal-dark) !importa
 html.rf-on .zmhHouseCard .cardFoot .button, html.rf-on .zmhHouseCard .cardFoot .button :is(span, i) { color: var(--zmh-teal-dark) !important; border-color: var(--zmh-teal-dark) !important; text-decoration: none !important; }
 html.rf-on .zmhHouseCard .cardFoot .button span { border-bottom: 0 !important; text-decoration: none !important; }
 html.rf-on .zmhHouseCard .cardFoot .button:is(:hover, :focus-visible), html.rf-on .zmhHouseCard .cardFoot .button:is(:hover, :focus-visible) :is(span, i) { color: var(--zmh-crows) !important; background: transparent !important; }
+
+/* --- Zástupná makléřka (Magnific, vyříznutá) ------------------------------------ */
+html.rf-on section.rfLead.zmhHasAgent { overflow: hidden; padding-bottom: 0 !important; }
+html.rf-on section.rfLead.zmhHasAgent .content { align-items: flex-end; }
+.zmhAgentCol { position: relative; display: flex !important; align-items: flex-start; justify-content: flex-end; min-height: 560px; }
+.zmhAgentCut { position: absolute; left: 0; bottom: 0; z-index: 1; height: 560px; width: auto; max-width: none; filter: drop-shadow(0 20px 30px rgb(0 0 0 / .25)); }
+html.rf-on .zmhAgentCol .rfLead__card { position: relative; z-index: 2; width: min(380px, 58%); margin: 40px 0 auto auto !important; }
+@media (max-width: 1199px) { .zmhAgentCol { min-height: 480px; } .zmhAgentCut { height: 480px; left: -20px; } }
+@media (max-width: 959px) {
+	.zmhAgentCol { min-height: 0; flex-direction: column; align-items: center; margin-top: 24px; }
+	.zmhAgentCut { position: relative; left: auto; height: 340px; order: 2; margin-top: -10px; }
+	html.rf-on .zmhAgentCol .rfLead__card { width: 100%; margin: 0 !important; order: 1; }
+}
+.zmhAgentAvatar { display: block; flex: none; width: 112px; height: 112px; overflow: hidden; border-radius: 50%; background: var(--zmh-soft); }
+.zmhAgentAvatar img { display: block; width: 100%; height: auto; transform: translateY(6%) scale(1.7); transform-origin: 50% 8%; }
+.zmhAgentAvatar--sm { width: 72px; height: 72px; }
+section.topContact .entityBox .zmhAgentAvatar { margin-right: 24px; }

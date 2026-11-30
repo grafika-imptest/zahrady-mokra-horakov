@@ -309,8 +309,8 @@ function kontakty(root) {
 	const t = tc.querySelector('.text');
 	t.querySelector('h1').set_content('Chcete vědět víc?');
 	t.querySelector('p.subtitle').set_content('Rádi vám domy představíme a domluvíme prohlídku.');
-	t.querySelector('.entityBox picture')?.replaceWith(`<span class="rfAvatar" aria-hidden="true"><i class="mdi mdi-account-tie"></i></span>`);
-	t.querySelector('.entityBox .content').set_content(`<h3>Prodejce ${KD()}</h3><p class="subtitle">Prodej zastoupí realitní kancelář — zatím není vybraná.</p><p>Jméno, telefon a e-mail makléře doplníme.</p>`);
+	t.querySelector('.entityBox picture')?.replaceWith(`<span class="zmhAgentAvatar"><img src="${IMG('makler.webp')}" alt="" loading="lazy"></span>`);
+	t.querySelector('.entityBox .content').set_content(`<h3>Jméno makléře</h3><p class="subtitle">Realitní specialista · K DOPLNĚNÍ</p><p>Prodej zastoupí realitní kancelář ${KD()} Fotografie je zástupná.</p>`);
 	t.querySelector('.bottom').set_content(`<strong>${esc(P.developer.name)}</strong><span>${esc(P.developer.address)}</span><span>${esc(P.brand.name)} · ${esc(P.brand.claim)}</span>`);
 	tc.querySelector('.mapWrapper').set_content(mapDiv('kontakty'));
 	const fcol = root.querySelectorAll('section.form .content > div > div')[1];
@@ -366,7 +366,7 @@ ${h.verified ? '' : `<p class="zmhWarn"><i class="mdi mdi-alert-outline" aria-hi
 	const msg = bo.querySelector('textarea'); if (msg) msg.set_content(`Dobrý den, mám zájem o dům ${h.code}. Prosím o zaslání ceny a termínu prohlídky.`);
 	const box = bo.querySelector('.colleagueBox');
 	box.querySelector('.companyLogo').set_content(logo());
-	box.querySelector('.colleagueBoxTop').set_content(`<div class="uk-grid-small" data-uk-grid><div class="uk-width-auto"><span class="rfAvatar" aria-hidden="true"><i class="mdi mdi-account-tie"></i></span></div><div class="uk-width-expand"><div class="about"><h3>Prodejce</h3><p class="perex">Realitní kancelář ${KD()}</p></div></div></div>`);
+	box.querySelector('.colleagueBoxTop').set_content(`<div class="uk-grid-small" data-uk-grid><div class="uk-width-auto"><span class="zmhAgentAvatar zmhAgentAvatar--sm"><img src="${IMG('makler.webp')}" alt="" loading="lazy"></span></div><div class="uk-width-expand"><div class="about"><h3>Jméno makléře</h3><p class="perex">Realitní kancelář ${KD()}</p></div></div></div>`);
 	const boHtml = bo.outerHTML;
 
 	const others = H.filter(y => y !== h);
