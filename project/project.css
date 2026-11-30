@@ -600,3 +600,8 @@ section.zmhIntro { background: var(--zmh-mist) !important; }
 .zmhIntro__inset { border: 14px solid var(--zmh-mist) !important; border-radius: 30px !important; box-shadow: 0 24px 40px -22px rgb(16 40 38 / .35) !important; }
 .zmhIntro__inset img { border-radius: 16px; }
 @media (max-width: 959px) { .zmhIntro__inset { border-width: 10px !important; border-radius: 24px !important; } .zmhIntro__inset img { border-radius: 14px; } }
+/* Hover všech tlačítek: světlejší zelená z loga CROWS (jako výhody) */
+html.rf-on :is(a.button, button.button, .button, .uk-button, .submitPack, input[type="submit"], .footerCta, .button-main, .zmhViz__go, .rfMobileBar a.is-main, .zmhViewBar__switch button[aria-pressed="false"]):is(:hover, :focus-visible) { background: var(--zmh-crows) !important; border-color: var(--zmh-crows) !important; color: #fff !important; }
+html.rf-on .submitPack:hover input { color: #fff !important; }
+html.rf-on .flatCard .cardFoot .button:is(:hover, :focus-visible) { background: transparent !important; border-color: transparent !important; color: var(--zmh-crows) !important; }
+html.rf-on .flatCard .cardFoot .button:is(:hover, :focus-visible) :is(span, i) { color: var(--zmh-crows) !important; }
