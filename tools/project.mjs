@@ -47,38 +47,33 @@ const logo = (light = false) => `<span class="zmhLogo${light ? ' zmhLogo--light'
 const crows = (claim = true) => `<span class="zmhCrows"><img src="${IMG('brand/crows.webp')}" alt="CROWS REAL ESTATE" width="140" height="113" loading="lazy">${claim ? `<span class="zmhCrows__claim">${esc(P.brand.claim)}</span>` : ''}</span>`;
 
 // ---------------------------------------------------------------------------- //
-// Situace: interaktivní výběr SO.01–SO.06 (schéma podle D09.02, orientační)
+// Výběr domu ve vizualizaci (princip „Vyberte si byt přímo v domě“ šablony Brave Development):
+// obrysy domů nad leteckou vizualizací exteriéru 01 (1280×853 px), při najetí zvýraznění + karta domu
+// (jako bytyzastavka.cz), klik = detail domu. Obrysy odečtené z obrázku (tools/zmh, mřížka 10 px).
+// Pořadí: zleva SO.07/08 (mimo nabídku) · SO.06/05 · SO.04/03 · SO.02/01 — potvrzeno náčrtem řezu ulicí
+// (IMG_1044) a výškami podlah (SO.01 nejníž, u napojení na stávající ulici).
 // ---------------------------------------------------------------------------- //
-// Páry zleva (západ) doprava (východ, napojení na stávající ulici): SO.07/08 · SO.05/06 · SO.03/04 · SO.01/02
-// V páru: SO01 = východní polovina (výkres REV03 „SO02 | SO01“) — u ostatních párů K OVĚŘENÍ.
-// rozestupy podle náčrtu řezu ulicí (IMG_1044): SO.05/04 = 16 m (obratiště), SO.03/02 = 8 m; pár ≈ 10,75 m
-const PAIR_X = { 4: 30, 3: 250, 2: 650, 1: 930 };
+const HOUSE_POLY = {
+	6: [[465.5, 420], [460.5, 332], [483.8, 307.5], [572.5, 272.5], [585, 287.5], [505.5, 338], [505.5, 436]],
+	5: [[505.5, 436], [505.5, 338], [585, 287.5], [606, 279], [636, 311], [635, 405], [550.5, 441]],
+	4: [[670, 481], [668.8, 382.5], [692.5, 357.5], [771, 316], [790, 332.5], [719.5, 390], [719.5, 496]],
+	3: [[719.5, 496], [719.5, 390], [790, 332.5], [812.5, 323.8], [845, 358.8], [843.8, 480], [771, 494]],
+	2: [[907.5, 568], [902.5, 433.8], [934.5, 407], [995, 358.8], [1022.5, 391], [963.8, 443.8], [963.8, 572]],
+	1: [[963.8, 572], [963.8, 443.8], [1022.5, 391], [1050, 367.5], [1082, 405], [1080, 545], [1027.5, 575]],
+};
+const VB = [150, 170, 1100, 530]; // výřez vizualizace (x, y, šířka, výška)
+const lvl = h => h.level.toFixed(2).replace('.', ',');
 function situation({ compact = false, current = null } = {}) {
-	const W = 1200, Hh = 600, y0 = 210, pw = 160, ph = 230;
-	const half = (h, x) => {
-		const cur = current && current.n === h.n;
-		return `<a href="${houseUrl(h)}" class="zmhSit__house${cur ? ' is-current' : ''}" data-house="${h.n}" aria-label="Dům ${h.code}, ${h.dispo}, ${num(h.area)} m²">
-<rect x="${x}" y="${y0}" width="${pw / 2}" height="${ph * 0.42}" rx="2" class="zmhSit__roof"/><rect x="${x}" y="${y0 + ph * 0.42}" width="${pw / 2}" height="${ph * 0.58}" class="zmhSit__garden"/>
-<text x="${x + pw / 4}" y="${y0 + 52}" class="zmhSit__code">${h.code}</text><text x="${x + pw / 4}" y="${y0 + 150}" class="zmhSit__meta">${num(h.area)} m²</text><text x="${x + pw / 4}" y="${y0 + 172}" class="zmhSit__meta">zahrada</text></a>`;
-	};
-	const pairs = D.pairs.map(({ p, houses: [a, b] }) => half(b, PAIR_X[p]) + half(a, PAIR_X[p] + pw / 2) + `<line x1="${PAIR_X[p] + pw / 2}" y1="${y0}" x2="${PAIR_X[p] + pw / 2}" y2="${y0 + ph}" class="zmhSit__party"/>`).join('');
-	const off = `<g class="zmhSit__off" aria-hidden="true"><rect x="${PAIR_X[4]}" y="${y0}" width="${pw}" height="${ph * 0.42}" rx="2"/><rect x="${PAIR_X[4]}" y="${y0 + ph * 0.42}" width="${pw}" height="${ph * 0.58}" class="g"/><text x="${PAIR_X[4] + pw / 2}" y="${y0 + 46}">SO.07 · SO.08</text><text x="${PAIR_X[4] + pw / 2}" y="${y0 + 150}" class="s">není v nabídce</text></g>`;
-	const trees = Array.from({ length: 26 }, (_, i) => `<circle cx="${30 + i * 46 + (i % 2) * 12}" cy="${520 + (i % 3) * 18}" r="${20 + (i % 4) * 4}"/>`).join('');
-	const svg = `<svg class="zmhSit__svg" viewBox="0 0 ${W} ${Hh}" role="img" aria-labelledby="zmhSitT"><title id="zmhSitT">Situace rodinných domů SO.01 až SO.06</title>
-<rect width="${W}" height="${Hh}" class="zmhSit__bg"/>
-<g class="zmhSit__forest">${trees}</g><text x="${W / 2}" y="${Hh - 14}" class="zmhSit__label">les</text>
-<path d="M60 150 Q 600 118 1080 150 Q 1130 156 1150 190 L 1170 ${Hh}" class="zmhSit__road"/>
-<path d="M60 150 Q 600 118 1080 150" class="zmhSit__roadLine"/>
-<text x="560" y="112" class="zmhSit__label">nová obslužná komunikace (obytná zóna)</text>
-<text x="1135" y="420" class="zmhSit__label" transform="rotate(-84 1135 420)">stávající ulice</text>
-<rect x="${(PAIR_X[3] + pw + PAIR_X[2]) / 2 - 26}" y="160" width="52" height="46" rx="3" class="zmhSit__turn"/><text x="${(PAIR_X[3] + pw + PAIR_X[2]) / 2}" y="232" class="zmhSit__label s">obratiště</text>
-${[[PAIR_X[3] + pw, PAIR_X[2], '16 m'], [PAIR_X[2] + pw, PAIR_X[1], '8 m']].map(([x1, x2, t]) => `<g class="zmhSit__dim"><path d="M${x1} 400H${x2} M${x1} 392v16 M${x2} 392v16"/><text x="${(x1 + x2) / 2}" y="392">${t}</text></g>`).join('')}
-${off}${pairs}
-<g class="zmhSit__north" transform="translate(70 60)"><circle r="22"/><path d="M0 -15 L7 8 L0 3 L-7 8Z"/><text y="40">S</text></g>
-</svg>`;
-	const tips = H.map(h => `<div class="zmhSit__tip" data-tip="${h.n}" hidden><strong>Dům ${h.code}</strong><span>${h.dispo} · ${m2(h.area)}</span><span>Zahrada: ${KD()}</span><span>Cena: ${KD()}</span><span>Stav: ${KD()}</span><em>Klikněte pro detail domu</em></div>`).join('');
-	return `<div class="zmhSit${compact ? ' zmhSit--compact' : ''}"><div class="zmhSit__frame">${svg}${tips}</div>
-<p class="zmhSit__note"><i class="mdi mdi-information-outline" aria-hidden="true"></i> Orientační schéma podle výkresu D09.02 Situace (2. etapa) a náčrtu řezu ulicí (pořadí domů, rozestupy 16 m a 8 m). Přesné rozmístění ${KD('sladit s kartami domů')} Domy SO.07 a SO.08 nejsou předmětem prodeje — zobrazení v situaci je otevřené rozhodnutí klienta.</p></div>`;
+	const poly = n => HOUSE_POLY[n].map(p => p.join(',')).join(' ');
+	const areas = H.map(h => `<a href="${houseUrl(h)}" class="zmhViz__house${current && current.n === h.n ? ' is-current' : ''}" data-house="${h.n}" aria-label="Dům ${h.code}, ${h.dispo}, ${num(h.area)} m², zahrada"><polygon points="${poly(h.n)}"/></a>`).join('');
+	const svg = `<svg class="zmhViz__svg" viewBox="${VB.join(' ')}" role="img" aria-labelledby="zmhVizT"><title id="zmhVizT">Vizualizace rodinných domů SO.01 až SO.06 — vyberte dům</title>
+<image href="${viz('ext1')}" x="0" y="0" width="1280" height="853" preserveAspectRatio="none"/>
+<g class="zmhViz__off" aria-hidden="true"><rect x="290" y="198" width="150" height="30" rx="15"/><text x="365" y="218">SO.07–08 · mimo nabídku</text></g>
+${areas}</svg>`;
+	const card = h => `<div class="zmhViz__card" data-card="${h.n}" hidden><div class="zmhViz__cardHead"><strong>${h.code}</strong><span>Rodinný dům ${h.dispo}</span></div><ul class="zmhViz__rows"><li><span>Dispozice</span><b>${h.dispo}</b></li><li><span>Podlahová plocha</span><b>${m2(h.area)}</b></li><li><span>Podlaží</span><b>2 + zahrada</b></li><li><span>Zahrada</span><b>${KD()}</b></li><li><span>Cena</span><b>${KD()}</b></li><li><span>Stav</span><b>${KD()}</b></li></ul><a class="zmhViz__go" href="${houseUrl(h)}">Detail domu<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>`;
+	return `<div class="zmhViz${compact ? ' zmhViz--compact' : ''}"><p class="zmhViz__hint"><span class="t-mouse">Najeďte na dům a kliknutím zobrazíte jeho detail</span><span class="t-touch">Klepněte na dům — zobrazí se jeho karta</span></p>
+<div class="zmhViz__scroll"><div class="zmhViz__stage">${svg}${H.map(card).join('')}</div></div>
+<p class="zmhViz__note"><i class="mdi mdi-information-outline" aria-hidden="true"></i> Vizualizace je ilustrativní. Domy SO.07 a SO.08 nejsou předmětem prodeje. Pořadí domů podle výkresu D09.02 a náčrtu řezu ulicí, přesné hranice zahrad ${KD()}</p></div>`;
 }
 
 function houseCard(h) {

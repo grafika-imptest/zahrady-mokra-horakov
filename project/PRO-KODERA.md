@@ -93,8 +93,8 @@ Vše v `project/data.mjs`:
   2. NP 74,5 m² (schodiště+chodba 17,2 · koupelna 8,7 · ložnice 17,2 · pokoj 14,0 · pokoj 17,4), celkem 150,1 m².
   **Výkres je jen pro první pár SO.01 + SO.02** – u SO.03–SO.06 je na webu upozornění „typ podle SO.01/02“.
 - **Stav domu**: šablona umí volný / rezervace / prodáno – zatím K DOPLNĚNÍ.
-- **Interaktivní situace** je vlastní SVG (`situation()` v `tools/project.mjs`), ne image mapa šablony: domy jsou odkazy
-  `a.zmhSit__house[data-house]`, tooltip `.zmhSit__tip`. Pořadí párů od východu (napojení na stávající ulici):
+- **Výběr domu** je vlastní SVG nad vizualizací (`situation()` v `tools/project.mjs`, chování `project/project.js`): domy jsou odkazy
+  `a.zmhViz__house[data-house]`, karty `.zmhViz__card`. Pořadí párů od východu (napojení na stávající ulici):
   SO.01/02 · SO.03/04 · SO.05/06 · SO.07/08 (šedě, „není v nabídce“). V páru SO01 = východní polovina podle výkresu
   „SO02 | SO01“. Pořadí domů a rozestupy (16 m mezi SO.05/SO.04 s obratištěm, 8 m mezi SO.03/SO.02) potvrzuje ruční náčrt řezu ulicí (IMG_1044.HEIC), který dává i výšky podlah 1. NP (`level`, m n. m.: SO.01 315,55 · SO.02 315,80 · SO.03 315,95 · SO.04 316,55 · SO.05 317,30 · SO.06 317,90 – ulice klesá k východu). **Přesné rozmístění sladit s kartami domů.**
 - Formuláře nemají backend (statický náhled) – v CMS napojit na poptávky šablony.
@@ -103,8 +103,11 @@ Vše v `project/data.mjs`:
 
 ## 5. Klíčové funkce k zachování
 
-1. **Interaktivní situace** – hover/fokus = karta domu (dispozice, plocha, zahrada, cena, stav), klik = detail, pulzující
-   střechy jako nápověda, v detailu domu zvýrazněný aktuální dům (oranžově). Mobil: vodorovný posun, start u SO.01.
+1. **Výběr domu ve vizualizaci** (princip „Vyberte si byt přímo v domě“ šablony) – letecká vizualizace exteriéru 01 se SVG obrysy
+   šesti domů (`HOUSE_POLY` v `tools/project.mjs`, souřadnice v px obrázku 1280×853, výřez `VB`). Obrysy pulzují jako nápověda,
+   při najetí se dům zvýrazní a v rohu naproti domu vyjede karta (SO.0x, dispozice, plocha, zahrada, cena, stav, Detail domu –
+   inspirace bytyzastavka.cz); klik = detail. Dotyk: 1. klepnutí karta, 2. detail. V detailu domu je aktuální dům oranžově.
+   Při výměně vizualizace je potřeba obrysy přetrasovat.
 2. **Rychlý výběr domu v úvodu** – 6 tlačítek místo vyhledávání bytů (na mobilu pod videem, řeší vrstva úprav).
 3. **Detail domu** – dva půdorysy s lightboxem + tabulky místností, panel parametrů (sticky), CTA „Mám zájem o dům SO.0x“
    → formulář s předvyplněnou zprávou, PDF karta (zatím neaktivní).
