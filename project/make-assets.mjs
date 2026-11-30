@@ -34,3 +34,6 @@ for (const [k, [x1, y1, x2, y2]] of Object.entries(CROP)) {
 }
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log('assets ok');
+
+// Partner K-Keramika: fotka koupelny z k-keramika.cz (stažena 30. 11. 2026, project/brand/k-keramika/)
+for (const w of [1440, 800]) ff(path.join(ROOT, 'project/brand/k-keramika/koupelna.jpg'), `scale=${w}:-2`, path.join(OUT, `partner-kk-${w}.webp`));
