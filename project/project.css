@@ -657,3 +657,25 @@ html.rf-on .zmhAgentCol .rfLead__card { position: relative; z-index: 2; width: m
 .zmhAgentAvatar img { display: block; width: 100%; height: auto; transform: translateY(6%) scale(1.7); transform-origin: 50% 8%; }
 .zmhAgentAvatar--sm { width: 72px; height: 72px; }
 section.topContact .entityBox .zmhAgentAvatar { margin-right: 24px; }
+
+/* Makléřka v2: ukotvená ke spodku sekce (celé tělo), karta kontaktu ZA ní, text karty vždy čitelný */
+html.rf-on section.rfLead.zmhHasAgent { position: relative; }
+html.rf-on section.rfLead.zmhHasAgent .zmhAgentCut { position: absolute; left: auto; right: calc(var(--rf-gutter) + 250px); bottom: 0; z-index: 3; height: min(640px, 92%); }
+.zmhAgentCol { min-height: 520px !important; display: block !important; position: static !important; }
+html.rf-on .zmhAgentCol .rfLead__card { position: relative; z-index: 2; width: 440px !important; max-width: none; margin: 60px 0 0 auto !important; padding: 28px 28px 28px 170px !important; }
+html.rf-on .zmhAgentCol .rfLead__card a { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--zmh-ink) !important; font-weight: 500; text-decoration: none; }
+html.rf-on .zmhAgentCol .rfLead__card a svg { color: var(--zmh-teal); }
+.zmhAgentNote { font-size: 1.3rem !important; }
+@media (max-width: 1199px) {
+	html.rf-on section.rfLead.zmhHasAgent .zmhAgentCut { right: calc(var(--rf-gutter) + 200px); height: min(540px, 80%); }
+	html.rf-on .zmhAgentCol .rfLead__card { width: 380px !important; padding-left: 140px !important; }
+}
+@media (max-width: 959px) {
+	.zmhAgentCol { min-height: 0 !important; padding-bottom: 360px; }
+	html.rf-on .zmhAgentCol .rfLead__card { width: 100% !important; margin: 24px 0 0 !important; padding: 22px !important; }
+	html.rf-on section.rfLead.zmhHasAgent .zmhAgentCut { right: 50%; transform: translateX(50%); height: 360px; }
+}
+@media (min-width: 960px) and (max-width: 1279px) {
+	html.rf-on section.rfLead.zmhHasAgent .zmhAgentCut { right: var(--rf-gutter); height: 320px; }
+	html.rf-on .zmhAgentCol .rfLead__card { width: 100% !important; max-width: 380px; padding: 24px !important; margin-top: 40px !important; }
+}

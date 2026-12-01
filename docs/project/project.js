@@ -86,7 +86,7 @@
 			img.className = 'zmhAgentCut';
 			img.alt = '';
 			img.src = (document.querySelector('link[href*="/project/project.css"]').getAttribute('href') || '').replace('project.css', 'img/makler.webp');
-			card.parentNode.insertBefore(img, card);
+			sec.appendChild(img);
 			card.parentNode.classList.add('zmhAgentCol');
 			sec.classList.add('zmhHasAgent');
 		})();
