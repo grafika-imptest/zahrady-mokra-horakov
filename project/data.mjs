@@ -32,10 +32,10 @@ export const project = {
 
 // Historie projektu (schůzka 19. 11. 2026 + rohová razítka výkresů) — co je ověřené z výkresů, je tak označeno
 export const story = [
-	{ year: '2017', title: 'Myšlenka', text: 'Vznikla myšlenka postavit u lesa v Mokré malou skupinu rodinných domů se zahradami.' },
-	{ year: 'Architektura', title: 'MgA. Jan Říčný', text: 'Architektonický návrh domů připravil MgA. Jan Říčný (RCNKSK s.r.o., Praha), uvedený jako architekt i ve výkresech REV03.' },
-	{ year: 'Povolení', title: 'Pražský projekční tým', text: 'Dokumentaci pro povolení připravili projektanti z Prahy. Na návrhu se podílelo více architektů.', kd: 'Upřesnit názvy a role.' },
-	{ year: 'Prováděcí dokumentace', title: 'DCH engineering', text: 'Dokumentace pro provedení stavby (REV03, 11/2026): Daniel Chocholatý, DCH engineering. Dopravní řešení: PRINKOM spol. s r.o.', kd: 'Ze schůzky: p. Prokůra nebo p. Štourač — ověřit.' },
+	{ year: '2017', title: 'Nápad', text: 'Postavit u lesa v Mokré pár rodinných domů se zahradami, které budou k vesnici patřit, ne se v ní ztrácet.' },
+	{ year: 'Architektura', title: 'MgA. Jan Říčný', text: 'Architektonický návrh domů připravil MgA. Jan Říčný (RCNKSK s.r.o., Praha): jednoduché tvary, sedlové střechy a zahrady do zeleně.' },
+	{ year: 'Povolení', title: 'Projekt pro povolení', text: 'Dokumentaci pro povolení připravil projekční tým z Prahy, na návrhu se podílelo více architektů.', kd: 'Upřesnit názvy a role.' },
+	{ year: 'Prováděcí dokumentace', title: 'Projekt pro stavbu', text: 'Prováděcí dokumentace (11/2026) upřesnila každý detail domů i ulice — od dispozic po napojení na obec.', kd: 'Autoři: DCH engineering / p. Prokůra nebo p. Štourač — ověřit.' },
 ];
 
 // Domy: první pár SO.01 + SO.02 je ověřený výkresy REV03. Ostatní páry jsou podle typového výkresu (K OVĚŘENÍ).
@@ -116,9 +116,9 @@ export const brno = { name: 'Brno, náměstí Svobody', lat: 49.19516, lng: 16.6
 export const news = [
 	// Schůzka 4. 12. 2026: aktuality mají ukazovat skutečný průběh výstavby se skutečnými fotografiemi (dodá klient);
 	// žádné sliby zveřejnění cen. Texty níže jsou návrh, data a fotografie K DOPLNĚNÍ.
-	{ slug: 'predstavujeme-projekt', date: '2026-12-08', title: 'Představujeme Zahrady Mokrá–Horákov', perex: 'Šest rodinných domů s vlastní zahradou na klidném okraji Mokré u lesa. Na prohlídku a podrobnosti se můžete objednat u prodejce.', body: ['Zahrady Mokrá–Horákov jsou malá skupina šesti rodinných domů na jižním okraji obce. Každý dům má vlastní zahradu, ulice je navržená jako klidná obytná zóna.', 'Podrobnosti o jednotlivých domech, cenu a možnosti prohlídky vám rád sdělí náš prodejní tým.'], img: 'ext1', tag: 'Projekt', kd: true },
-	{ slug: 'priprava-stavby', date: '2026-11-11', title: 'Příprava stavby: hotová prováděcí dokumentace', perex: 'Dokumentace pro provedení stavby upřesnila dispozice obou podlaží, materiály a technické zázemí domů.', body: ['Prováděcí dokumentace je podkladem pro samotnou stavbu: obsahuje dispozice, materiály, konstrukce i technické zázemí domů.', 'O dalších krocích na stavbě budeme průběžně informovat i s fotografiemi.'], img: 'ext2', tag: 'Výstavba', kd: true },
-	{ slug: 'partner-k-keramika', date: '2026-11-19', title: 'Interiéry s partnerem K-Keramika', perex: 'Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří připravuje K-Keramika.', body: ['K-Keramika připravuje pro domy standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří. V jejím showroomu si budoucí majitelé mohou prohlédnout materiály.'], img: 'int2', tag: 'Partneři', kd: true },
+	{ slug: 'predstavujeme-projekt', date: '2026-12-08', title: 'Vítejte v Zahradách Mokrá–Horákov', perex: 'Šest rodinných domů s vlastní zahradou na tichém okraji vesnice, kousek od lesa a Moravského krasu.', body: ['Zahrady Mokrá–Horákov jsou malá skupina šesti rodinných domů na jižním okraji obce. Každý dům má vlastní zahradu a ulice je navržená jako klidná obytná zóna bez průjezdné dopravy.', 'Chcete vědět víc o konkrétním domě, ceně nebo termínu prohlídky? Ozvěte se nám, rádi vám vše ukážeme na místě.'], img: 'ext1', tag: 'Projekt', kd: true },
+	{ slug: 'priprava-stavby', date: '2026-11-11', title: 'Projekt pro stavbu je hotový', perex: 'Prováděcí dokumentace upřesnila dispozice, materiály i technické zázemí domů. Stavba tak má pevný plán.', body: ['Prováděcí dokumentace je podkladem pro samotnou stavbu: dispozice obou podlaží, konstrukce, materiály i technické zázemí domů.', 'Jak stavba postupuje, vám tady budeme ukazovat průběžně — s fotografiemi přímo z místa.'], img: 'ext2', tag: 'Výstavba', kd: true },
+	{ slug: 'partner-k-keramika', date: '2026-11-19', title: 'Interiéry s K-Keramikou', perex: 'Koupelny, obklady, dlažby, podlahy i vnitřní dveře pro domy připravuje K-Keramika.', body: ['Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří připravuje K-Keramika. Materiály si budoucí majitelé mohou prohlédnout naživo v jejích showroomech v Brně a Boskovicích.'], img: 'int2', tag: 'Partneři', kd: true },
 ];
 
 export const palette = {
