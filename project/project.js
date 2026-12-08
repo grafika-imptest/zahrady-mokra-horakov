@@ -92,6 +92,13 @@
 		})();
 	})();
 
+	/* Úvod: prolínání pracovních vizualizací (dočasně místo videa) */
+	$$('[data-rf-slides]').forEach(function (box) {
+		var slides = $$('.rfSlide', box), i = 0;
+		if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		setInterval(function () { if (document.hidden) return; slides[i].classList.remove('is-active'); i = (i + 1) % slides.length; slides[i].classList.add('is-active'); }, 6000);
+	});
+
 	/* Poptávka z detailu domu: tlačítko „Mám zájem“ posune k formuláři a zaměří první pole */
 	$$('a[href="#rf-visit-form"]').forEach(function (a) {
 		a.addEventListener('click', function () {
