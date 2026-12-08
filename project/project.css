@@ -343,7 +343,7 @@ section.zmhDevTeaser { padding-top: var(--rf-section-y, 80px); }
 html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__copyInner { width: min(76rem, 100%) !important; max-width: none !important; }
 html.rf-on section.panoramaHero.rfVideoHero .panoramaHero__copy h1.zmhHeroH1 {
 	width: auto !important; max-width: none !important; white-space: normal !important;
-	font-size: clamp(3.4rem, 9.4vw, 8.6rem) !important; line-height: 1.04 !important;
+	font-size: clamp(3.4rem, 9.4vw, 8.6rem) !important; line-height: .9 !important;
 }
 .zmhHeroH1 > span { display: block; white-space: nowrap; }
 .zmhHeroH1__b { font-weight: 300 !important; }
