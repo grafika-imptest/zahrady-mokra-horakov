@@ -3,6 +3,7 @@
 	'use strict';
 	var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 	var touch = window.matchMedia('(hover: none)').matches;
+	var narrow = window.matchMedia('(max-width: 767px)');
 
 	/* Vizualizace: najetí / fokus na dům → zvýraznění obrysu a karta domu vedle něj; klik → detail.
 	   Dotyk: první klepnutí ukáže kartu (s tlačítkem Detail domu), druhé na stejný dům otevře detail. */
@@ -27,6 +28,14 @@
 			var card = viz.querySelector('[data-card="' + n + '"]');
 			if (!card) return;
 			card.hidden = false;
+			// mobil: výřez je užší než karta, takže by dům zakryla — karta jde pod vizualizaci
+			if (narrow.matches) {
+				if (card.parentNode !== scroll.parentNode) scroll.parentNode.insertBefore(card, scroll.nextSibling);
+				card.classList.add('is-below'); card.style.left = card.style.top = '';
+				requestAnimationFrame(function () { card.classList.add('is-in'); card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+				return;
+			}
+			if (card.parentNode !== stage) { stage.appendChild(card); card.classList.remove('is-below'); }
 			// karta do horního rohu viditelné části na opačné straně než dům — nezakrývá vybraný ani sousední dům
 			var st = stage.getBoundingClientRect(), r = a.getBoundingClientRect(), sc = scroll.getBoundingClientRect();
 			var cw = card.offsetWidth, ch = card.offsetHeight, pad = 16;
