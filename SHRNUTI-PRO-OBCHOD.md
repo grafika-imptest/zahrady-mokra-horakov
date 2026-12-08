@@ -1,6 +1,6 @@
 # Zahrady Mokrá–Horákov – shrnutí návrhu webu
 
-Stav k 30. 11. 2026 · návrh pro klienta (milník předání 4. 12. 2026, nejde o spuštění webu)
+Stav k 8. 12. 2026 · prototyp po připomínkách ze schůzky 4. 12. 2026 (UI, UX a texty), pracovní vizualizace 12/2026
 
 - **Náhled:** https://grafika-imptest.github.io/zahrady-mokra-horakov/
 - **Podklady pro kodéra:** https://github.com/grafika-imptest/zahrady-mokra-horakov/blob/main/docs/PRO-KODERA.md
@@ -61,3 +61,11 @@ upravené šabloně **Brave Development**. Funguje na desktopu i na mobilu.
 6. **Exteriérové vizualizace ve vysokém rozlišení** a ideálně pohled z ulice a ze zahrady. Při výměně hlavní letecké
    vizualizace je potřeba znovu obtáhnout obrysy domů pro výběr.
 7. Případně podklad pro nové **úvodní video**. Teď je složené z Magnificu (3 záběry, 975 kreditů).
+
+## Po schůzce 4. 12. 2026
+
+- Ceny se na webu neuvádějí (všude „na vyžádání“, poptávka u prodejce), v aktualitách žádný příslib cen.
+- Bez neověřených čísel (vzdálenosti, dojezdy, 150,1 m² pro všechny domy). Plochy a půdorysy SO.03–06 až podle karet domů.
+- Hlavní prodejní kontakt: paní Datinská – potřebujeme celé jméno, telefon, e-mail a fotografii. Zástupné kontakty a AI fotka jsou pryč.
+- Nová sekce Náš tým a Volný čas v okolí (Moravský kras); aktuality o průběhu výstavby – potřebujeme skutečné fotografie ze stavby.
+- Úvod dočasně prolíná pracovní vizualizace 12/2026; video ze starých renderů je vypnuté, nové po schválení finálních exteriérů.

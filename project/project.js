@@ -75,29 +75,26 @@
 		btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-view'), true); }); });
 	});
 
-	/* Formulář nad patičkou: vyříznutá zástupná makléřka vedle karty kontaktu (karta vzniká až po načtení) */
-	(function () {
-		var tries = 0;
-		(function wait() {
-			var sec = document.querySelector('section.rfLead'), card = sec && sec.querySelector('.rfLead__card');
-			if (!card) { if (++tries < 40) setTimeout(wait, 150); return; }
-			if (sec.querySelector('.zmhAgentCut')) return;
-			var img = document.createElement('img');
-			img.className = 'zmhAgentCut';
-			img.alt = '';
-			img.src = (document.querySelector('link[href*="/project/project.css"]').getAttribute('href') || '').replace('project.css', 'img/makler.webp');
-			sec.appendChild(img);
-			card.parentNode.classList.add('zmhAgentCol');
-			sec.classList.add('zmhHasAgent');
-		})();
-	})();
-
 	/* Úvod: prolínání pracovních vizualizací (dočasně místo videa) */
 	$$('[data-rf-slides]').forEach(function (box) {
 		var slides = $$('.rfSlide', box), i = 0;
 		if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		setInterval(function () { if (document.hidden) return; slides[i].classList.remove('is-active'); i = (i + 1) % slides.length; slides[i].classList.add('is-active'); }, 6000);
 	});
+
+	/* Formulář nad patičkou: karta prodejce (vzniká až po načtení) — iniciála a kontakty K DOPLNĚNÍ */
+	(function () {
+		var tries = 0;
+		(function wait() {
+			var card = document.querySelector('section.rfLead .rfLead__card');
+			if (!card) { if (++tries < 40) setTimeout(wait, 150); return; }
+			if (card.querySelector('.zmhLeadSeller')) return;
+			card.classList.add('zmhLeadCard');
+			card.insertAdjacentHTML('afterbegin', '<span class="zmhPerson__avatar zmhLeadSeller" aria-hidden="true">D</span>');
+			var info = card.querySelector('div');
+			if (info) info.insertAdjacentHTML('beforeend', '<p class="zmhSellerRow"><i class="mdi mdi-phone-outline" aria-hidden="true"></i><span>Telefon <mark class="zmhKd">K DOPLNĚNÍ</mark></span></p><p class="zmhSellerRow"><i class="mdi mdi-email-outline" aria-hidden="true"></i><span>E-mail <mark class="zmhKd">K DOPLNĚNÍ</mark></span></p>');
+		})();
+	})();
 
 	/* Poptávka z detailu domu: tlačítko „Mám zájem“ posune k formuláři a zaměří první pole */
 	$$('a[href="#rf-visit-form"]').forEach(function (a) {
