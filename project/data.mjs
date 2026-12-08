@@ -114,9 +114,11 @@ export const pois = [
 export const brno = { name: 'Brno, náměstí Svobody', lat: 49.19516, lng: 16.60790 };
 
 export const news = [
-	{ slug: 'pripravujeme-prodej', date: '2026-11-30', title: 'Připravujeme prodej šesti rodinných domů', perex: 'Projekt Zahrady Mokrá–Horákov vstupuje do přípravy prodeje. Brzy zveřejníme ceny, stav domů a termín dne otevřených dveří.', img: 'ext1', tag: 'Prodej', kd: true },
-	{ slug: 'provadeci-dokumentace', date: '2026-11-11', title: 'Hotová prováděcí dokumentace', perex: 'Revize 03 dokumentace pro provedení stavby upřesnila dispozice obou podlaží, materiály a technické zázemí domů.', img: 'ext2', tag: 'Projekt', kd: true },
-	{ slug: 'partner-k-keramika', date: '2026-11-19', title: 'Interiéry s partnerem K-Keramika', perex: 'Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří připravuje K-Keramika.', img: 'int2', tag: 'Partneři', kd: true },
+	// Schůzka 4. 12. 2026: aktuality mají ukazovat skutečný průběh výstavby se skutečnými fotografiemi (dodá klient);
+	// žádné sliby zveřejnění cen. Texty níže jsou návrh, data a fotografie K DOPLNĚNÍ.
+	{ slug: 'predstavujeme-projekt', date: '2026-12-08', title: 'Představujeme Zahrady Mokrá–Horákov', perex: 'Šest rodinných domů s vlastní zahradou na klidném okraji Mokré u lesa. Na prohlídku a podrobnosti se můžete objednat u prodejce.', body: ['Zahrady Mokrá–Horákov jsou malá skupina šesti rodinných domů na jižním okraji obce. Každý dům má vlastní zahradu, ulice je navržená jako klidná obytná zóna.', 'Podrobnosti o jednotlivých domech, cenu a možnosti prohlídky vám rád sdělí náš prodejní tým.'], img: 'ext1', tag: 'Projekt', kd: true },
+	{ slug: 'priprava-stavby', date: '2026-11-11', title: 'Příprava stavby: hotová prováděcí dokumentace', perex: 'Dokumentace pro provedení stavby upřesnila dispozice obou podlaží, materiály a technické zázemí domů.', body: ['Prováděcí dokumentace je podkladem pro samotnou stavbu: obsahuje dispozice, materiály, konstrukce i technické zázemí domů.', 'O dalších krocích na stavbě budeme průběžně informovat i s fotografiemi.'], img: 'ext2', tag: 'Výstavba', kd: true },
+	{ slug: 'partner-k-keramika', date: '2026-11-19', title: 'Interiéry s partnerem K-Keramika', perex: 'Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří připravuje K-Keramika.', body: ['K-Keramika připravuje pro domy standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří. V jejím showroomu si budoucí majitelé mohou prohlédnout materiály.'], img: 'int2', tag: 'Partneři', kd: true },
 ];
 
 export const palette = {

@@ -172,3 +172,23 @@ Vše v `project/data.mjs`:
 9. Dojezdové časy do Brna, výhledy (na webu jen vzdušné vzdálenosti z OSM).
 10. Zobrazení SO.07–SO.08 v situaci (rozhodnutí klienta), parkování (19 stání v ulici – přidělení k domům?).
 11. Texty aktualit.
+
+---
+
+## 9. Připomínky ze schůzky 4. 12. 2026 (zapracováno v prototypu – jen UI, UX a texty)
+
+- **Texty:** úvod, O projektu a Lokalita představují bydlení u lesa, zahrady, charakter a vybavenost obce a volný čas
+  v okolí Moravského krasu (nová sekce „Volný čas v okolí“). Další verzi textů připraví Radim, místní podněty doplní paní Datinská.
+- **Žádná neověřená čísla:** odstraněny vzdálenosti a dojezdy (Brno 10,7 km, vzdálenosti k bodům v okolí i v mapě) a hodnota 150,1 m²
+  z úvodu, čísel projektu, nabídky a karet. U SO.01/02 zůstává plocha jen v detailu s poznámkou „podle výkresu, k potvrzení“.
+- **SO.03–SO.06:** bez převzatých půdorysů a ploch SO.01/02 – zástupný blok „Půdorysy doplníme podle karty domu“.
+- **Ceny:** nikde se neuvádějí; všude „Cena na vyžádání“ a poptávka u prodejce. Odstraněn hlídač ceny i online rezervace
+  a v aktualitách příslib zveřejnění cen.
+- **SO.07–08:** bez popisku a bez zmínky – ve vizualizaci jen neutrální hmota.
+- **Aktuality:** přepsané na průběh přípravy a výstavby; skutečné fotografie a popis stavby dodá klient.
+- **Náš tým** (stránka /developer/, v menu „Náš tým“): karty lidí a rolí; hlavní prodejní kontakt paní Datinská, ostatní K DOPLNĚNÍ.
+- **Kontakty:** odstraněny zástupné kontakty i zástupná (AI) fotografie makléřky a slib „ozveme se do 24 hodin“;
+  telefon, e-mail, celé jméno a fotografie paní Datinské K DOPLNĚNÍ. Pole poptávkového formuláře potvrdí klient.
+- **Financování:** informace a kontakt na hypotečního poradce doplníme po dodání.
+- **Otevřené:** zvýraznění domu i se zahradou ve výběru (čeká na potvrzenou situaci), finální 3 exteriéry + 3 interiéry,
+  standardy s fotkami dodavatelů, údaje z karet domů (Soňa) a od p. Štourače.
