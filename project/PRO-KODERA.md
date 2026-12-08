@@ -146,6 +146,7 @@ Vše v `project/data.mjs`:
 
 ## 7. Obrázky a videa
 
+- **Pracovní vizualizace 12/2026 (dočasně):** `podklady/nove_pracovni_vizu` – PRACOVNÍ_MOKRÁ_01 (letecký pohled na domy, podklad výběru domu, obrysy `HOUSE_POLY` v px obrázku 3840×2161, výřez `VB` = 800,400,2400,1200), _02 (ulice), _03 (zahrada), LETECKÝ POHLED (lokalita). Úvod je dočasně prolínání těchto vizualizací – video je složené ze starých renderů 11/2026 (`HERO_VIDEO = false` v tools/project.mjs). Po dodání finálních vizualizací: přetrasovat obrysy a případně vygenerovat nové video.
 - Exteriéry: aktuální vizualizace architekta (`01/02_resize_sml.jpeg`, 18. 11. 2026). Staré vizualizace z Archivu se nepoužívají.
 - Interiér kuchyně (`1-1…1-13`): ilustrativní, kuchyně **není v ceně** domu.
 - Půdorysy: z PDF REV03 přes `mupdf` se skrytými vrstvami kót, os, popisů a překladů (`tools/zmh/plan-render.mjs`).

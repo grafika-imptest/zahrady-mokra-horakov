@@ -23,14 +23,15 @@ const num = n => String(Math.round(n * 10) / 10).replace('.', ',');
 const m2 = n => `${num(n)}&nbsp;m<sup>2</sup>`;
 const IMG = n => u(`/project/img/${n}`);
 const MEDIA_V = 1; // zvýšit při výměně videa
-const HERO_VIDEO = fss.existsSync(path.join(ROOT, 'project', 'media', 'hero-1920.mp4'));
+// Video je složené ze starých vizualizací (11/2026) — dokud nebude nové, úvod prolíná pracovní vizualizace 12/2026
+const HERO_VIDEO = false && fss.existsSync(path.join(ROOT, 'project', 'media', 'hero-1920.mp4'));
 const viz = (id, w = 1440) => IMG(`viz-${id}-${w}.webp`);
 const int = (n, w = 1440) => IMG(`int-${n}-${w}.webp`);
 const plan = (fl, t, ext = 'webp') => IMG(`plans/${fl}np-${t}.${ext}`);
 const houseUrl = h => u(`/${h.slug}/`);
 const dateCz = d => { const [y, m, dd] = d.split('-').map(Number); return `${dd}. ${m}. ${y}`; };
 const KD = (t = '') => `<mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ${t ? `<span>${t}</span>` : ''}</mark>`;
-const ALT = { ext1: 'Vizualizace rodinných domů Zahrady Mokrá–Horákov z ptačí perspektivy', ext2: 'Vizualizace ulice s rodinnými domy, v pozadí krajina směrem na Pálavu', int1: 'Ilustrativní vizualizace obytné kuchyně', int2: 'Ilustrativní vizualizace kuchyně', int3: 'Ilustrativní vizualizace kuchyně', int5: 'Ilustrativní vizualizace kuchyně', int6: 'Ilustrativní vizualizace kuchyně', int8: 'Ilustrativní vizualizace kuchyně', int11: 'Ilustrativní vizualizace kuchyně', int12: 'Ilustrativní vizualizace kuchyně' };
+const ALT = { ext1: 'Pracovní vizualizace: rodinné domy Zahrady Mokrá–Horákov z ptačí perspektivy', ext2: 'Pracovní vizualizace: ulice s rodinnými domy', ext3: 'Pracovní vizualizace: zahradní strana rodinného domu', ext4: 'Letecký pohled na Mokrou-Horákov a okolní krajinu', int1: 'Ilustrativní vizualizace obytné kuchyně', int2: 'Ilustrativní vizualizace kuchyně', int3: 'Ilustrativní vizualizace kuchyně', int5: 'Ilustrativní vizualizace kuchyně', int6: 'Ilustrativní vizualizace kuchyně', int8: 'Ilustrativní vizualizace kuchyně', int11: 'Ilustrativní vizualizace kuchyně', int12: 'Ilustrativní vizualizace kuchyně' };
 const pic = id => id.startsWith('int') ? int(+id.slice(3)) : viz(id);
 
 // vzdálenost od projektu (vzdušnou čarou)
@@ -54,23 +55,27 @@ const crows = (claim = true) => `<span class="zmhCrows"><img src="${IMG('brand/c
 // Pořadí: zleva SO.07/08 (mimo nabídku) · SO.06/05 · SO.04/03 · SO.02/01 — potvrzeno náčrtem řezu ulicí
 // (IMG_1044) a výškami podlah (SO.01 nejníž, u napojení na stávající ulici).
 // ---------------------------------------------------------------------------- //
+// Pracovní vizualizace 01 (Filip, 12/2026): letecký pohled od napojení na stávající ulici, řada domů ubíhá dozadu k lesu.
+// Popředí = SO.01/02, dál SO.03/04, SO.05/06, vzadu bílá hmota SO.07/08. V páru je blíž kameře SO.01 / SO.03 / SO.05
+// (pořadí sedí s náčrtem řezu ulicí 6 5 | 4 3 | 2 1). Body odečtené z výřezu 2400×1200 od [800, 400] zmenšeného na 2/3.
+const P01 = pts => pts.map(([x, y]) => [Math.round(800 + x * 1.5), Math.round(400 + y * 1.5)]);
 const HOUSE_POLY = {
-	6: [[465.5, 420], [460.5, 332], [483.8, 307.5], [572.5, 272.5], [585, 287.5], [505.5, 338], [505.5, 436]],
-	5: [[505.5, 436], [505.5, 338], [585, 287.5], [606, 279], [636, 311], [635, 405], [550.5, 441]],
-	4: [[670, 481], [668.8, 382.5], [692.5, 357.5], [771, 316], [790, 332.5], [719.5, 390], [719.5, 496]],
-	3: [[719.5, 496], [719.5, 390], [790, 332.5], [812.5, 323.8], [845, 358.8], [843.8, 480], [771, 494]],
-	2: [[907.5, 568], [902.5, 433.8], [934.5, 407], [995, 358.8], [1022.5, 391], [963.8, 443.8], [963.8, 572]],
-	1: [[963.8, 572], [963.8, 443.8], [1022.5, 391], [1050, 367.5], [1082, 405], [1080, 545], [1027.5, 575]],
+	1: P01([[55, 672], [40, 465], [100, 352], [625, 440], [690, 500], [690, 738], [545, 782]]),
+	2: P01([[100, 352], [240, 328], [748, 412], [818, 487], [805, 692], [690, 738], [690, 500], [625, 440]]),
+	3: P01([[470, 335], [535, 235], [1030, 305], [1075, 365], [1075, 598], [955, 632], [810, 612], [818, 487], [748, 412], [470, 366]]),
+	4: P01([[535, 235], [630, 213], [1135, 282], [1192, 352], [1185, 570], [1075, 598], [1075, 365], [1030, 305]]),
+	5: P01([[858, 197], [905, 105], [1380, 168], [1420, 215], [1420, 420], [1318, 460], [1190, 442], [1192, 352], [1135, 282], [858, 244]]),
+	6: P01([[905, 105], [995, 88], [1470, 145], [1520, 212], [1505, 395], [1420, 420], [1420, 215], [1380, 168]]),
 };
-const VB = [150, 170, 1100, 530]; // výřez vizualizace (x, y, šířka, výška)
+const VB = [800, 400, 2400, 1200]; // výřez vizualizace 01 (x, y, šířka, výška)
 const lvl = h => h.level.toFixed(2).replace('.', ',');
 function situation({ compact = false, current = null, title = null } = {}) {
 	const poly = n => HOUSE_POLY[n].map(p => p.join(',')).join(' ');
-	const areas = H.map(h => `<a href="${houseUrl(h)}" class="zmhViz__house${current && current.n === h.n ? ' is-current' : ''}" data-house="${h.n}" aria-label="Dům ${h.code}, ${h.dispo}, ${num(h.area)} m², zahrada"><polygon points="${poly(h.n)}"/></a>`).join('');
+	const areas = H.slice().reverse().map(h => `<a href="${houseUrl(h)}" class="zmhViz__house${current && current.n === h.n ? ' is-current' : ''}" data-house="${h.n}" aria-label="Dům ${h.code}, ${h.dispo}, ${num(h.area)} m², zahrada"><polygon points="${poly(h.n)}"/></a>`).join('');
 	const svg = `<svg class="zmhViz__svg" viewBox="${VB.join(' ')}" role="img" aria-labelledby="zmhVizT"><title id="zmhVizT">Vizualizace rodinných domů SO.01 až SO.06 — vyberte dům</title>
-<image href="${viz('ext1')}" x="0" y="0" width="1280" height="853" preserveAspectRatio="none"/>
-<defs><clipPath id="zmhOffClip"><polygon points="264,300 285,274 382.5,244 425,244 443,280 440,284 437.5,367.5 341.3,400 268.8,395"/></clipPath><filter id="zmhGray" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.05" intercept="0.04"/><feFuncG type="linear" slope="1.05" intercept="0.04"/><feFuncB type="linear" slope="1.05" intercept="0.04"/></feComponentTransfer></filter></defs><image class="zmhViz__offImg" href="${viz('ext1')}" x="0" y="0" width="1280" height="853" preserveAspectRatio="none" clip-path="url(#zmhOffClip)" filter="url(#zmhGray)" aria-hidden="true"/>
-<g class="zmhViz__off" aria-hidden="true"><rect x="250" y="372" width="206" height="32" rx="16"/><text x="353" y="388">SO.07–08 · mimo nabídku</text></g>
+<image href="${viz('ext1', 2400)}" x="0" y="0" width="3840" height="2161" preserveAspectRatio="none"/>
+
+<g class="zmhViz__off" aria-hidden="true" transform="translate(2830 520) scale(2.2)"><rect x="-103" y="-16" width="206" height="32" rx="16"/><text x="0" y="1">SO.07–08 · mimo nabídku</text></g>
 ${areas}</svg>`;
 	const card = h => `<div class="zmhViz__card" data-card="${h.n}" hidden><div class="zmhViz__cardHead"><strong>${h.code}</strong><span>Rodinný dům ${h.dispo}</span></div><ul class="zmhViz__rows"><li><span>Dispozice</span><b>${h.dispo}</b></li><li><span>Podlahová plocha</span><b>${m2(h.area)}</b></li><li><span>Podlaží</span><b>2 + zahrada</b></li><li><span>Zahrada</span><b>${KD()}</b></li><li><span>Cena</span><b>${KD()}</b></li><li><span>Stav</span><b>${KD()}</b></li></ul><a class="zmhViz__go" href="${houseUrl(h)}">Detail domu<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></div>`;
 	return `<div class="zmhViz${compact ? ' zmhViz--compact' : ''}"><p class="zmhViz__hint"><span class="t-mouse">Najeďte na dům a kliknutím zobrazíte jeho detail</span><span class="t-touch">Klepněte na dům — zobrazí se jeho karta</span></p>
@@ -184,7 +189,7 @@ function setMain(root, html) {
 function home(root) {
 	chrome(root, { title: `${P.name} | Rodinné domy se zahradou u lesa`, current: '/' });
 	const hero = `<section class="panoramaHero rfVideoHero rfSlideHero" aria-label="Úvod">
-${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autoplay preload="auto" poster="${u('/project/media/hero-poster.jpg')}?v=${MEDIA_V}" aria-hidden="true"><source src="${u('/project/media/hero-1080.mp4')}?v=${MEDIA_V}" type="video/mp4" media="(max-width: 959px)"><source src="${u('/project/media/hero-1920.mp4')}?v=${MEDIA_V}" type="video/mp4"></video>` : `<img class="rfSlide is-active" src="${viz('ext1')}" alt="${ALT.ext1}">`}<div class="panoramaHero__shade rfVideoHero__shade"></div>
+${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autoplay preload="auto" poster="${u('/project/media/hero-poster.jpg')}?v=${MEDIA_V}" aria-hidden="true"><source src="${u('/project/media/hero-1080.mp4')}?v=${MEDIA_V}" type="video/mp4" media="(max-width: 959px)"><source src="${u('/project/media/hero-1920.mp4')}?v=${MEDIA_V}" type="video/mp4"></video>` : `<div class="rfSlides" data-rf-slides>${['ext1', 'ext2', 'ext3', 'ext4'].map((id, k) => `<img class="rfSlide${k ? '' : ' is-active'}" src="${viz(id, 2400)}" srcset="${viz(id, 800)} 800w, ${viz(id)} 1440w, ${viz(id, 2400)} 2400w" sizes="100vw" alt="${ALT[id]}"${k ? ' loading="lazy"' : ''}>`).join('')}</div>`}<div class="panoramaHero__shade rfVideoHero__shade"></div>
 <div class="panoramaHero__copy container"><div class="panoramaHero__copyInner"><p class="subtitle">${esc(P.place)} · bydlení u lesa</p><h1 class="zmhHeroH1"><span class="zmhHeroH1__a">Bydlení u&nbsp;lesa</span> <span class="zmhHeroH1__b">se zahradou</span></h1><div class="panoramaHero__lead">${esc(P.name)}: šest nových rodinných domů na klidném okraji Mokré. Dvě podlaží, ${num(H[0].area)} m², vlastní zahrada a Brno nadosah.</div><p class="panoramaHero__cta"><a href="${u('/nabidka-nemovitosti/')}" class="button">Vybrat dům<i class="mdi mdi-chevron-right" aria-hidden="true"></i></a></p></div></div>
 <div class="zmhKosu" aria-label="Projekt v číslech">${[['6', true, 'rodinných<br>domů'], ['5+kk', false, 'dispozice'], [num(H[0].area), false, 'm² podlahové<br>plochy'], ['2', true, 'podlaží<br>+ zahrada']].map(([v, x, l]) => `<div class="zmhKosu__cell"><span class="zmhKosu__num">${v}</span>${x ? '<span class="zmhKosu__x" aria-hidden="true">×</span>' : ''}<span class="zmhKosu__label">${l}</span></div>`).join('')}</div>
 </section>`;
@@ -201,7 +206,7 @@ ${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autopla
 <div class="zmhType__grid">${[[1, 'Přízemí', H[0].rooms1, H[0].floor1], [2, 'Patro', H[0].rooms2, H[0].floor2]].map(([fl, name, rooms, tot]) => `<figure class="zmhType__plan"><a href="${plan(fl, 'A', 'png')}" data-uk-lightbox data-caption="${fl}. NP — výkres REV03"><img loading="lazy" src="${plan(fl, 'A')}" alt="Půdorys ${fl}. NP"></a><figcaption><h3>${fl}. NP · ${name}</h3><ul>${rooms.map(([r, a]) => `<li><span>${r}</span><b>${m2(a)}</b></li>`).join('')}<li class="sum"><span>Celkem</span><b>${m2(tot)}</b></li></ul></figcaption></figure>`).join('')}</div>
 <p class="rfNote">Plochy podle výkresů REV03 (11. 11. 2026) pro první pár domů SO.01 a SO.02. Údaje pro SO.03–SO.06 ${KD('ověřit podle jejich výkresů')}</p></div></section>`;
 
-	const gal = ['ext1', 'ext2', 'int1', 'int2', 'int5', 'int8'];
+	const gal = ['ext1', 'ext2', 'ext3', 'ext4', 'int1', 'int5'];
 	const gallery = `<section class="zmhGallery"><div class="container"><div class="top"><p class="subtitle">Vizualizace</p><h2>Prohlédněte si <span>nové bydlení</span></h2></div>
 <div class="zmhGallery__grid" data-uk-lightbox="toggle: a">${gal.map(id => `<a href="${pic(id)}" data-caption="${esc(ALT[id])}${id.startsWith('int') ? ' — kuchyně není součástí ceny domu' : ''}"><img loading="lazy" src="${pic(id).replace('-1440', '-800')}" alt="${esc(ALT[id])}"></a>`).join('')}</div>
 <p class="rfNote">Vizualizace interiéru jsou ilustrativní. Kuchyňská linka a spotřebiče nejsou součástí ceny domu.</p></div></section>`;
@@ -258,7 +263,7 @@ const CATS = [...new Set(D.pois.map(p => p.cat))];
 function lokalita(root) {
 	chrome(root, { title: `Lokalita | ${P.name}`, current: '/lokalita/' });
 	const html = pageTop({
-		subtitle: `${esc(P.place)} · ${esc(P.region)}`, h1: 'Lokalita', img: viz('ext2'), alt: ALT.ext2,
+		subtitle: `${esc(P.place)} · ${esc(P.region)}`, h1: 'Lokalita', img: viz('ext4'), alt: ALT.ext4,
 		text: `<p>Domy vznikají na jižním okraji obce Mokrá-Horákov, v klidné části u lesa. Do školy, obchodu i k lékaři se dojde pěšky, centrum Brna je ${distTxt(BRNO)} vzdušnou čarou.</p>`,
 	}) + `<section class="rfSportHighlight"><div class="container"><div class="rfSportHighlight__box"><i class="mdi mdi-pine-tree" aria-hidden="true"></i><div><p class="subtitle">Příroda za zahradou</p><h2>Bydlení u lesa, Brno nadosah</h2><p>Zahrady domů směřují k zeleni a lesu. Výhledy, dojezdové časy autem i MHD a vzdálenosti k přírodním cílům ${KD('ověří klient')}</p></div></div></div></section>
 <section class="mapContent"><div class="container"><div class="mapWrapper">${mapDiv('lokalita')}

@@ -13,9 +13,11 @@ const OUT = path.join(ROOT, 'project/img');
 const TMP = path.join(ROOT, 'project/.tmp'); fs.mkdirSync(TMP, { recursive: true });
 const ff = (inp, vf, out) => execFileSync(FF, ['-v', 'error', '-y', '-i', inp, '-vf', vf, ...(out.endsWith('.webp') ? ['-c:v', 'libwebp', '-q:v', '80'] : out.endsWith('.jpg') ? ['-q:v', '3'] : []), out]);
 
-for (const [id, f] of [['ext1', '01_resize_sml.jpeg'], ['ext2', '02_resize_sml.jpeg']]) {
-	for (const w of [1440, 800]) ff(path.join(SRC, f), `scale=${w}:-2`, path.join(OUT, `viz-${id}-${w}.webp`));
-	ff(path.join(SRC, f), 'scale=1440:-2', path.join(OUT, `viz-${id}-1440.jpg`));
+// pracovní vizualizace 12/2026 (Filip) — dočasně místo exteriérů 11/2026
+const NEW = path.resolve(ROOT, '../podklady/nove_pracovni_vizu');
+for (const [id, f] of [['ext1', 'PRACOVNÍ_MOKRÁ_01.jpg'], ['ext2', 'PRACOVNÍ_MOKRÁ_02.jpg'], ['ext3', 'PRACOVNÍ_MOKRÁ_03.jpg'], ['ext4', 'MOKRÁ LETECKÝ POHLED.png']]) {
+	for (const w of [2400, 1440, 800]) ff(path.join(NEW, f), `scale=${w}:-2`, path.join(OUT, `viz-${id}-${w}.webp`));
+	ff(path.join(NEW, f), 'scale=1440:-2', path.join(OUT, `viz-${id}-1440.jpg`));
 }
 for (const n of [1, 2, 3, 5, 6, 8, 11, 12]) for (const w of [1440, 800]) ff(path.join(SRC, `1-${n}.jpg`), `scale=${w}:-2`, path.join(OUT, `int-${n}-${w}.webp`));
 

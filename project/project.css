@@ -679,3 +679,10 @@ html.rf-on .zmhAgentCol .rfLead__card a svg { color: var(--zmh-teal); }
 	html.rf-on section.rfLead.zmhHasAgent .zmhAgentCut { right: var(--rf-gutter); height: 320px; }
 	html.rf-on .zmhAgentCol .rfLead__card { width: 100% !important; max-width: 380px; padding: 24px !important; margin-top: 40px !important; }
 }
+
+/* Úvod: dočasné prolínání pracovních vizualizací místo videa */
+.rfVideoHero .rfSlides { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.rfVideoHero .rfSlides .rfSlide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; transform: scale(1.04); }
+.rfVideoHero .rfSlides .rfSlide.is-active { opacity: 1; animation: zmhKen 8s ease-out both; }
+@keyframes zmhKen { from { transform: scale(1.08); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rfVideoHero .rfSlides .rfSlide.is-active { animation: none; transform: none; } }
