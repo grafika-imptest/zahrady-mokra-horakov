@@ -734,3 +734,6 @@ section.topContact .entityBox .zmhPerson__avatar { color: var(--zmh-teal-dark); 
 html.rf-on .rfLead__card.zmhLeadCard { display: flex !important; align-items: center; gap: 20px; padding: 26px 28px !important; }
 html.rf-on .rfLead__card.zmhLeadCard .zmhPerson__avatar { width: 84px; height: 84px; font-size: 3rem; background: var(--zmh-soft); }
 html.rf-on .rfLead__card.zmhLeadCard .rfLead__name { font-size: 2.2rem; }
+/* Zástupný půdorys v kartě: bílý okraj kolem jako u karet s půdorysy */
+html.rf-on .zmhHouseCard .zmhCardPics { padding: 18px !important; background: #fff !important; }
+html.rf-on .zmhHouseCard .zmhCardPics .zmhPlanTodo { box-sizing: border-box; width: 100%; height: 100%; min-height: 0; }
