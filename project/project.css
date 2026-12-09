@@ -1006,3 +1006,8 @@ html.rf-on section.form.zmhFormCenter .zmhFormCol { width: 100% !important; max-
 html.rf-on section.form .formPack .submitPack:is(:hover, :focus-within) { background: transparent !important; border-color: transparent !important; }
 html.rf-on section.form .formPack .submitPack:is(:hover, :focus-within) input[type="submit"] { background: var(--zmh-crows) !important; border-color: var(--zmh-crows) !important; color: #fff !important; }
 html.rf-on section.form .formPack .submitPack:is(:hover, :focus-within) picture.icon svg path { stroke: #fff !important; }
+
+/* HP blok Náš tým: avatary viditelné i bez fotek */
+html.rf-on .zmhDevTeaser__people .zmhPerson__avatar { background: var(--zmh-soft, #e7f2ef) !important; border: 3px solid #fff !important; box-shadow: 0 0 0 1px #cfe0dc, 0 10px 24px -14px rgba(12,40,35,.45); color: var(--zmh-teal-dark, #135a55) !important; }
+html.rf-on .zmhDevTeaser__people .zmhPerson__avatar:first-child { background: var(--zmh-teal) !important; color: #fff !important; position: relative; z-index: 2; }
+html.rf-on .zmhDevTeaser__people .zmhPerson__avatar:nth-child(2) { position: relative; z-index: 1; }
