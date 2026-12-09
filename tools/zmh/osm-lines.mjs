@@ -8,7 +8,7 @@ const dp = (pts, eps) => { if (pts.length < 3) return pts; let dm = 0, idx = 0; 
 const ring = (r, eps) => { const h = Math.floor(r.length / 2); return [...dp(r.slice(0, h + 1), eps).slice(0, -1), ...dp(r.slice(h), eps)]; };
 const ll = pts => pts.map(([lng, lat]) => ({ lat: +lat.toFixed(5), lng: +lng.toFixed(5) }));
 const chko = JSON.parse(fs.readFileSync('project/osm/chko-moravsky-kras.json', 'utf8'))[0].geojson;
-const out = chko.coordinates.map(r => ({ kind: 'area', title: 'CHKO Moravský kras', path: ll(ring(r, 0.00008)), strokeColor: '#2f7d3b', strokeWeight: 2, strokeOpacity: .9, dashArray: '6 6', fillColor: '#3f9b4c', fillOpacity: .13 }));
+const out = chko.coordinates.map(r => ({ kind: 'area', title: 'CHKO Moravský kras', path: ll(ring(r, 0.00008)), strokeColor: '#1f6b2c', strokeWeight: 2.5, strokeOpacity: 1, dashArray: '7 6', fillColor: '#2f8a3e', fillOpacity: .32 }));
 for (const r of JSON.parse(fs.readFileSync('project/osm/cyklotrasy.json', 'utf8')))
   for (const s of r.segs) out.push({ kind: 'bike', title: `Cyklotrasa ${r.ref}${r.name && !r.name.startsWith(r.ref) ? ' ' + r.name : r.name ? r.name.slice(r.ref.length) : ''}`.trim(), path: ll(dp(s, 0.00004)), strokeColor: '#c2410c', strokeWeight: 3, strokeOpacity: .85 });
 fs.mkdirSync('project/map', { recursive: true });

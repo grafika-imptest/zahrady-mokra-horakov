@@ -124,16 +124,77 @@
 		OsmMapLoader.prototype.__zmhLines = true;
 		OsmMapLoader.prototype.renderLines = function (data) {
 			var map = this.map;
+			if (!map.getPane('zmhArea')) { map.createPane('zmhArea').style.zIndex = 350; }
 			(data || []).forEach(function (it) {
 				var ll = it.path.map(function (p) { return [p.lat, p.lng]; });
 				var o = { color: it.strokeColor, weight: it.strokeWeight, opacity: it.strokeOpacity, dashArray: it.dashArray || null };
 				var layer = it.kind === 'area'
-					? L.polygon(ll, Object.assign(o, { fillColor: it.fillColor, fillOpacity: it.fillOpacity }))
+					? L.polygon(ll, Object.assign(o, { fillColor: it.fillColor, fillOpacity: it.fillOpacity, pane: 'zmhArea' }))
 					: L.polyline(ll, o);
-				if (it.title) layer.bindTooltip(it.title, { sticky: true });
+				if (it.title) layer.bindTooltip(it.title, { sticky: true, direction: 'top', offset: [0, -10], className: 'zmhMapTip' + (it.kind === 'area' ? ' zmhMapTip--area' : '') });
 				layer.addTo(map);
-				if (it.kind === 'area') layer.bringToBack();
 			});
+		};
+	}
+	patch();
+	document.addEventListener('DOMContentLoaded', patch);
+})();
+
+/* Mapy: popup bodu zájmu se otevře už při najetí myší (na dotyku zůstává klepnutí). */
+(function () {
+	'use strict';
+	function patch() {
+		if (typeof OsmMapLoader === 'undefined' || OsmMapLoader.prototype.__zmhHover) return;
+		OsmMapLoader.prototype.__zmhHover = true;
+		var orig = OsmMapLoader.prototype.renderMarkers;
+		var canHover = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+		OsmMapLoader.prototype.renderMarkers = function () {
+			var r = orig.apply(this, arguments);
+			if (!canHover) return r;
+			var map = this.map, main = this.mainMarker;
+			map.eachLayer(function (m) {
+				if (!(m instanceof L.Marker) || m === main || !m.getPopup() || m.__zmhHover) return;
+				m.__zmhHover = true;
+				var t = null;
+				m.getPopup().options.autoPan = false;
+				m.on('mouseover', function () { clearTimeout(t); m.openPopup(); });
+				m.on('mouseout', function () { t = setTimeout(function () { m.closePopup(); if (main && main.getPopup()) { main.getPopup().options.autoPan = false; main.openPopup(); } }, 150); });
+			});
+			return r;
+		};
+	}
+	patch();
+	document.addEventListener('DOMContentLoaded', patch);
+})();
+
+/* Mapy: přibližování kolečkem jen s Ctrl (na Macu ⌘), jinak stránka normálně roluje a ukáže se nápověda. */
+(function () {
+	'use strict';
+	function setup(map) {
+		if (!map || map.__zmhCtrlZoom) return;
+		map.__zmhCtrlZoom = true;
+		var el = map.getContainer(), t = null;
+		var hint = document.createElement('div');
+		hint.className = 'zmhMapHint';
+		hint.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Pro přiblížení mapy podržte ⌘ a točte kolečkem' : 'Pro přiblížení mapy podržte Ctrl a točte kolečkem';
+		el.appendChild(hint);
+		map.scrollWheelZoom.enable();
+		el.addEventListener('wheel', function (e) {
+			if (e.ctrlKey || e.metaKey) { hint.classList.remove('is-on'); return; }
+			e.stopPropagation();
+			hint.classList.add('is-on');
+			clearTimeout(t);
+			t = setTimeout(function () { hint.classList.remove('is-on'); }, 1400);
+		}, { capture: true, passive: true });
+	}
+	function patch() {
+		if (typeof OsmMapLoader === 'undefined' || OsmMapLoader.prototype.__zmhCtrl) return;
+		OsmMapLoader.prototype.__zmhCtrl = true;
+		var orig = OsmMapLoader.prototype.renderMarkers;
+		OsmMapLoader.prototype.renderMarkers = function () {
+			var r = orig.apply(this, arguments);
+			setup(this.map);
+			return r;
 		};
 	}
 	patch();

@@ -92,9 +92,9 @@ html.rf-on .zmhQuick .zmhQuick__all { position: static !important; flex: none; d
 @media (max-width: 639px) { html.rf-on .zmhQuick { flex-wrap: wrap; padding: 14px !important; } .zmhQuick__label { width: 100%; } .zmhQuick__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.rf-on .zmhQuick .zmhQuick__all { display: none !important; } }
 
 /* --- Společné sekce -------------------------------------------------------------- */
-:is(.zmhGallery, .zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhDev, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois) .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
+:is(.zmhNews, .zmhProgress, .zmhBrands, .zmhGallery, .zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhDev, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois) .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rf-green-ink); }
 :is(.zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .rfStandards, .rfPois, .rfSimilar) .top { margin-bottom: var(--rf-head-gap, 32px); }
-:is(.zmhGallery, .zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois, .rfSimilar, .zmhDev) h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; line-height: 1.15; color: var(--zmh-ink); }
+:is(.zmhProgress, .zmhBrands, .zmhGallery, .zmhIntro, .zmhSitSection, .zmhType, .zmhStory, .zmhTeam, .zmhRefs, .zmhExtras, .zmhPartner, .zmhDevTeaser, .rfStandards, .rfPois, .rfSimilar, .zmhDev) h2 { margin: 0; font-size: clamp(2.8rem, 3.4vw, 4rem) !important; line-height: 1.15; color: var(--zmh-ink); }
 .rfNote { margin-top: 18px; font-size: 1.4rem; line-height: 1.55; color: #56635f; }
 
 section.zmhIntro { padding: var(--rf-section-y, 80px) 0 calc(var(--rf-section-y, 80px) / 2); }
@@ -774,7 +774,7 @@ section.zmhMapTop .top p:not(.subtitle) { font-size: 1.6rem; line-height: 1.6; c
 .zmhMapTall { height: clamp(420px, 62vh, 640px); border-radius: 20px; overflow: hidden; }
 .zmhMapKey { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 16px 0 4px; padding: 0; list-style: none; font-size: 1.4rem; }
 .zmhMapKey li { display: inline-flex; align-items: center; gap: 10px; }
-.zmhMapKey__area { width: 26px; height: 16px; border: 2px dashed #2f7d3b; border-radius: 3px; background: rgb(63 155 76 / .18); }
+.zmhMapKey__area { width: 26px; height: 16px; border: 2px dashed #1f6b2c; border-radius: 3px; background: rgb(47 138 62 / .32); }
 .zmhMapKey__bike { width: 26px; height: 4px; border-radius: 2px; background: #c2410c; }
 .zmhMapKey__home { width: 14px; height: 14px; border-radius: 50%; background: var(--zmh-teal); box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--zmh-teal); margin: 0 6px 0 4px; }
 .zmhLead { margin: -6px 0 22px; font-size: 1.5rem; color: #56635f; }
@@ -800,3 +800,209 @@ section.zmhDevQuiet { padding: 0 0 var(--rf-section-y, 80px); }
 @media (max-width: 767px) { .zmhDevTeaser__box--people { grid-template-columns: 1fr; } }
 .zmhMilesTop .subtitle { margin: 0 0 8px; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--rf-green-ink); }
 .zmhMilesTop h2 { margin: 0; line-height: 1.15; color: var(--zmh-ink); }
+
+/* --- Hlavička podstránek: fotka přes celou šířku, text přes ni (12/2026) --------------- */
+html.rf-on section.pageTopPanel.zmhPageHero { padding-top: 0 !important; }
+.zmhPageHero__box { position: relative; border-radius: 24px; overflow: hidden; min-height: clamp(440px, 62vh, 640px); display: flex; align-items: center; background: #1d2b26; }
+.zmhPageHero__img { position: absolute; inset: 0; margin: 0; }
+.zmhPageHero__img img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; border-radius: 0 !important; }
+.zmhPageHero__box::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+	background: linear-gradient(90deg, rgba(12,24,20,.78) 0%, rgba(12,24,20,.58) 34%, rgba(12,24,20,.12) 62%, rgba(12,24,20,0) 80%); }
+.zmhPageHero__content { position: relative; z-index: 2; max-width: 600px; margin-left: clamp(24px, 9vw, 150px); padding: 56px 24px 56px 0; }
+html.rf-on .zmhPageHero :is(h1, .editableBlock, .editableBlock p, .backLink a, .backLink span) { color: #fff !important; }
+html.rf-on .zmhPageHero .subtitle { color: #bfe3d6 !important; }
+html.rf-on .zmhPageHero .editableBlock p { text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+html.rf-on .zmhPageHero .backLink svg, html.rf-on .zmhPageHero .backLink path { fill: #fff !important; color: #fff !important; }
+@media (max-width: 767px) {
+	.zmhPageHero__box { min-height: 520px; align-items: flex-end; border-radius: 18px; }
+	.zmhPageHero__box::before { background: linear-gradient(0deg, rgba(12,24,20,.85) 0%, rgba(12,24,20,.6) 48%, rgba(12,24,20,.05) 85%); }
+	.zmhPageHero__content { margin-left: 22px; padding: 40px 22px 30px 0; }
+}
+html.rf-on .zmhPageHero h1 { font-size: clamp(42px, 5.2vw, 76px) !important; line-height: 1 !important; margin: 10px 0 18px !important; }
+html.rf-on .zmhPageHero .editableBlock p { font-size: clamp(16px, 1.3vw, 19px) !important; line-height: 1.6 !important; }
+.zmhPageHero__content { max-width: 560px; }
+
+/* Standardy: kotvová tlačítka v hlavičce */
+html { scroll-behavior: smooth; }
+#ve-standardu, #neni-v-cene { scroll-margin-top: 110px; }
+.zmhHeroBtns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px !important; }
+html.rf-on .zmhPageHero a.zmhHeroBtn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; font-weight: 600; font-size: 15px; letter-spacing: .02em; text-decoration: none; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+html.rf-on .zmhPageHero a.zmhHeroBtn .mdi { font-size: 18px; transition: transform .2s; }
+html.rf-on .zmhPageHero a.zmhHeroBtn--in { background: #fff; color: var(--rf-green-ink, #1f6f5f) !important; border: 1.5px solid #fff; }
+html.rf-on .zmhPageHero a.zmhHeroBtn--in .mdi { color: var(--rf-green-ink, #1f6f5f) !important; }
+html.rf-on .zmhPageHero a.zmhHeroBtn--out { background: rgba(255,255,255,.08); color: #fff !important; border: 1.5px solid rgba(255,255,255,.75); backdrop-filter: blur(4px); }
+html.rf-on .zmhPageHero a.zmhHeroBtn--out .mdi { color: #fff !important; }
+html.rf-on .zmhPageHero a.zmhHeroBtn:is(:hover, :focus-visible) { transform: translateY(-1px); }
+html.rf-on .zmhPageHero a.zmhHeroBtn:is(:hover, :focus-visible) .mdi { transform: translateY(2px); }
+html.rf-on .zmhPageHero a.zmhHeroBtn--in:is(:hover, :focus-visible) { background: var(--rf-green, #1f7a68); border-color: var(--rf-green, #1f7a68); color: #fff !important; }
+html.rf-on .zmhPageHero a.zmhHeroBtn--in:is(:hover, :focus-visible) .mdi { color: #fff !important; }
+html.rf-on .zmhPageHero a.zmhHeroBtn--out:is(:hover, :focus-visible) { background: #fff; color: var(--rf-green-ink, #1f6f5f) !important; }
+html.rf-on .zmhPageHero a.zmhHeroBtn--out:is(:hover, :focus-visible) .mdi { color: var(--rf-green-ink, #1f6f5f) !important; }
+
+/* Standardy: značky ve standardu (12/2026) */
+.zmhBrands { padding: clamp(56px, 7vw, 104px) 0; background: #fff; border-top: 1px solid #e8eeec; }
+.zmhBrands__head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 64px; align-items: end; margin-bottom: clamp(28px, 4vw, 48px); }
+html.rf-on .zmhBrands h2 { margin: 0 !important; }
+.zmhBrands__lead { margin: 0; color: #4b5a55; font-size: 17px; line-height: 1.65; max-width: 560px; }
+.zmhBrands__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.zmhBrand { display: flex; flex-direction: column; border: 1px solid #e3ebe8; border-radius: 22px; overflow: hidden; background: #fff; transition: transform .25s ease, box-shadow .25s ease, border-color .25s; }
+.zmhBrand:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgba(19, 90, 85, .35); border-color: #cfe1dc; }
+.zmhBrand__logo { height: 150px; display: flex; align-items: center; justify-content: center; padding: 24px 28px; background: linear-gradient(180deg, #f6f9f8, #eef4f2); border-bottom: 1px solid #e3ebe8; }
+.zmhBrand__logo img { height: var(--h, 44px) !important; width: auto !important; max-width: 100% !important; object-fit: contain; filter: grayscale(1) contrast(1.1); opacity: .78; transition: filter .3s, opacity .3s, transform .3s; }
+.zmhBrand:hover .zmhBrand__logo img { filter: none; opacity: 1; transform: scale(1.04); }
+.zmhBrand__body { padding: 22px 24px 26px; }
+html.rf-on .zmhBrand__where { margin: 0 0 8px !important; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--rf-green, #1d7a74); display: flex; align-items: center; gap: 8px; }
+.zmhBrand__where .mdi { font-size: 18px; }
+html.rf-on .zmhBrand__what { margin: 0 !important; font-size: 15.5px; line-height: 1.6; color: #2b3532; }
+html.rf-on .zmhBrands__supplier { margin: 28px 0 0 !important; font-size: 14px; color: #7a8784; }
+@media (hover: none) { .zmhBrand__logo img { filter: none; opacity: 1; } }
+@media (max-width: 1099px) { .zmhBrands__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 767px) {
+	.zmhBrands__head { grid-template-columns: 1fr; }
+	.zmhBrands__grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+	.zmhBrand__logo { height: 96px; padding: 16px; }
+	.zmhBrand__logo img { height: calc(var(--h, 44px) * .7) !important; }
+	.zmhBrand__body { padding: 14px 14px 18px; }
+	html.rf-on .zmhBrand__what { font-size: 14px; }
+}
+.zmhBrand__logo img { filter: none !important; opacity: 1 !important; }
+.zmhBrand__logo { background: #fff; }
+.zmhBrand:hover .zmhBrand__logo { background: #f6f9f8; }
+html.rf-on .zmhBrands .top { margin: 0 !important; padding: 0 !important; }
+
+/* Mapy: podklad lehce do zelena místo čisté šedi */
+html.rf-on [data-map-id] .leaflet-tile-pane { filter: grayscale(1) sepia(.16) hue-rotate(95deg) saturate(1.15) contrast(.92) brightness(1.05) !important; }
+
+/* Lokalita: mapa jako hero (12/2026) */
+section.mapContent.zmhMapHero { padding: 0 0 var(--rf-section-y, 80px) !important; }
+.zmhMapHero__stage { position: relative; }
+.zmhMapHero__map { height: clamp(560px, calc(100vh - 140px), 860px) !important; border-radius: 24px; overflow: hidden; }
+.zmhMapHero__card { position: absolute; left: 24px; bottom: 24px; z-index: 500; width: min(440px, calc(100% - 48px)); padding: 28px 30px 24px; border-radius: 20px; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); box-shadow: 0 20px 50px -24px rgba(12,40,35,.45); }
+html.rf-on .zmhMapHero__card .subtitle { margin: 0 0 6px !important; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--rf-green, #1d7a74) !important; }
+html.rf-on .zmhMapHero__card h1 { margin: 0 0 12px !important; font-size: clamp(40px, 4.4vw, 64px) !important; line-height: 1 !important; color: #1f2d2c !important; }
+html.rf-on .zmhMapHero__lead { margin: 0 0 14px !important; font-size: 1.6rem; line-height: 1.6; color: #44514e; }
+.zmhMapHero__card .zmhMapKey { margin: 0; }
+html.rf-on .zmhMapHero .rfNote { margin-top: 14px !important; }
+@media (max-width: 767px) {
+	.zmhMapHero__map { height: 70vh !important; min-height: 440px; border-radius: 18px; }
+	.zmhMapHero__card { position: static; width: auto; margin-top: 14px; box-shadow: none; border: 1px solid #e3ebe8; padding: 22px 20px; }
+}
+@media (max-width: 767px) {
+	.zmhMapHero__stage { display: flex; flex-direction: column; }
+	.zmhMapHero__card { order: -1; margin: 0 0 14px; border: 0; padding: 4px 0 0; background: none; backdrop-filter: none; }
+	.zmhMapHero__map { height: 62vh !important; }
+}
+
+/* Mapa: štítky tras a CHKO */
+.leaflet-tooltip.zmhMapTip { padding: 9px 14px 9px 36px; border: 0; border-radius: 12px; background: #fff; color: #1f2d2c; font: 600 15px/1.3 'Bricolage Grotesque', sans-serif; box-shadow: 0 10px 28px -10px rgba(12,40,35,.45); white-space: nowrap; }
+.leaflet-tooltip.zmhMapTip::after { content: ""; position: absolute; left: 14px; top: 50%; width: 14px; height: 4px; margin-top: -2px; border-radius: 2px; background: #c2410c; }
+.leaflet-tooltip.zmhMapTip--area::after { height: 12px; margin-top: -6px; border: 2px dashed #1f6b2c; background: rgb(47 138 62 / .32); width: 12px; border-radius: 3px; }
+.leaflet-tooltip-top.zmhMapTip::before { border-top-color: #fff; }
+.leaflet-container .leaflet-zmhArea-pane svg { max-width: none !important; max-height: none !important; }
+section.mapContent.zmhMapHero { padding-bottom: 8px !important; }
+html.rf-on .zmhMapHero .rfNote { margin-bottom: 0 !important; }
+
+/* Mapa: nápověda Ctrl + kolečko */
+.leaflet-container .zmhMapHint { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgb(15 40 30 / .45); color: #fff; font-size: 18px; font-weight: 600; text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.leaflet-container .zmhMapHint.is-on { opacity: 1; }
+
+/* Lokalita: nadpis nad mapou uprostřed, mapu nic nepřekrývá */
+.zmhMapHero__stage { display: flex; flex-direction: column; }
+.zmhMapHero__card { position: static !important; order: -1; width: auto !important; max-width: 760px; margin: 8px auto 28px !important; padding: 0 !important; background: none !important; backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; text-align: center; }
+.zmhMapHero__card .zmhMapKey { justify-content: center; }
+html.rf-on .zmhMapHero__lead { margin-left: auto !important; margin-right: auto !important; max-width: 640px; }
+@media (max-width: 767px) { .zmhMapHero__card { margin: 4px auto 16px !important; } }
+
+/* ==========================================================================
+   Aktuality: hero = mozaika aktualit, harmonogram v pásu pod ní
+   ========================================================================== */
+section.zmhNews { padding: 12px 0 56px; }
+.zmhNews__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 16px 48px; align-items: end; margin-bottom: 30px; }
+html.rf-on .zmhNews h1 { margin: 0 !important; font-size: clamp(44px, 5.4vw, 80px) !important; line-height: 1 !important; color: var(--zmh-ink) !important; }
+html.rf-on .zmhNews h1 span { font-weight: 300; }
+html.rf-on .zmhNews__intro { margin: 0 0 6px !important; font-size: 1.6rem; line-height: 1.6; color: #44514e; }
+.zmhNews__grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; }
+.zmhNews__side { display: grid; grid-template-rows: 1fr 1fr; gap: 20px; }
+a.zmhNews__card { position: relative; display: block; overflow: hidden; border-radius: 22px; min-height: 250px; background: #1d2b26; color: #fff !important; text-decoration: none !important; isolation: isolate; }
+a.zmhNews__card--lead { min-height: clamp(440px, 58vh, 600px); }
+.zmhNews__img { position: absolute; inset: 0; margin: 0; z-index: -1; }
+.zmhNews__img img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; border-radius: 0 !important; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+a.zmhNews__card:hover .zmhNews__img img { transform: scale(1.05); }
+a.zmhNews__card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 28 24 / 0) 30%, rgb(12 28 24 / .55) 62%, rgb(12 28 24 / .88) 100%); }
+.zmhNews__body { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 28px 24px; }
+a.zmhNews__card--lead .zmhNews__body { padding: 40px 44px 38px; max-width: 720px; }
+html.rf-on .zmhNews__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 10px !important; font-size: 1.35rem; color: rgb(255 255 255 / .85) !important; }
+.zmhNews__tag { font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 1.2rem; color: #bfe3d6; }
+html.rf-on .zmhNews__title { margin: 0 !important; font-size: clamp(2.2rem, 1.8vw, 2.8rem) !important; line-height: 1.2 !important; color: #fff !important; }
+html.rf-on .zmhNews__card--lead .zmhNews__title { font-size: clamp(3rem, 3.2vw, 4.6rem) !important; line-height: 1.08 !important; }
+html.rf-on .zmhNews__perex { margin: 14px 0 0 !important; font-size: 1.7rem; line-height: 1.55; color: rgb(255 255 255 / .9) !important; max-width: 560px; }
+.zmhNews__go { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; font-size: 1.4rem; letter-spacing: .04em; color: #fff; border-bottom: 1px solid rgb(255 255 255 / .5); padding-bottom: 2px; transition: gap .25s; }
+a.zmhNews__card:hover .zmhNews__go { gap: 14px; }
+a.zmhNews__card--lead .zmhNews__go { margin-top: 22px; padding: 12px 22px; border: 0; border-radius: 999px; background: #fff; color: var(--zmh-ink); }
+.zmhNews .rfNote { margin: 16px 0 0 !important; }
+/* harmonogram */
+section.zmhProgress { padding: 0 0 var(--rf-section-y, 80px); }
+.zmhProgress__band { padding: 44px 48px 30px; border-radius: 24px; background: #eef5f2; }
+.zmhProgress__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 30px; }
+.zmhProgress__head .top { margin: 0 !important; }
+.zmhProgress__count { display: flex; align-items: baseline; gap: 6px; margin: 0 !important; color: var(--zmh-ink); }
+.zmhProgress__count b { font-size: clamp(48px, 5vw, 72px); line-height: .9; font-weight: 600; color: var(--zmh-teal); }
+.zmhProgress__count span { font-size: 2.6rem; color: #7d8b87; }
+.zmhProgress__count small { margin-left: 10px; font-size: 1.4rem; color: #56635f; max-width: 90px; line-height: 1.3; }
+.zmhProgress .zmhMiles__dot { background: #eef5f2; }
+.zmhProgress .zmhMiles__item.is-done .zmhMiles__dot { background: var(--zmh-teal); }
+.zmhProgress .zmhMiles__note { margin: 14px 0 0 !important; }
+@media (max-width: 959px) {
+	.zmhNews__head { grid-template-columns: 1fr; }
+	.zmhNews__grid { grid-template-columns: 1fr; }
+	.zmhNews__side { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+	.zmhProgress__band { padding: 32px 24px 22px; }
+}
+@media (max-width: 639px) {
+	.zmhNews__side { grid-template-columns: 1fr; }
+	a.zmhNews__card--lead { min-height: 460px; }
+	a.zmhNews__card--lead .zmhNews__body { padding: 26px 22px 24px; }
+	.zmhProgress__head { flex-direction: column; align-items: flex-start; }
+}
+
+/* ==========================================================================
+   Náš tým: nadpis na bílé a hned pod ním kontakty
+   ========================================================================== */
+section.zmhTeamHero { padding: clamp(16px, 3vw, 40px) 0 clamp(32px, 4vw, 56px); }
+.zmhTeamHero__text { max-width: 760px; margin: 0 auto clamp(28px, 4vw, 48px); text-align: center; }
+html.rf-on .zmhTeamHero .subtitle { margin: 0 0 10px !important; font: 600 1.3rem/1.3 'Bricolage Grotesque', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--rf-green-ink) !important; }
+html.rf-on .zmhTeamHero h1 { margin: 0 0 16px !important; font-size: clamp(46px, 5.6vw, 84px) !important; line-height: 1 !important; color: var(--zmh-ink) !important; }
+html.rf-on .zmhTeamHero__lead { margin: 0 auto !important; max-width: 640px; font-size: 1.75rem; line-height: 1.6; color: #44514e !important; }
+.zmhTeamHero__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.zmhTeamCard { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 32px 24px 28px; border-radius: 22px; background: var(--zmh-mist, #f3f7f6); }
+.zmhTeamCard .zmhPerson__avatar { width: 88px; height: 88px; font-size: 3.2rem; margin-bottom: 16px; }
+.zmhTeamCard__body { display: flex; flex-direction: column; align-items: center; flex: 1; }
+html.rf-on .zmhTeamCard .zmhPerson__role { margin: 0 0 6px !important; font-size: 1.15rem !important; color: var(--rf-green-ink) !important; }
+html.rf-on .zmhTeamCard__name { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; margin: 0 0 8px !important; font-size: 2.1rem !important; line-height: 1.2 !important; color: var(--zmh-ink) !important; }
+html.rf-on .zmhTeamCard__text { margin: 0 !important; font-size: 1.45rem; line-height: 1.55; color: #44514e !important; }
+.zmhTeamCard--main { background: var(--zmh-teal); }
+.zmhTeamCard--main .zmhPerson__avatar { background: #fff; border-color: #fff; color: var(--zmh-teal); }
+html.rf-on .zmhTeamCard--main .zmhPerson__role { color: #bfe3d6 !important; }
+html.rf-on .zmhTeamCard--main .zmhTeamCard__name, html.rf-on .zmhTeamCard--main .zmhTeamCard__text { color: #fff !important; }
+.zmhTeamCard__cta { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding: 11px 22px; border-radius: 999px; background: #fff; color: var(--zmh-teal-dark, #135a55) !important; font-weight: 600; font-size: 1.4rem; text-decoration: none !important; transition: gap .25s; }
+.zmhTeamCard--main .zmhTeamCard__text { margin-bottom: 18px !important; }
+.zmhTeamCard__cta:hover { gap: 14px; }
+.zmhTeamHero .rfNote { margin: 16px 0 0 !important; text-align: center; }
+@media (max-width: 1199px) { .zmhTeamHero__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .zmhTeamHero__grid { grid-template-columns: 1fr; gap: 14px; } .zmhTeamCard { padding: 26px 20px; } }
+
+/* Kontakty: vnitřní odsazení karty prodejce, avatar nesmí lepit na hranu */
+html.rf-on section.topContact .entityBox { padding: clamp(28px, 3vw, 48px) !important; gap: 0; }
+
+/* Kontakty: formulář bez fotky, uprostřed a širší */
+section.form.zmhFormCenter .content > div { justify-content: center; }
+section.form.zmhFormCenter .zmhFormCol { width: min(100%, 1080px); flex: 0 0 auto; margin: 0 auto; }
+html.rf-on section.form.zmhFormCenter .formPack > h2, html.rf-on section.form.zmhFormCenter .formPack > h2 + p { text-align: center; }
+html.rf-on section.form.zmhFormCenter .formPack { max-width: 980px !important; width: 100% !important; margin: 0 auto; }
+html.rf-on section.form.zmhFormCenter .content > div { margin-left: 0 !important; }
+html.rf-on section.form.zmhFormCenter .zmhFormCol { width: 100% !important; max-width: 1020px; padding: 0 20px !important; margin: 0 auto !important; box-sizing: border-box; }
+
+/* Formulář: hover barví jen tlačítko, ne celý (široký) obal .submitPack */
+html.rf-on section.form .formPack .submitPack:is(:hover, :focus-within) { background: transparent !important; border-color: transparent !important; }
+html.rf-on section.form .formPack .submitPack:is(:hover, :focus-within) input[type="submit"] { background: var(--zmh-crows) !important; border-color: var(--zmh-crows) !important; color: #fff !important; }
+html.rf-on section.form .formPack .submitPack:is(:hover, :focus-within) picture.icon svg path { stroke: #fff !important; }

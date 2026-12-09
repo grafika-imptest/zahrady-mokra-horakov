@@ -64,6 +64,13 @@ export const houses = [1, 2, 3, 4, 5, 6].map(n => {
 export const pairs = [1, 2, 3].map(p => ({ p, houses: houses.filter(h => h.pair === p) }));
 
 // Standard (oddělený od ilustrativního vybavení a doplňků) — z výkresů REV03 a nabídky K-Keramiky (bez cen)
+// Značky ve standardu (schůzka 4. 12.: Bosch, Hörmann, Alca s větší pozorností; vše potvrdí klient)
+export const brands = [
+	{ name: 'Hörmann', logo: 'hormann.svg', h: 38, icon: 'mdi-door', where: 'Vnitřní dveře', what: 'Otočné dveře BaseLine v bílé barvě, výška 2 097 mm, hranatá klika.' },
+	{ name: 'Villeroy & Boch', logo: 'vb.svg', h: 84, icon: 'mdi-toilet', where: 'WC a baterie', what: 'Závěsná WC Architectura a baterie O.novo pro umyvadlo, vanu i sprchu.' },
+	{ name: 'Alca', logo: 'alca.svg', h: 40, icon: 'mdi-wall', where: 'Za stěnou a v podlaze', what: 'Předstěnový systém pro závěsné WC a nerezový sprchový žlab.' },
+	{ name: 'Bosch', logo: 'bosch.svg', h: 40, icon: 'mdi-heat-pump-outline', where: 'Technika domu', what: 'Konkrétní výrobek doplníme.', kd: 'typ výrobku Bosch' },
+];
 export const standards = {
 	house: [
 		{ icon: 'mdi-wall', title: 'Konstrukce', text: 'Dvoupodlažní nepodsklepený dům. Nosné keramické zdivo Porotherm 30 Profi, kontaktní zateplovací systém (ETICS).', src: 'REV03 řezy, pohledy' },
