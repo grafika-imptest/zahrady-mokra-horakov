@@ -34,7 +34,7 @@ ul { margin: 0 0 3mm; padding-left: 5mm; } ol { margin: 0 0 3mm; padding-left: 7
 li { margin: 0 0 1.6mm; padding-left: 1mm; break-inside: avoid; }
 ol li::marker { color: #118d8f; font-weight: 600; }
 ul li::marker { color: #118d8f; }
-</style></head><body><header>${logo}<div class="k">Shrnutí pro obchod<br>8. 12. 2026</div></header>${html}</body></html>`;
+</style></head><body><header>${logo}<div class="k">Shrnutí pro obchod<br>9. 12. 2026</div></header>${html}</body></html>`;
 const out = path.resolve('project/SHRNUTI-PRO-OBCHOD.html');
 fs.writeFileSync(out, doc);
 const b = await chromium.launch({ channel: 'msedge' });

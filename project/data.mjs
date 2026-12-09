@@ -75,7 +75,7 @@ export const standards = {
 		{ icon: 'mdi-stairs', title: 'Schodiště', text: 'Vnitřní schodiště do 2. NP s keramickým obkladem stupňů 30 × 120 cm.', src: 'K-Keramika' },
 		{ icon: 'mdi-pot-steam-outline', title: 'Kuchyně', text: 'Příprava pro kuchyňskou linku (voda, odpad, elektro, obklad nad pracovní deskou). Linka ani spotřebiče nejsou v ceně domu.', src: 'REV03 1.NP, schůzka' },
 	],
-	// interiér — partner K-Keramika (položky z nabídky, bez cen)
+	// interiér — dodavatel K-Keramika (položky z nabídky, bez cen; značky potvrdí klient)
 	interior: [
 		{ icon: 'mdi-floor-plan', title: 'Podlahy', text: 'Vinylové podlahy v obytných místnostech, keramická dlažba 60 × 60 cm v zádveří, WC a koupelně.' },
 		{ icon: 'mdi-shower-head', title: 'Koupelna', text: 'Vana 170 × 75 cm, sprcha s nerezovým žlabem a zástěnou, umyvadlo 60 cm, zrcadlo s osvětlením, keramický obklad 33 × 90 cm do výšky 2,1 m.' },
@@ -113,12 +113,22 @@ export const pois = [
 // Brno — střed (náměstí Svobody); jen vzdušná vzdálenost, dojezdové časy K DOPLNĚNÍ (neověřené)
 export const brno = { name: 'Brno, náměstí Svobody', lat: 49.19516, lng: 16.60790 };
 
+// Milníky výstavby — nástřel; termíny a pořadí potvrdí developer (schůzka 4. 12. 2026)
+export const milestones = [
+	{ title: 'Architektonický návrh', when: '2017', done: true },
+	{ title: 'Projekt pro stavbu hotový', when: '11/2026', done: true },
+	{ title: 'Zahájení stavby' },
+	{ title: 'Hrubá stavba' },
+	{ title: 'Dokončení a kolaudace' },
+	{ title: 'Předání domů majitelům' },
+];
+
 export const news = [
 	// Schůzka 4. 12. 2026: aktuality mají ukazovat skutečný průběh výstavby se skutečnými fotografiemi (dodá klient);
 	// žádné sliby zveřejnění cen. Texty níže jsou návrh, data a fotografie K DOPLNĚNÍ.
-	{ slug: 'predstavujeme-projekt', date: '2026-12-08', title: 'Vítejte v Zahradách Mokrá–Horákov', perex: 'Šest rodinných domů s vlastní zahradou na tichém okraji vesnice, kousek od lesa a Moravského krasu.', body: ['Zahrady Mokrá–Horákov jsou malá skupina šesti rodinných domů na jižním okraji obce. Každý dům má vlastní zahradu a ulice je navržená jako klidná obytná zóna bez průjezdné dopravy.', 'Chcete vědět víc o konkrétním domě, ceně nebo termínu prohlídky? Ozvěte se nám, rádi vám vše ukážeme na místě.'], img: 'ext1', tag: 'Projekt', kd: true },
+	{ slug: 'predstavujeme-projekt', date: '2026-12-08', title: 'Vítejte v Zahradách Mokrá–Horákov', perex: 'Šest rodinných domů s vlastní zahradou na tichém okraji vesnice, kousek od lesa a Moravského krasu.', body: ['Zahrady Mokrá–Horákov jsou malá skupina šesti rodinných domů na jižním okraji obce. Každý dům má vlastní zahradu a ulice je navržená jako klidná obytná zóna.', 'Chcete vědět víc o konkrétním domě, ceně nebo termínu prohlídky? Ozvěte se nám, rádi vám vše ukážeme na místě.'], img: 'ext1', tag: 'Projekt', kd: true },
+	{ slug: 'standard-koupelen-a-interieru', date: '2026-11-19', title: 'Jak budou vypadat koupelny a podlahy', perex: 'Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří s výrobky zavedených značek.', body: ['Koupelny s vanou i sprchou, keramické obklady a dlažby, vinylové podlahy v obytných místnostech a bílé vnitřní dveře. Ve standardu počítáme s výrobky značek jako Villeroy & Boch, Alca nebo Hörmann.', 'Konkrétní značky a rozsah standardu ještě potvrdíme. Přehled najdete v sekci Standardy.'], img: 'int2', tag: 'Standardy', kd: true },
 	{ slug: 'priprava-stavby', date: '2026-11-11', title: 'Projekt pro stavbu je hotový', perex: 'Prováděcí dokumentace upřesnila dispozice, materiály i technické zázemí domů. Stavba tak má pevný plán.', body: ['Prováděcí dokumentace je podkladem pro samotnou stavbu: dispozice obou podlaží, konstrukce, materiály i technické zázemí domů.', 'Jak stavba postupuje, vám tady budeme ukazovat průběžně — s fotografiemi přímo z místa.'], img: 'ext2', tag: 'Výstavba', kd: true },
-	{ slug: 'partner-k-keramika', date: '2026-11-19', title: 'Interiéry s K-Keramikou', perex: 'Koupelny, obklady, dlažby, podlahy i vnitřní dveře pro domy připravuje K-Keramika.', body: ['Standard koupelen, obkladů, dlažeb, podlah a vnitřních dveří připravuje K-Keramika. Materiály si budoucí majitelé mohou prohlédnout naživo v jejích showroomech v Brně a Boskovicích.'], img: 'int2', tag: 'Partneři', kd: true },
 ];
 
 export const palette = {

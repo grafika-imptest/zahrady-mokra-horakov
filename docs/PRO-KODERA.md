@@ -192,3 +192,25 @@ Vše v `project/data.mjs`:
 - **Financování:** informace a kontakt na hypotečního poradce doplníme po dodání.
 - **Otevřené:** zvýraznění domu i se zahradou ve výběru (čeká na potvrzenou situaci), finální 3 exteriéry + 3 interiéry,
   standardy s fotkami dodavatelů, údaje z karet domů (Soňa) a od p. Štourače.
+
+## 10. Kontrola se zápisem ze schůzky, 9. 12. 2026 (zapracováno v prototypu)
+
+- **K-Keramika:** už není „partner projektu“. Sekce K-Keramika z úvodu i ze Standardů je pryč a nikde nevede odkaz
+  na k-keramika.cz. Ve Standardech zůstává jen věta „Vybavení dodává K-Keramika“ a v Našem týmu řádek „Vybavení interiérů“.
+  Značky (Villeroy & Boch, Alca, Hörmann) zůstávají, jsou označené **K OVĚŘENÍ** (potvrdí klient).
+  Aktualita o K-Keramice je přepsaná na „Jak budou vypadat koupelny a podlahy“ (slug `standard-koupelen-a-interieru`, štítek Standardy).
+- **Nová značka K OVĚŘENÍ** (modrá, `KO()` v `tools/project.mjs`) pro tvrzení, která potvrdí klient nebo paní Datinská:
+  ulice bez průjezdné dopravy, škola, školka, obchod a lékař v obci, zkušenosti zhotovitele, značky ve standardu.
+- **Aktuality:** na úvodu hned pod výhodami. Nad nimi pracovní **milníky výstavby** (`milestones` v `project/data.mjs`;
+  termíny dodá developer). Stránka Aktuality bez filtru Vše / Projekt / Výstavba / Partneři, jeden společný výpis.
+  Texty aktualit jsou označené „Pracovní text“, dokud je klient nepotvrdí a nedodá fotky ze stavby.
+- **Lokalita:** mapa je hned pod úvodní fotkou. Zelená plocha = CHKO Moravský kras (OSM relace 2022068 z Nominatimu),
+  oranžové linie = značené cyklotrasy KČT v okolí (OSM API). Zdroje v `project/osm/`, výstup
+  `project/map/lokalita-lines.json` (skript `node tools/zmh/osm-lines.mjs`). Šablona v `renderLines` umí jen čáry,
+  `project/project.js` ji rozšiřuje o plochy (`kind: 'area'`) a popisky. Data © přispěvatelé OpenStreetMap (ODbL).
+- **Náš tým:** stránka je postavená na lidech: tým, pak výrazný blok **zhotovitele** (zkušenosti, roky na trhu,
+  počet domů, záruka K DOPLNĚNÍ), projektový tým, reference zhotovitele. Developer a značka CROWS REAL ESTATE jsou
+  nenápadně dole. Upoutávka na úvodu ukazuje lidi místo loga CROWS.
+- **Beze změny, čeká na podklady:** zvýraznění domu se zahradou (potvrzená situace), obrysy po finálních vizualizacích
+  od Filipa, půdorysy SO.03–SO.06 a PDF karty od Soni, podoba poptávkového formuláře (volba dne a času prohlídky
+  potvrdí paní Datinská). Ve výběru a nabídce je jen šest prodávaných domů; naznačení domů 7–8 řeší Filip s klientem.

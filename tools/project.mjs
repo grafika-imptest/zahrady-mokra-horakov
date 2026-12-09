@@ -30,6 +30,7 @@ const int = (n, w = 1440) => IMG(`int-${n}-${w}.webp`);
 const plan = (fl, t, ext = 'webp') => IMG(`plans/${fl}np-${t}.${ext}`);
 const houseUrl = h => u(`/${h.slug}/`);
 const dateCz = d => { const [y, m, dd] = d.split('-').map(Number); return `${dd}. ${m}. ${y}`; };
+const KO = (t = '') => `<mark class="zmhKd zmhKd--ov" title="Tvrzení ověří klient">K OVĚŘENÍ${t ? `<span>${t}</span>` : ''}</mark>`;
 const KD = (t = '') => `<mark class="zmhKd" title="Údaj dodá klient">K DOPLNĚNÍ${t ? `<span>${t}</span>` : ''}</mark>`;
 const ALT = { ext1: 'Pracovní vizualizace: rodinné domy Zahrady Mokrá–Horákov z ptačí perspektivy', ext2: 'Pracovní vizualizace: ulice s rodinnými domy', ext3: 'Pracovní vizualizace: zahradní strana rodinného domu', ext4: 'Letecký pohled na Mokrou-Horákov a okolní krajinu', int1: 'Ilustrativní vizualizace obytné kuchyně', int2: 'Ilustrativní vizualizace kuchyně', int3: 'Ilustrativní vizualizace kuchyně', int5: 'Ilustrativní vizualizace kuchyně', int6: 'Ilustrativní vizualizace kuchyně', int8: 'Ilustrativní vizualizace kuchyně', int11: 'Ilustrativní vizualizace kuchyně', int12: 'Ilustrativní vizualizace kuchyně' };
 const pic = id => id.startsWith('int') ? int(+id.slice(3)) : viz(id);
@@ -100,7 +101,7 @@ const housesGrid = (list = H) => `<div class="zmhHouses">${list.map(houseCard).j
 const BENEFITS = [
 	['mdiPineTree', 'Les za domy', 'Ranní procházka, běh nebo houbaření. Les je součástí všedního dne, ne jen víkendu.'],
 	['mdiFlowerOutline', 'Zahrada jen pro vás', 'Místo pro hry, záhony i dlouhé letní večery venku. U každého domu.'],
-	['mdiHomeHeart', 'Šest domů, žádný ruch', 'Malá ulice, kam jezdí jen ti, kdo tu bydlí. Děti si můžou hrát venku.'],
+	['mdiHomeHeart', 'Šest domů, žádný ruch', `Malá ulice, kam jezdí jen ti, kdo tu bydlí. Děti si můžou hrát venku. ${KO()}`],
 	['mdiLandscape', 'Kras za humny', 'Jeskyně, vyhlídky a lesní stezky Moravského krasu na výlety bez dlouhého cestování.'],
 ];
 const benefitsSection = () => `<section class="zmhBenefits"><div class="zmhBenefits__grid">${BENEFITS.map(([ic, h, t]) => `<div class="zmhBenefit" tabindex="0"><span class="zmhBenefit__icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${LINE_ICONS[ic]}"/></svg></span><h3>${h}</h3><p>${t}</p></div>`).join('')}</div></section>`;
@@ -112,15 +113,11 @@ const pageTop = ({ subtitle, h1, text, img, alt, back }) => `<section class="pag
 
 const split = ({ img, alt, sub, h2, body, flip = false, cls = '' }) => `<section class="contentPage contentPage--textOnlySmall ${cls}"><div class="container"><div class="uk-grid-small" data-uk-grid><div class="${flip ? 'uk-flex-last' : 'uk-flex-first'} uk-width-1-2@m"><picture><img loading="lazy" src="${img}" alt="${esc(alt)}"></picture></div><div class="${flip ? 'uk-flex-first' : 'uk-flex-last'} uk-width-1-2@m fx fxa"><div class="text"><p class="subtitle">${sub}</p><h2>${h2}</h2><div class="editableBlock">${body}</div></div></div></div></div></section>`;
 
-// Partner K-Keramika (schůzka 19. 11.: udělat jim na webu reklamu)
-const partnerSection = () => `<section class="zmhPartner"><div class="container"><div class="zmhPartner__box"><div class="zmhPartner__text"><a class="zmhPartner__logo" href="https://k-keramika.cz/" target="_blank" rel="noopener" aria-label="K-Keramika – bydlení bez kompromisů"><img src="${IMG('brand/k-keramika.svg')}" alt="K-Keramika – bydlení bez kompromisů" width="255" height="57" loading="lazy"></a><p class="subtitle">Partner projektu</p><h2>Interiéry s K-Keramikou</h2>
-<p>Koupelny, obklady, dlažby, podlahy i vnitřní dveře pro Zahrady Mokrá–Horákov připravuje <strong>K-Keramika</strong>. Materiály si můžete prohlédnout naživo v jejích showroomech a poradit se o tom, co se k vašemu domovu hodí.</p>
-<ul class="zmhPartner__brands" aria-label="Značky ve standardu">${[['villeroy-boch', 'Villeroy & Boch'], ['alca', 'Alca'], ['hormann', 'Hörmann']].map(([f, n]) => `<li><img src="${IMG(`brand/${f}.svg`)}" alt="${esc(n)}" loading="lazy"></li>`).join('')}</ul>
-<ul class="zmhPartner__shops"><li><i class="mdi mdi-map-marker-outline" aria-hidden="true"></i><span><b>Studio Brno</b>Hájecká 1206/1, 618 00 Brno-Černovice</span></li><li><i class="mdi mdi-map-marker-outline" aria-hidden="true"></i><span><b>Boskovice</b>Nádražní 2398/12, 680 01 Boskovice</span></li></ul>
-<p class="zmhPartner__cta"><a class="button" href="${u('/standardy/')}">Co je ve standardu<i class="mdi mdi-chevron-right"></i></a> <a class="zmhIntro__link" href="https://k-keramika.cz/" target="_blank" rel="noopener">k-keramika.cz<i class="mdi mdi-open-in-new"></i></a></p></div>
-<figure class="zmhPartner__img"><img loading="lazy" src="${IMG('partner-kk-1440.webp')}" srcset="${IMG('partner-kk-800.webp')} 800w, ${IMG('partner-kk-1440.webp')} 1440w" sizes="(max-width: 959px) 100vw, 50vw" alt="Koupelna s obklady z nabídky K-Keramika"><figcaption>Inspirace z nabídky K-Keramika / ilustrační foto</figcaption></figure></div></div></section>`;
+// Milníky výstavby (schůzka 4. 12.: klient dodá nástřel harmonogramu; zatím pracovní kroky)
+const milestones = () => `<ol class="zmhMiles" aria-label="Harmonogram projektu">${D.milestones.map(m => `<li class="zmhMiles__item${m.done ? ' is-done' : ''}"><span class="zmhMiles__dot" aria-hidden="true">${m.done ? '<i class="mdi mdi-check"></i>' : ''}</span><b>${m.title}</b><span class="zmhMiles__when">${m.when || KD('termín')}</span></li>`).join('')}</ol><p class="rfNote zmhMiles__note">Harmonogram je pracovní, termíny doplníme podle nástřelu od developera.</p>`;
+// K-Keramika (schůzka 4. 12.): ne jako partner, bez odkazů na její web; jen jako dodavatel ve standardech
 
-const newsCard = (n, cls = 'pageConBox') => `<a href="${u(`/aktuality/${n.slug}/`)}" class="${cls}"><picture><img loading="lazy" src="${pic(n.img).replace('-1440', '-800')}" alt="${esc(n.title)}"></picture><h3>${esc(n.title)}</h3><p class="${cls === 'pageConBox' ? 'pageConBox__distance' : 'newsExtractCard__meta'}"><i class="mdi mdi-calendar-blank-outline" aria-hidden="true"></i> ${dateCz(n.date)} <span aria-hidden="true">/</span> ${cls === 'pageConBox' ? '<i class="mdi mdi-bullhorn-outline" aria-hidden="true"></i>' : '<i class="mdi mdi-tag-outline" aria-hidden="true"></i>'} ${n.tag}</p><p>${esc(n.perex)}</p></a>`;
+const newsCard = (n, cls = 'pageConBox') => `<a href="${u(`/aktuality/${n.slug}/`)}" class="${cls}"><picture><img loading="lazy" src="${pic(n.img).replace('-1440', '-800')}" alt="${esc(n.title)}"></picture><h3>${esc(n.title)}</h3><p class="${cls === 'pageConBox' ? 'pageConBox__distance' : 'newsExtractCard__meta'}"><i class="mdi mdi-calendar-blank-outline" aria-hidden="true"></i> ${dateCz(n.date)} <span aria-hidden="true">/</span> ${cls === 'pageConBox' ? '<i class="mdi mdi-bullhorn-outline" aria-hidden="true"></i>' : '<i class="mdi mdi-tag-outline" aria-hidden="true"></i>'} ${n.tag}</p><p>${esc(n.perex)}</p><p class="zmhWip">Pracovní text</p></a>`;
 
 // ---------------------------------------------------------------------------- //
 // Společné části stránek
@@ -199,7 +196,7 @@ ${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autopla
 <div class="zmhKosu" aria-label="Projekt v číslech">${[['6', true, 'rodinných<br>domů'], ['6', true, 'vlastních<br>zahrad'], ['5+kk', false, 'dispozice'], ['2', true, 'nadzemní<br>podlaží']].map(([v, x, l]) => `<div class="zmhKosu__cell"><span class="zmhKosu__num">${v}</span>${x ? '<span class="zmhKosu__x" aria-hidden="true">×</span>' : ''}<span class="zmhKosu__label">${l}</span></div>`).join('')}</div>
 </section>`;
 
-	const intro = `<section class="zmhIntro"><div class="container"><div class="zmhIntro__grid"><div class="zmhIntro__text"><p class="subtitle">Proč právě tady</p><h2>Klid vesnice, <span>blízkost města</span></h2><div class="editableBlock"><p>Zahrady Mokrá–Horákov vznikají na jižním okraji obce, tam, kde domy přecházejí v zeleň. Jen šest domů, ulice bez průjezdné dopravy a zahrady, kde mají děti prostor a dospělí klid.</p><p>A přitom nejste na samotě. Škola, školka, obchod i lékař jsou přímo v obci, spolky a hřiště drží sousedský život a do Brna to máte blízko za prací i za kulturou.</p></div>
+	const intro = `<section class="zmhIntro"><div class="container"><div class="zmhIntro__grid"><div class="zmhIntro__text"><p class="subtitle">Proč právě tady</p><h2>Klid vesnice, <span>blízkost města</span></h2><div class="editableBlock"><p>Zahrady Mokrá–Horákov vznikají na jižním okraji obce, tam, kde domy přecházejí v zeleň. Jen šest domů, ulice bez průjezdné dopravy ${KO()} a zahrady, kde mají děti prostor a dospělí klid.</p><p>A přitom nejste na samotě. Škola, školka, obchod i lékař jsou přímo v obci ${KO('podklady paní Datinské')}, spolky a hřiště drží sousedský život a do Brna to máte blízko za prací i za kulturou.</p></div>
 <p class="zmhIntro__cta"><a class="button" href="${u('/o-projektu/')}">Poznat projekt<i class="mdi mdi-chevron-right"></i></a><a class="zmhIntro__link" href="${u('/lokalita/')}">Objevit okolí<i class="mdi mdi-arrow-right"></i></a></p></div>
 <div class="zmhIntro__media zmhSlider" data-uk-slideshow="ratio: 4:3; animation: fade; autoplay: true; autoplay-interval: 5500; pause-on-hover: true"><div class="uk-position-relative"><ul class="uk-slideshow-items">${[['life-les', 'Maminka s dcerou na procházce v lese'], ['life-domov', 'Odpoledne doma: maminka čte, syn kreslí u stolu'], ['life-lesni', 'Listnatý les v ranním světle']].map(([f, alt], i) => `<li><img src="${IMG(f + '-1440.webp')}" srcset="${IMG(f + '-800.webp')} 800w, ${IMG(f + '-1440.webp')} 1440w" sizes="(max-width: 959px) 100vw, 55vw" alt="${alt}"${i ? ' loading="lazy"' : ''} data-uk-cover></li>`).join('')}</ul><button type="button" class="zmhSlider__nav zmhSlider__nav--prev" data-uk-slideshow-item="previous" aria-label="Předchozí fotka"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button><button type="button" class="zmhSlider__nav zmhSlider__nav--next" data-uk-slideshow-item="next" aria-label="Další fotka"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button><span class="zmhIntro__illu">Ilustrační foto</span></div><ul class="uk-slideshow-nav uk-dotnav zmhSlider__dots"></ul></div></div></div></section>`;
 
@@ -217,19 +214,19 @@ ${HERO_VIDEO ? `<video class="rfVideoHero__video" muted playsinline loop autopla
 	const near = ['Doprava', 'Školy', 'Obchody', 'Zdraví', 'Volný čas'].map(c => POIS.find(p => p.cat === c));
 	const loc = `<section class="homepageInteractive"><div class="container"><div class="uk-grid-collapse" data-uk-grid><div class="uk-width-1-2@m"><div class="content"><div class="text">
 <p class="subtitle">Lokalita</p><h2>Vesnice, kde <span>začíná kras</span></h2>
-<div class="editableBlock"><p>Mokrá-Horákov leží mezi Brnem a krajinou Moravského krasu. Les, pole a turistické stezky máte za domem, a co rodina potřebuje každý den, najdete přímo v obci.</p>
+<div class="editableBlock"><p>Mokrá-Horákov leží mezi Brnem a krajinou Moravského krasu. Les, pole a turistické stezky máte za domem, a co rodina potřebuje každý den, najdete přímo v obci. ${KO()}</p>
 <ul>${near.map(p => `<li class="rfLocItem"><i class="mdi ${p.icon} rfLocIcon" aria-hidden="true"></i>${esc(p.name)}</li>`).join('')}</ul>
 <p class="rfNote">Vzdálenosti a dojezdové časy doplníme po ověření.</p></div>
 <p class="moreLink"><a href="${u('/lokalita/')}" class="button second">Objevit okolí<i class="mdi mdi-chevron-right"></i></a></p>
 </div></div></div><div class="uk-width-1-2@m"><div class="picture mapWrapper">${mapDiv('home', 'uk-width-1-1 uk-height-medium')}</div></div></div></div></section>`;
 
-	const dev = `<section class="zmhDevTeaser"><div class="container"><div class="zmhDevTeaser__box"><div>${crows()}</div><div><p class="subtitle">Kdo za projektem stojí</p><h2>Lidé, <span>se kterými budete jednat</span></h2><p>Projekt připravuje ${esc(P.developer.name)} pod značkou ${esc(P.brand.name)}. Seznamte se s týmem, který vás provede od první prohlídky až po předání klíčů.</p><p><a class="button second" href="${u('/developer/')}">Náš tým<i class="mdi mdi-chevron-right"></i></a></p></div></div></div></section>`;
+	const dev = `<section class="zmhDevTeaser"><div class="container"><div class="zmhDevTeaser__box zmhDevTeaser__box--people"><div class="zmhDevTeaser__people" aria-hidden="true">${['D', '—', '—'].map(i => `<span class="zmhPerson__avatar">${i}</span>`).join('')}</div><div><p class="subtitle">Kdo za projektem stojí</p><h2>Lidé, <span>se kterými budete jednat</span></h2><p>Seznamte se s lidmi, kteří vás provedou od první prohlídky až po předání klíčů, i se stavební firmou, která domy postaví.</p><p><a class="button second" href="${u('/developer/')}">Náš tým<i class="mdi mdi-chevron-right"></i></a></p></div></div></div></section>`;
 
-	const news = `<section class="newsExtract"><div class="container"><div class="content"><div class="top"><div class="text"><p class="subtitle">Aktuality</p><h2>Jak <span>projekt roste</span></h2></div></div>
+	const news = `<section class="newsExtract"><div class="container"><div class="content"><div class="top"><div class="text"><p class="subtitle">Aktuality</p><h2>Jak <span>projekt roste</span></h2></div></div>${milestones()}
 <div class="newsExtract__grid uk-visible@m">${D.news.map(n => `<div>${newsCard(n, 'newsExtractCard')}</div>`).join('')}</div><div class="uk-hidden@m" data-uk-slider><div class="uk-position-relative"><div class="uk-slider-container uk-light"><div class="uk-slider-items uk-grid-medium">${D.news.map(n => `<div class="uk-width-1-2@s uk-width-4-5">${newsCard(n, 'newsExtractCard')}</div>`).join('')}</div></div></div><ul class="uk-slider-nav uk-dotnav uk-flex-center uk-margin"></ul></div>
 <p class="newsExtract__more"><a href="${u('/aktuality/')}" class="button">Všechny aktuality<i class="mdi mdi-chevron-right"></i></a></p></div></div></section>`;
 
-	setMain(root, hero + intro + benefitsSection() + sit + gallery + partnerSection() + loc + dev + news);
+	setMain(root, hero + intro + benefitsSection() + news + sit + gallery + loc + dev);
 	root.querySelector('body').setAttribute('class', 'frontend-homepage');
 }
 
@@ -253,23 +250,25 @@ function standardy(root) {
 		subtitle: 'Co je v ceně domu', h1: 'Standardy', img: viz('ext3'), alt: ALT.ext3,
 		text: `<p>Co dostanete v ceně domu, co je jen pro inspiraci z vizualizací a co si můžete přiobjednat.</p><p class="zmhLegend"><span class="zmhLegend__in">Ve standardu</span><span class="zmhLegend__out">Není v ceně</span></p>`,
 	}) + `<section class="rfStandards"><div class="container"><div class="top"><p class="subtitle">1 / Ve standardu</p><h2>Dům a technika</h2></div>${grid(D.standards.house)}</div></section>
-<section class="rfStandards rfStandards--white"><div class="container"><div class="top"><p class="subtitle">2 / Ve standardu — partner K-Keramika</p><h2>Koupelny, podlahy a dveře</h2></div>${grid(D.standards.interior)}<p class="rfNote">Položky podle nabídky K-Keramiky pro dům SO 01 (26-0207). Konečný rozsah standardu ${KD('potvrdí developer')} Prodávající si vyhrazuje právo na změnu materiálů při zachování standardu.</p></div></section>
+<section class="rfStandards rfStandards--white"><div class="container"><div class="top"><p class="subtitle">2 / Ve standardu</p><h2>Koupelny, podlahy a dveře</h2></div>${grid(D.standards.interior)}<p class="rfNote">Vybavení dodává K-Keramika. Konkrétní značky a popisy vybavení ${KO('potvrdí klient')} Konečný rozsah standardu ještě ověříme. Prodávající si vyhrazuje právo na změnu materiálů při zachování standardu.</p></div></section>
 <section class="zmhExtras"><div class="container"><div class="top"><p class="subtitle">3 / Není v ceně domu</p><h2>Inspirace <span>a volitelné doplňky</span></h2></div><div class="zmhExtras__grid">${D.standards.extras.map(e => `<article><i class="mdi mdi-tag-plus-outline" aria-hidden="true"></i><div><h3>${e.title}</h3><p>${e.text}${e.kd ? ` ${KD(e.kd)}` : ''}</p></div></article>`).join('')}</div>
-<div class="zmhKitchen"><div class="zmhKitchen__imgs" data-uk-lightbox>${[1, 3, 6, 11].map(n => `<a href="${int(n)}" data-caption="Ilustrativní vizualizace kuchyně — není součástí ceny domu"><img loading="lazy" src="${int(n, 800)}" alt="${ALT['int' + n]}"></a>`).join('')}</div><p class="zmhKitchen__badge"><i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i> Kuchyně na vizualizacích není součástí ceny domu. Cenu kuchyně na míru sdělí prodejce.</p></div></div></section>`
-		+ partnerSection();
+<div class="zmhKitchen"><div class="zmhKitchen__imgs" data-uk-lightbox>${[1, 3, 6, 11].map(n => `<a href="${int(n)}" data-caption="Ilustrativní vizualizace kuchyně — není součástí ceny domu"><img loading="lazy" src="${int(n, 800)}" alt="${ALT['int' + n]}"></a>`).join('')}</div><p class="zmhKitchen__badge"><i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i> Kuchyně na vizualizacích není součástí ceny domu. Cenu kuchyně na míru sdělí prodejce.</p></div></div></section>`;
 	setMain(root, html);
 }
 
-function mapDiv(id, cls = 'uk-width-1-1 uk-height-medium') {
-	return `<div data-map-id="zmh-${id}" data-map-options-endpoint="${u(`/project/map/${id}-options.json`)}" data-map-markers-endpoint="${u(`/project/map/${id}-markers.json`)}" data-map-lines-endpoint="${u('/project/map/lines.json')}" class="${cls}"></div><script> $(window).on('load', function(){ new OsmMapLoader("zmh-${id}", '', { rootMargin: '-100px', threshold: 0 }); }); </script>`;
+function mapDiv(id, cls = 'uk-width-1-1 uk-height-medium', lines = 'lines') {
+	return `<div data-map-id="zmh-${id}" data-map-options-endpoint="${u(`/project/map/${id}-options.json`)}" data-map-markers-endpoint="${u(`/project/map/${id}-markers.json`)}" data-map-lines-endpoint="${u(`/project/map/${lines}.json`)}" class="${cls}"></div><script> $(window).on('load', function(){ new OsmMapLoader("zmh-${id}", '', { rootMargin: '-100px', threshold: 0 }); }); </script>`;
 }
 const CATS = [...new Set(D.pois.map(p => p.cat))];
 function lokalita(root) {
 	chrome(root, { title: `Lokalita | ${P.name}`, current: '/lokalita/' });
 	const html = pageTop({
 		subtitle: `${esc(P.place)} / ${esc(P.region)}`, h1: 'Lokalita', img: viz('ext4'), alt: ALT.ext4,
-		text: `<p>Vesnice na kraji Moravského krasu, kde ráno slyšíte ptáky a večer ticho. Krasová krajina za humny, klidná ulice bez průjezdu a Brno dost blízko na každodenní život.</p>`,
-	}) + `<section class="rfSportHighlight"><div class="container"><div class="rfSportHighlight__box"><i class="mdi mdi-pine-tree" aria-hidden="true"></i><div><p class="subtitle">Příroda</p><h2>Les začíná za domy</h2><p>Procházka se psem před snídaní, běh po práci nebo podzimní houbaření. Do lesa se tu nejezdí autem, chodí se pěšky.</p></div></div></div></section>
+		text: `<p>Vesnice na kraji Moravského krasu, kde ráno slyšíte ptáky a večer ticho. Krasová krajina za humny, klidná ulice bez průjezdu ${KO()} a Brno dost blízko na každodenní život.</p>`,
+	}) + `<section class="mapContent zmhMapTop"><div class="container"><div class="top"><p class="subtitle">Mapa okolí</p><h2>Kde začíná <span>Moravský kras</span></h2><p>Zelená plocha je Chráněná krajinná oblast Moravský kras, oranžové linie jsou značené cyklotrasy. Ikony ukazují vybavenost obce.</p></div><div class="mapWrapper">${mapDiv('lokalita', 'uk-width-1-1 zmhMapTall', 'lokalita-lines')}
+<div class="legend" data-map-legend>${CATS.map((c, i) => `<p><input type="checkbox" id="check${i + 1}" name="check${i + 1}" value="${c}" checked><label for="check${i + 1}">${c}</label></p>`).join('')}</div></div>
+<ul class="zmhMapKey"><li><span class="zmhMapKey__area" aria-hidden="true"></span>CHKO Moravský kras</li><li><span class="zmhMapKey__bike" aria-hidden="true"></span>Značené cyklotrasy</li><li><span class="zmhMapKey__home" aria-hidden="true"></span>Zahrady Mokrá–Horákov</li></ul><p class="rfNote">Hranice CHKO a cyklotrasy podle OpenStreetMap (© přispěvatelé OpenStreetMap). Orientační zobrazení.</p></div></section>
+<section class="rfSportHighlight"><div class="container"><div class="rfSportHighlight__box"><i class="mdi mdi-pine-tree" aria-hidden="true"></i><div><p class="subtitle">Příroda</p><h2>Les začíná za domy</h2><p>Procházka se psem před snídaní, běh po práci nebo podzimní houbaření. Do lesa se tu nejezdí autem, chodí se pěšky.</p></div></div></div></section>
 <section class="zmhLeisure"><div class="container"><div class="top"><p class="subtitle">Volný čas</p><h2>Víkendy <span>v Moravském krasu</span></h2></div><div class="zmhLeisure__grid">${[
 		['mdi-pine-tree', 'Lesní stezky', 'Cesty pro procházky, běh i první jízdy na kole začínají kousek od domu.'],
 		['mdi-image-filter-hdr', 'Moravský kras', 'Jeskyně, vyhlídky a turistické trasy, které děti baví a dospělé uklidní.'],
@@ -277,9 +276,7 @@ function lokalita(root) {
 		['mdi-soccer', 'Život v obci', 'Hřiště, tělocvična a místní spolky. Místa, kde se sousedé potkají i mimo vlastní ulici.'],
 	].map(([ic, h, t]) => `<article class="zmhLeisure__item"><i class="mdi ${ic}" aria-hidden="true"></i><h3>${h}</h3><p>${t}</p></article>`).join('')}</div>
 <p class="rfNote">Konkrétní tipy na výlety a místní akce doplníme podle podkladů prodejního týmu. ${KD('podněty paní Datinské')}</p></div></section>
-<section class="mapContent"><div class="container"><div class="mapWrapper">${mapDiv('lokalita')}
-<div class="legend" data-map-legend>${CATS.map((c, i) => `<p><input type="checkbox" id="check${i + 1}" name="check${i + 1}" value="${c}" checked><label for="check${i + 1}">${c}</label></p>`).join('')}</div></div></div></section>
-<section class="rfPois"><div class="container"><div class="top"><p class="subtitle">Vybavenost</p><h2>Vše potřebné <span>přímo v obci</span></h2></div><div class="rfPois__grid">${CATS.map(c => `<div class="rfPois__col"><h3>${c}</h3><ul>${POIS.filter(p => p.cat === c).map(p => `<li class="rfPois__li--nodist"><i class="mdi ${p.icon}" aria-hidden="true"></i><span>${esc(p.name)}</span></li>`).join('')}</ul></div>`).join('')}
+<section class="rfPois"><div class="container"><div class="top"><p class="subtitle">Vybavenost</p><h2>Vše potřebné <span>přímo v obci</span></h2></div><p class="zmhLead">Seznam podle OpenStreetMap. Dostupnost a provoz jednotlivých míst ${KO('podklady paní Datinské')}</p><div class="rfPois__grid">${CATS.map(c => `<div class="rfPois__col"><h3>${c}</h3><ul>${POIS.filter(p => p.cat === c).map(p => `<li class="rfPois__li--nodist"><i class="mdi ${p.icon}" aria-hidden="true"></i><span>${esc(p.name)}</span></li>`).join('')}</ul></div>`).join('')}
 <div class="rfPois__col"><h3>Brno</h3><ul><li class="rfPois__li--nodist"><i class="mdi mdi-city" aria-hidden="true"></i><span>Práce, střední a vysoké školy, kultura a nákupy v krajském městě</span></li></ul></div></div>
 <p class="rfNote">Místa podle OpenStreetMap. Vzdálenosti a dojezdové časy doplníme až po ověření.</p></div></section>`
 		+ `<section class="zmhSitSection"><div class="container"><div class="top"><p class="subtitle">Situace</p><h2>Kde domy stojí</h2></div>${situation({ compact: true })}</div></section>`;
@@ -289,7 +286,7 @@ function lokalita(root) {
 function aktuality(root) {
 	chrome(root, { title: `Aktuality | ${P.name}`, current: '/aktuality/' });
 	const html = pageTop({ subtitle: 'Aktuality', h1: 'Co je nového', img: viz('ext1'), alt: ALT.ext1, text: `<p>Sledujte, jak Zahrady Mokrá–Horákov rostou, od přípravy až po předání domů. Jakmile začne stavba, přidáme sem i fotografie. ${KD('fotografie a popis výstavby dodá klient')}</p>` })
-		+ (() => { const tags = ['Vše', ...new Set(D.news.map(n => n.tag))]; const grid = list => `<div><div class="uk-grid-small" data-uk-grid>${list.map(n => `<div class="uk-width-1-3@m uk-width-1-2@s">${newsCard(n)}</div>`).join('')}</div></div>`; return `<section class="contentSubPage"><div class="container"><div class="content"><ul class="uk-subnav uk-subnav-pill" uk-switcher="animation: uk-animation-fade">${tags.map(t => `<li><a href="#">${t}</a></li>`).join('')}</ul><div class="uk-switcher uk-margin">${tags.map(t => grid(t === 'Vše' ? D.news : D.news.filter(n => n.tag === t))).join('')}</div></div></div></section>`; })();
+		+ `<section class="contentSubPage"><div class="container"><div class="content"><div class="top zmhMilesTop"><p class="subtitle">Harmonogram</p><h2>Milníky <span>výstavby</span></h2></div>${milestones()}<div class="top zmhMilesTop"><p class="subtitle">Novinky</p><h2>Ze stavby <span>a z projektu</span></h2></div><div class="uk-grid-small" data-uk-grid>${D.news.map(n => `<div class="uk-width-1-3@m uk-width-1-2@s">${newsCard(n)}</div>`).join('')}</div><p class="rfNote">Texty aktualit jsou pracovní, dokud je klient nepotvrdí a nedodá skutečné fotografie ze stavby.</p></div></div></section>`;
 	setMain(root, html);
 }
 
@@ -297,26 +294,24 @@ function clanek(root, n) {
 	chrome(root, { title: `${n.title} | ${P.name}`, desc: n.perex, current: '/aktuality/' });
 	const others = D.news.filter(x => x !== n);
 	const html = `<section class="pageTopPanel pageTopPanel--singleMediaSmall"><div class="container"><div class="uk-grid-small" data-uk-grid><div class="uk-width-2-5@m"><p class="backLink"><a href="${u('/aktuality/')}"><img src="${u('/www/Development/images/svg/chevron-down.svg')}" alt="" class="chevronBack" data-uk-svg><span>Zpět na aktuality</span></a></p><div class="text"><p class="subtitle newsDate"><i class="mdi mdi-calendar-blank-outline" aria-hidden="true"></i> <span>${dateCz(n.date)}</span></p><h1>${esc(n.title)}</h1><div class="editableBlock"><p>${esc(n.perex)}</p></div></div></div><div class="uk-width-3-5@m" data-image-brick><picture><img loading="lazy" src="${pic(n.img)}" alt="${esc(n.title)}"></picture></div></div></div></section>
-<section class="blogDetail"><div class="container"><div class="text">${(n.body || []).map(p => `<p>${esc(p)}</p>`).join('')}<p>${KD('fotografie ze stavby a ověřený popis')}</p></div></div></section>
+<section class="blogDetail"><div class="container"><div class="text"><p class="zmhWip">Pracovní text, čeká na potvrzení klienta</p>${(n.body || []).map(p => `<p>${esc(p)}</p>`).join('')}<p>${KD('fotografie ze stavby a ověřený popis')}</p></div></div></section>
 <section class="newsList moreNews"><div class="container"><div class="content"><div class="top"><h2>Další aktuality</h2></div><div data-uk-slider><div class="uk-position-relative"><div class="uk-slider-container"><ul class="uk-slider-items uk-grid-small uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-3@m uk-child-width-1-4@l">${others.map(x => `<li><a href="${u(`/aktuality/${x.slug}/`)}" class="newsBox"><picture><img loading="lazy" src="${pic(x.img).replace('-1440', '-800')}" alt="${esc(x.title)}"></picture><div class="content"><p class="date"><span>${dateCz(x.date)}</span></p><h3>${esc(x.title)}</h3><p>${esc(x.perex)}</p></div></a></li>`).join('')}</ul></div></div><ul class="uk-slider-nav uk-dotnav uk-flex-center uk-margin"></ul></div></div></div></section>`;
 	setMain(root, html);
 }
 
 function developer(root) {
 	chrome(root, { title: `Náš tým | ${P.name}`, current: '/developer/' });
-	const html = pageTop({ subtitle: 'Kdo za projektem stojí', h1: 'Náš tým', img: viz('ext2'), alt: ALT.ext2, text: `<p>Projekt připravuje společnost ${esc(P.developer.name)} pod značkou ${esc(P.brand.name)} — <em>${esc(P.brand.claim)}</em>. Seznamte se s lidmi, kteří vás provedou výběrem domu i celou koupí.</p>` })
+	const html = pageTop({ subtitle: 'Kdo za projektem stojí', h1: 'Náš tým', img: viz('ext2'), alt: ALT.ext2, text: `<p>Za Zahradami Mokrá–Horákov stojí konkrétní lidé. Seznamte se s těmi, kdo vás provedou výběrem domu i celou koupí, a se stavební firmou, která domy postaví.</p>` })
 		+ `<section class="zmhPeople"><div class="container"><div class="top"><p class="subtitle">Lidé a role</p><h2>Na koho <span>se obrátit</span></h2></div><div class="zmhPeople__grid">${TEAM.map(m => `<article class="zmhPerson"><span class="zmhPerson__avatar" aria-hidden="true">${m.initials}</span><h3>${m.name}</h3><p class="zmhPerson__role">${m.role}</p><p>${m.text}</p></article>`).join('')}</div>
 <p class="rfNote">Jména, role a fotografie doplníme po dodání a odsouhlasení klientem.</p></div></section>
-<section class="zmhDev"><div class="container"><div class="zmhDev__grid">
-<article class="zmhDev__card"><p class="subtitle">Developer</p><div class="zmhDev__logo">${crows()}</div><h2>${esc(P.developer.name)}</h2><p>${esc(P.developer.address)}<br>IČO ${KD()}</p><p>Představení developera, historie a hodnoty ${KD()}</p></article>
-<article class="zmhDev__card"><p class="subtitle">Zhotovitel stavby</p><div class="zmhDev__logo zmhDev__logo--empty"><i class="mdi mdi-crane" aria-hidden="true"></i></div><h2>Stavební firma ${KD()}</h2><p>Název, reference, certifikace a roky na trhu doplníme podle podkladů klienta. Kdo domy staví a s jakou zárukou, ukážeme hned, jak to bude potvrzené.</p></article>
-</div></div></section>
+<section class="zmhBuilder"><div class="container"><div class="zmhBuilder__box"><div class="zmhBuilder__icon" aria-hidden="true"><i class="mdi mdi-home-city-outline"></i></div><div><p class="subtitle">Zhotovitel stavby</p><h2>Stavební firma ${KD()}</h2><p>Domy postaví firma s dlouholetou zkušeností s výstavbou rodinných domů. ${KO('podklady o zhotoviteli dodá klient')}</p><ul class="zmhBuilder__facts"><li><b>Na trhu od</b><span>${KD()}</span></li><li><b>Postavených rodinných domů</b><span>${KD()}</span></li><li><b>Záruka na stavbu</b><span>${KD()}</span></li></ul></div></div></div></section>
 <section class="zmhTeam"><div class="container"><div class="top"><p class="subtitle">Projektový tým</p><h2>Kdo domy <span>navrhl</span></h2></div><ul class="zmhTeam__list">
 <li><b>Architektonický návrh</b><span>MgA. Jan Říčný (RCNKSK s.r.o.), Praha</span></li>
 <li><b>Prováděcí dokumentace</b><span>DCH engineering, Daniel Chocholatý (REV03, 11/2026) ${KD('ze schůzky p. Prokůra nebo p. Štourač — ověřit')}</span></li>
 <li><b>Dopravní řešení</b><span>PRINKOM spol. s r.o.</span></li>
-<li><b>Interiérový standard</b><span>K-Keramika</span></li></ul></div></section>
-<section class="zmhRefs"><div class="container"><div class="top"><p class="subtitle">Další projekty</p><h2>Co jsme <span>už postavili</span></h2></div><div class="zmhRefs__grid">${[1, 2, 3].map(i => `<article class="zmhRefs__item"><div class="zmhRefs__img"><i class="mdi mdi-image-outline" aria-hidden="true"></i></div><h3>Projekt ${i} ${KD()}</h3><p>Lokalita, rok dokončení, počet jednotek a fotografie.</p></article>`).join('')}</div></div></section>`;
+<li><b>Vybavení interiérů</b><span>K-Keramika</span></li></ul></div></section>
+<section class="zmhRefs"><div class="container"><div class="top"><p class="subtitle">Reference zhotovitele</p><h2>Domy, které <span>už postavil</span></h2></div><div class="zmhRefs__grid">${[1, 2, 3].map(i => `<article class="zmhRefs__item"><div class="zmhRefs__img"><i class="mdi mdi-image-outline" aria-hidden="true"></i></div><h3>Projekt ${i} ${KD()}</h3><p>Lokalita, rok dokončení, počet domů a fotografie.</p></article>`).join('')}</div></div></section>
+<section class="zmhDevQuiet"><div class="container"><div class="zmhDevQuiet__box"><p><span class="subtitle">Developer</span><b>${esc(P.developer.name)}</b>, ${esc(P.developer.address)}, IČO ${KD()}<br>Projekt vzniká pod značkou ${esc(P.brand.name)}.</p></div></div></section>`;
 	setMain(root, html);
 }
 
@@ -485,9 +480,10 @@ async function assets() {
 	const opt = JSON.parse(await fs.readFile(path.join(OUT, '_data', 'do-map-main-options.json'), 'utf8'));
 	const main = { position: P.geo, icon: IMG('pins/projekt.svg'), title: P.name, content: `<div class="addressCard"><div class="logo">${logo()}</div><p>${esc(P.place)}, parc. č. ${P.parcel}<br>${P.zip} ${esc(P.place)}</p><a href="https://mapy.cz/zakladni?x=${P.geo.lng}&y=${P.geo.lat}&z=17" target="_blank" rel="noopener">Navigovat <i class="mdi mdi-chevron-right"></i></a></div>` };
 	const poiMarker = p => ({ position: { lat: p.lat, lng: p.lng }, icon: IMG(`pins/${p.icon}.svg`), title: p.name, categories: [{ name: p.cat }], content: `<div class="mapPopup"><div class="mapPopup-body"><div class="mapPopup-head"><span class="ico"><img src="${IMG(`pins/${p.icon}.svg`)}" alt=""></span><h3>${esc(p.name)}</h3></div><div class="mapPopup-foot"><p class="mapPopup-address">${esc(p.cat)} / Mokrá-Horákov</p></div></div></div>` });
-	const W = (n, z, m) => Promise.all([fs.writeFile(path.join(dst, 'map', `${n}-options.json`), JSON.stringify({ ...opt, center: P.geo, zoom: z })), fs.writeFile(path.join(dst, 'map', `${n}-markers.json`), JSON.stringify(m))]);
+	const W = (n, z, m, c = P.geo) => Promise.all([fs.writeFile(path.join(dst, 'map', `${n}-options.json`), JSON.stringify({ ...opt, center: c, zoom: z })), fs.writeFile(path.join(dst, 'map', `${n}-markers.json`), JSON.stringify(m))]);
 	await W('home', 15, [main, ...POIS.filter(p => p.d < 900).map(poiMarker)]);
-	await W('lokalita', 15, [main, ...POIS.map(poiMarker)]);
+	await W('lokalita', 13, [main, ...POIS.map(poiMarker)], { lat: 49.2345, lng: 16.7300 });
+	await fs.copyFile(path.join(ROOT, 'project', 'map', 'lokalita-lines.json'), path.join(dst, 'map', 'lokalita-lines.json'));
 	await W('kontakty', 16, [main]);
 	await fs.writeFile(path.join(dst, 'map', 'lines.json'), '[]');
 }

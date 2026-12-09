@@ -114,3 +114,28 @@
 		});
 	});
 })();
+
+/* Mapa Lokalita: plocha CHKO Moravský kras (polygon s výplní) a cyklotrasy s popiskem.
+   Šablona umí v renderLines jen čáry, proto ji rozšíříme o plochy (kind: 'area') a tooltipy. */
+(function () {
+	'use strict';
+	function patch() {
+		if (typeof OsmMapLoader === 'undefined' || OsmMapLoader.prototype.__zmhLines) return;
+		OsmMapLoader.prototype.__zmhLines = true;
+		OsmMapLoader.prototype.renderLines = function (data) {
+			var map = this.map;
+			(data || []).forEach(function (it) {
+				var ll = it.path.map(function (p) { return [p.lat, p.lng]; });
+				var o = { color: it.strokeColor, weight: it.strokeWeight, opacity: it.strokeOpacity, dashArray: it.dashArray || null };
+				var layer = it.kind === 'area'
+					? L.polygon(ll, Object.assign(o, { fillColor: it.fillColor, fillOpacity: it.fillOpacity }))
+					: L.polyline(ll, o);
+				if (it.title) layer.bindTooltip(it.title, { sticky: true });
+				layer.addTo(map);
+				if (it.kind === 'area') layer.bringToBack();
+			});
+		};
+	}
+	patch();
+	document.addEventListener('DOMContentLoaded', patch);
+})();
